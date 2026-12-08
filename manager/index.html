@@ -3200,7 +3200,7 @@ function renderNotice(r) {
 }
 function openNotice(r) {
   const n = r && r.notice; if (!n) return;
-  const nm = f => f === "me" ? (r.meName || "나") : r.name;
+  const nm = f => f === "me" ? (r.meName ? r.meName + " (나)" : "나") : r.name;
   const av = f => f === "me" ? `<div class="av">${r.meAvatar ? `<img src="${esc(src(r.meAvatar))}" alt="">` : DEFAULT_AV}</div>` : avatarHTML(r);
   const cs = n.comments || [];
   document.getElementById("nbody").innerHTML = `<div class="npost"><div class="nauthor">${av(n.from)}<div><div class="nm">${esc(nm(n.from))}</div><div class="dt">${esc(n.time)}</div></div></div>

@@ -255,7 +255,7 @@
   </div>
   <div class="zoom" id="zoom">
     <div class="vx" id="zclose"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="1.9" stroke-linecap="round"></path></svg></div>
-    <div class="zb" id="zbox"><img id="zimg" alt=""></div>
+    <div class="zb" id="zbox"><img id="zimg" alt="" src="blob:null/e2f7c458-6356-432c-a945-0ca804c5f944"></div>
     <div class="zh">사진을 누르면 크게 · 작게 볼 수 있어요</div>
   </div>
   <div class="viewer" id="viewer">
@@ -1134,7 +1134,7 @@
     {
      "from": "me",
      "time": "오후 10:02",
-     "text": "우리 스케줄표 공유하자"
+     "text": "스케줄표 알려줄 수 있어?"
     },
     {
      "from": "me",
@@ -2539,7 +2539,7 @@
      {
       "from": "me",
       "time": "8월 10일 오후 10:12",
-      "text": "매니저형이 정리해 준 내 스케줄 😎\n\n8/11–14 서울 (녹음·연습)\n8/15 화보 촬영\n8/16–17 서울\n8/18–20 도쿄\n8/21 유럽 출국 🛫\n8/22 리스본\n8/24 마드리드\n8/26 바르셀로나\n8/28 밀라노\n8/31–9/1 파리\n9/3–4 암스테르담\n9/6 베를린\n9/11 런던"
+      "text": "Nico 😎\n\n8/11–14 서울 (녹음 / 연습)\n8/15 화보 촬영\n8/16–17 서울\n8/18–20 도쿄\n8/21 유럽 투어 출국 \n8/22 리스본\n8/24 마드리드\n8/26 바르셀로나\n8/28 밀라노\n8/31–9/1 파리\n9/3–4 암스테르담\n9/6 베를린\n9/11 런던"
      }
     ]
    },
@@ -2598,7 +2598,7 @@ function renderNotice(r) {
 }
 function openNotice(r) {
   const n = r && r.notice; if (!n) return;
-  const nm = f => f === "me" ? (r.meName || "나") : r.name;
+  const nm = f => f === "me" ? (r.meName ? r.meName + " (나)" : "나") : r.name;
   const av = f => f === "me" ? `<div class="av">${r.meAvatar ? `<img src="${esc(src(r.meAvatar))}" alt="">` : DEFAULT_AV}</div>` : avatarHTML(r);
   const cs = n.comments || [];
   document.getElementById("nbody").innerHTML = `<div class="npost"><div class="nauthor">${av(n.from)}<div><div class="nm">${esc(nm(n.from))}</div><div class="dt">${esc(n.time)}</div></div></div>
