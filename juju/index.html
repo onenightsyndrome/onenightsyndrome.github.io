@@ -163,6 +163,44 @@
   .ed-warn{background:#FFF3CD;color:#7a5a00;font-size:12px;padding:7px 12px;text-align:center;flex-shrink:0}
   .ed-toast{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);background:rgba(0,0,0,.75);color:#fff;font-size:12.5px;padding:8px 14px;border-radius:18px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
   .ed-toast.on{opacity:1}
+
+  /* ===== 공지 ===== */
+  .nbar{display:none;margin:2px 8px 4px;background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.13);padding:9px 11px;align-items:center;gap:9px;cursor:pointer;flex-shrink:0;position:relative;z-index:2}
+  .nbar.on{display:flex}
+  .nbar .tx{flex:1;min-width:0;font-size:13.5px;color:#191919;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ncard{background:#fff;border-radius:13px;width:min(236px,calc(100vw - 130px));overflow:hidden;cursor:pointer}
+  .ncard .h{display:flex;align-items:center;gap:5px;padding:9px 12px 3px;font-size:12px;color:#8a8a8a}
+  .ncard .ti{padding:0 12px 9px;font-size:15px;font-weight:600;color:#191919}
+  .ncard img{width:100%;display:block;border-top:1px solid #f0f0f0}
+  .ncard .more{padding:9px 12px;font-size:13px;color:#555;border-top:1px solid #f0f0f0;display:flex;justify-content:space-between}
+  .nview{position:absolute;inset:0;background:#fff;z-index:9;display:none;flex-direction:column}
+  .nview.on{display:flex}
+  .nview .nh{height:48px;display:flex;align-items:center;padding:0 6px;border-bottom:1px solid #eee;position:relative;flex-shrink:0}
+  .nview .nh .back{display:flex;align-items:center;cursor:pointer;padding:4px}
+  .nview .nh .tt{position:absolute;left:50%;transform:translateX(-50%);font-size:17px;font-weight:600;color:#000}
+  .nview .nb{flex:1;overflow-y:auto}
+  .npost{padding:16px}
+  .nauthor{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .nauthor .av{width:38px;height:38px;border-radius:14px}
+  .nauthor .nm,.ncmt .nm{font-size:14px;font-weight:600;color:#191919}
+  .nauthor .dt{font-size:12px;color:#9a9a9a;margin-top:2px}
+  .npost .ti{font-size:17px;font-weight:700;margin-bottom:10px;color:#191919}
+  .npost .body{font-size:15px;line-height:1.5;white-space:pre-wrap;word-break:break-all;margin-bottom:10px}
+  .npost img{width:100%;border-radius:8px;display:block;cursor:zoom-in;border:1px solid #eee}
+  .nhint{font-size:11.5px;color:#aaa;margin-top:6px}
+  .ncount{padding:12px 16px;font-size:13px;color:#555;border-top:8px solid #F4F4F4;border-bottom:1px solid #eee}
+  .ncmt{display:flex;gap:10px;padding:13px 16px;border-bottom:1px solid #f3f3f3}
+  .ncmt .av{width:34px;height:34px;border-radius:13px}
+  .ncmt .tx{font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-all;margin-top:3px;color:#222}
+  .ncmt .dt{font-size:11.5px;color:#aaa;margin-top:5px}
+  .zoom{position:absolute;inset:0;background:#000;z-index:11;display:none;flex-direction:column}
+  .zoom.on{display:flex}
+  .zoom .vx{height:52px;display:flex;align-items:center;padding:0 14px;flex-shrink:0;cursor:pointer}
+  .zoom .zb{flex:1;overflow:auto;display:flex;align-items:center;-webkit-overflow-scrolling:touch}
+  .zoom img{width:100%;display:block;margin:auto 0}
+  .zoom.big .zb{align-items:flex-start}
+  .zoom.big img{width:260%;max-width:none}
+  .zoom .zh{color:#aaa;font-size:12px;text-align:center;padding:8px 0 14px;flex-shrink:0}
 </style>
 </head>
 <body class="">
@@ -200,6 +238,7 @@
         <svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="#000" stroke-width="1.7" stroke-linecap="round"></path></svg>
       </div>
     </div>
+    <div class="nbar" id="nbar"></div>
     <div class="chat" id="chat"></div>
     <div class="input deco">
       <div class="btn"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="#8A8A8A" stroke-width="1.6"></rect><path d="M12 8v8M8 12h8" stroke="#8A8A8A" stroke-width="1.6" stroke-linecap="round"></path></svg></div>
@@ -209,6 +248,16 @@
     
     
   </section>
+  <div class="nview" id="nview">
+    <div class="status" data-status=""></div>
+    <div class="nh"><div class="back" id="nback"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#000" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path></svg></div><div class="tt">공지</div></div>
+    <div class="nb" id="nbody"></div>
+  </div>
+  <div class="zoom" id="zoom">
+    <div class="vx" id="zclose"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="1.9" stroke-linecap="round"></path></svg></div>
+    <div class="zb" id="zbox"><img id="zimg" alt=""></div>
+    <div class="zh">사진을 누르면 크게 · 작게 볼 수 있어요</div>
+  </div>
   <div class="viewer" id="viewer">
     <div class="vx" id="vclose"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="1.9" stroke-linecap="round"></path></svg></div>
     <video id="vplayer" controls="" playsinline=""></video>
@@ -1095,17 +1144,17 @@
     {
      "from": "them",
      "time": "오후 10:10",
-     "text": "8월 스케줄\n\n1–2 OFF\n3 오사카 퀵턴\n4 OFF\n5–8 마드리드 (8일 밤 도착)\n9–10 OFF\n11 홍콩 데드헤딩 ✈️\n12 홍콩→싱가포르\n13–14 싱가포르 레이오버\n15 아침 인천 도착\n16–17 OFF\n18 나고야 퀵턴\n19 OFF\n20 STBY\n21–23 발리 (23일 오후 도착)\n24 OFF\n25–26 방콕 1박\n27 OFF\n28–30 LA (30일 밤 도착)\n31 OFF"
+     "notice": 1
     },
     {
      "from": "me",
      "time": "오후 10:12",
-     "text": "NICOLAS 8–9월\n\n11–14 서울 (녹음·연습)\n15 화보 촬영\n16–17 서울\n18–20 도쿄\n21 유럽 출국 🛫\n22 리스본\n24 마드리드\n26 바르셀로나\n28 밀라노\n31–9/1 파리\n9/3–4 암스테르담\n9/6 베를린\n9/11 런던"
+     "text": "공지에 댓글로 내 것도 달았어"
     },
     {
      "from": "me",
      "time": "오후 10:12",
-     "text": "투어 일정까지 다 넣었어"
+     "text": "투어 일정까지 다"
     },
     {
      "from": "them",
@@ -1115,12 +1164,12 @@
     {
      "from": "me",
      "time": "오후 10:15",
-     "text": "그래도 주주 OFF인 날은 무조건 연락할 거야"
+     "text": "그래도 주주 쉬는 날은 무조건 연락할 거야"
     },
     {
      "from": "me",
      "time": "오후 10:15",
-     "text": "다음 달 것도 나오면 바로 보내줘"
+     "text": "다음 달 것도 나오면 바로 올려줘"
     },
     {
      "date": "2026년 8월 11일 화요일"
@@ -2469,11 +2518,26 @@
      "text": "이거 보면 연락해줘",
      "unread": 1
     }
-   ]
+   ],
+   "notice": {
+    "from": "them",
+    "time": "8월 10일 오후 10:10",
+    "title": "8월 스케줄",
+    "text": "",
+    "photo": "images/roster_2026_08.jpg",
+    "comments": [
+     {
+      "from": "me",
+      "time": "8월 10일 오후 10:12",
+      "text": "매니저형이 정리해 준 내 스케줄 😎\n\n8/11–14 서울 (녹음·연습)\n8/15 화보 촬영\n8/16–17 서울\n8/18–20 도쿄\n8/21 유럽 출국 🛫\n8/22 리스본\n8/24 마드리드\n8/26 바르셀로나\n8/28 밀라노\n8/31–9/1 파리\n9/3–4 암스테르담\n9/6 베를린\n9/11 런던"
+     }
+    ]
+   },
+   "meName": "니콜라스"
   }
  ],
- "rev": 23,
- "fixId": "fix-1209-sched3"
+ "rev": 24,
+ "fixId": "fix-1209-notice"
 }</script>
 <script id="app">
 /* ===== 편집 모드: true면 입력 기능 켜짐, 완성본 저장 시 자동으로 false ===== */
@@ -2506,8 +2570,37 @@ const fromKD = t => { const m = /(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일/.exec(
 const src = p => PREVIEW[p] || (p ? p.split("/").map(encodeURIComponent).join("/") : p);
 const avatarHTML = r => `<div class="av">${r.avatar ? `<img src="${esc(src(r.avatar))}" alt="">` : DEFAULT_AV}</div>`;
 const lastMsg = r => [...r.items].reverse().find(m => m.from) || {};
-const preview = m => m.text ?? (m.sticker !== undefined ? "이모티콘" : m.photos ? `사진 ${m.photos.length}장` : m.photo !== undefined ? "사진" : m.video !== undefined ? "동영상" : m.call ? m.call : "");
+const preview = m => m.notice ? "공지" : m.text ?? (m.sticker !== undefined ? "이모티콘" : m.photos ? `사진 ${m.photos.length}장` : m.photo !== undefined ? "사진" : m.video !== undefined ? "동영상" : m.call ? m.call : "");
 
+const MEGA = `<svg width="20" height="20" viewBox="0 0 24 24" style="flex-shrink:0"><path d="M4 10v4c0 .6.4 1 1 1h2l5 4V5L7 9H5c-.6 0-1 .4-1 1z" fill="#FFCD00" stroke="#191919" stroke-width="1.4" stroke-linejoin="round"/><path d="M15.5 9.2a4 4 0 010 5.6M18 7a7 7 0 010 10" fill="none" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+const MEGA_S = MEGA.replace(/width="20" height="20"/, 'width="15" height="15"');
+const CHEV = `<svg width="16" height="16" viewBox="0 0 24 24" style="flex-shrink:0"><path d="M6 9l6 6 6-6" fill="none" stroke="#8a8a8a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function noticeCard(r) {
+  const n = r && r.notice;
+  if (!n) return `<div class="bubble">공지</div>`;
+  return `<div class="ncard"><div class="h">${MEGA_S} 공지</div><div class="ti">${esc(n.title)}</div>${n.photo ? `<img src="${esc(src(n.photo))}" alt="" data-path="${esc(n.photo)}">` : ""}<div class="more"><span>자세히 보기</span><span>›</span></div></div>`;
+}
+function renderNotice(r) {
+  const b = document.getElementById("nbar"); if (!b) return;
+  if (!r || !r.notice) { b.classList.remove("on"); b.innerHTML = ""; return; }
+  b.innerHTML = `${MEGA}<div class="tx">${esc(r.notice.title)}</div>${CHEV}`;
+  b.classList.add("on"); b.onclick = () => openNotice(r);
+}
+function openNotice(r) {
+  const n = r && r.notice; if (!n) return;
+  const nm = f => f === "me" ? (r.meName || "나") : r.name;
+  const av = f => f === "me" ? `<div class="av">${r.meAvatar ? `<img src="${esc(src(r.meAvatar))}" alt="">` : DEFAULT_AV}</div>` : avatarHTML(r);
+  const cs = n.comments || [];
+  document.getElementById("nbody").innerHTML = `<div class="npost"><div class="nauthor">${av(n.from)}<div><div class="nm">${esc(nm(n.from))}</div><div class="dt">${esc(n.time)}</div></div></div>
+    <div class="ti">${esc(n.title)}</div>${n.text ? `<div class="body">${esc(n.text)}</div>` : ""}
+    ${n.photo ? `<img src="${esc(src(n.photo))}" alt="" id="nimg"><div class="nhint">사진을 누르면 크게 볼 수 있어요</div>` : ""}</div>
+    <div class="ncount">댓글 ${cs.length}</div>
+    ${cs.map(c => `<div class="ncmt">${av(c.from)}<div style="flex:1;min-width:0"><div class="nm">${esc(nm(c.from))}</div><div class="tx">${esc(c.text)}</div><div class="dt">${esc(c.time)}</div></div></div>`).join("")}`;
+  const im = document.getElementById("nimg");
+  if (im) im.onclick = () => { const z = document.getElementById("zoom"); document.getElementById("zimg").src = im.src; z.classList.remove("big"); z.classList.add("on"); };
+  document.getElementById("nbody").scrollTop = 0;
+  document.getElementById("nview").classList.add("on");
+}
 document.querySelectorAll("[data-status]").forEach(el => el.innerHTML = STATUS);
 
 function renderList() {
@@ -2522,6 +2615,7 @@ function renderList() {
 
 function bubbleHTML(m, tail) {
   const t = tail ? " tail" : "";
+  if (m.notice) return noticeCard(current);
   if (m.sticker !== undefined) return `<div class="sticker">${esc(m.sticker)}</div>`;
   if (m.photos) {
     const n = m.photos.length, cols = (n === 2 || n === 4) ? 2 : 3;
@@ -2550,7 +2644,7 @@ function bubbleHTML(m, tail) {
 function renderRoom(r, toBottom) {
   const keep = document.getElementById("chat").scrollTop;
   document.getElementById("roomTitle").textContent = r.name;
-  const isMedia = m => m.photo !== undefined || m.photos || m.video !== undefined || m.sticker !== undefined;
+  const isMedia = m => m.notice || m.photo !== undefined || m.photos || m.video !== undefined || m.sticker !== undefined;
   let html = "";
   r.items.forEach((m, i) => {
     const mark = EDIT && insertAt === i ? `<div class="ed ins-mark">↓ 여기 위에 새 메시지가 들어가요 <b data-cancel>취소</b></div>` : "";
@@ -2568,6 +2662,8 @@ function renderRoom(r, toBottom) {
   });
   const chat = document.getElementById("chat");
   chat.innerHTML = html;
+  renderNotice(r);
+  if (!EDIT) chat.querySelectorAll(".ncard").forEach(el => el.onclick = () => openNotice(r));
   if (EDIT) chat.querySelectorAll("img[data-path]").forEach(im => im.onerror = () => {
     const box = document.createElement("div"); box.className = "missing";
     box.innerHTML = `<b>사진 연결 필요</b><span>${esc(im.dataset.path.split("/").pop())}</span>`;
@@ -2600,6 +2696,9 @@ function route() {
 }
 document.getElementById("back").onclick = () => { if (!ONLY) location.hash = ""; };
 document.getElementById("vclose").onclick = () => { const pl = document.getElementById("vplayer"); pl.pause(); document.getElementById("viewer").classList.remove("on") };
+document.getElementById("nback").onclick = () => document.getElementById("nview").classList.remove("on");
+document.getElementById("zclose").onclick = () => document.getElementById("zoom").classList.remove("on");
+document.getElementById("zimg").onclick = () => document.getElementById("zoom").classList.toggle("big");
 window.addEventListener("hashchange", route);
 renderList(); route();
 
@@ -2676,7 +2775,7 @@ if (EDIT) {
   const idbAll = () => idb.then(db => db ? new Promise(r => { const out = {}; const c = db.transaction("files").objectStore("files").openCursor(); c.onsuccess = () => { const x = c.result; if (x) { out[x.key] = x.value; x.continue(); } else r(out); }; c.onerror = () => r(out); }) : {});
   let STORE = {};
   function fileToPath(file, folder) { const p = folder + "/" + file.name.normalize("NFC"); PREVIEW[p] = URL.createObjectURL(file); STORE[NFC(p)] = file; idbPut(p, file); return p; }
-  function allPaths() { const out = []; DATA.rooms.filter(r => !ONLY || r.id === ONLY).forEach(r => { if (r.avatar) out.push(r.avatar); r.items.forEach(m => { if (m.photo) out.push(m.photo); (m.photos || []).forEach(x => x && out.push(x)); if (m.video) out.push(m.video); if (m.poster) out.push(m.poster); }); }); return [...new Set(out)]; }
+  function allPaths() { const out = []; DATA.rooms.filter(r => !ONLY || r.id === ONLY).forEach(r => { if (r.avatar) out.push(r.avatar); if (r.notice && r.notice.photo) out.push(r.notice.photo); r.items.forEach(m => { if (m.photo) out.push(m.photo); (m.photos || []).forEach(x => x && out.push(x)); if (m.video) out.push(m.video); if (m.poster) out.push(m.poster); }); }); return [...new Set(out)]; }
   function missingPaths() { return allPaths().filter(p => !PREVIEW[p]); }
   function updateBanner() {
     let bn = $("edBanner"); const miss = missingPaths();
@@ -2726,6 +2825,8 @@ if (EDIT) {
     { label: "페이스톡 (통화함)", run: () => form("페이스톡", [{ label: "통화 시간", value: "12:34", ph: "12:34" }], ([d]) => add({ call: "페이스톡", duration: d })) },
     { label: "페이스톡 (취소)", run: () => add({ call: "페이스톡", duration: "취소" }) },
     { label: "페이스톡 (부재중)", run: () => add({ call: "페이스톡", duration: "부재중" }) },
+    { label: "공지 카드 (공지 올렸다는 표시)", run: () => { add({ notice: 1 }); if (!current.notice) editNotice(current); } },
+    { label: "공지 글·사진·댓글 수정", run: () => editNotice(current) },
     { label: "날짜선", run: () => addDateLine() },
     { label: "상대 프로필 사진·이름 바꾸기", run: roomSettings },
     { label: "사진·영상 파일 한 번에 연결", run: linkFiles },
@@ -2772,12 +2873,33 @@ if (EDIT) {
     });
   }
 
+  function editNotice(r) {
+    const n = r.notice || (r.notice = { from: "them", time: "", title: "공지", text: "", photo: "", comments: [] });
+    const cs = n.comments || (n.comments = []);
+    const fields = [
+      { label: "제목", value: n.title },
+      { label: "올린 시각 (예: 8월 10일 오후 10:10)", value: n.time },
+      { type: "choice", label: "올린 사람", options: n.from === "me" ? ["나", "상대"] : ["상대", "나"] },
+      { type: "file", label: "사진 (바꿀 때만)", accept: "image/*", hint: "images 폴더에 같은 이름으로 넣어 두세요" },
+      { type: "textarea", label: "본문 (선택)", value: n.text || "" },
+    ];
+    cs.forEach((c, k) => { fields.push({ type: "textarea", label: `댓글 ${k + 1} (${c.from === "me" ? "나" : "상대"}) · 비우면 삭제`, value: c.text }); fields.push({ label: `댓글 ${k + 1} 시각`, value: c.time }); });
+    fields.push({ type: "textarea", label: "새 댓글 추가 (선택 · 내가 쓴 댓글)", value: "" });
+    form("공지 수정", fields, v => {
+      n.title = v[0] || n.title; n.time = v[1]; n.from = v[2] === "나" ? "me" : "them";
+      if (v[3]) n.photo = fileToPath(v[3], "images"); n.text = v[4];
+      const nc = []; cs.forEach((c, k) => { const t = v[5 + k * 2]; if (t && t.trim()) nc.push({ from: c.from, time: v[6 + k * 2], text: t }); });
+      const extra = v[5 + cs.length * 2]; if (extra && extra.trim()) nc.push({ from: "me", time: n.time, text: extra });
+      n.comments = nc; refresh();
+    });
+  }
   function openMsgMenu(i) {
     const r = current, m = r.items[i];
     const acts = [];
     if (m.date) acts.push({ label: "날짜 수정", run: () => form("날짜선", [{ type: "date", label: "날짜", value: m.date }], ([d]) => { m.date = d; refresh(); }) });
     else {
-      if (m.text !== undefined) acts.push({ label: "내용·시간 수정", run: () => form("메시지 수정", [{ type: "textarea", label: "내용", value: m.text }, { type: "time", label: "시간", value: m.time }], ([t, tm]) => { m.text = t; m.time = tm; refresh(); }) });
+      if (m.notice) { acts.push({ label: "공지 보기", run: () => openNotice(r) }); acts.push({ label: "공지 글·사진·댓글 수정", run: () => editNotice(r) }); }
+      else if (m.text !== undefined) acts.push({ label: "내용·시간 수정", run: () => form("메시지 수정", [{ type: "textarea", label: "내용", value: m.text }, { type: "time", label: "시간", value: m.time }], ([t, tm]) => { m.text = t; m.time = tm; refresh(); }) });
       else if (m.call) acts.push({ label: "통화·시간 수정", run: () => form("페이스톡 수정", [{ label: "통화 시간 (또는 취소/부재중)", value: m.duration }, { type: "time", label: "시간", value: m.time }], ([d, tm]) => { m.duration = d; m.time = tm; refresh(); }) });
       else if (m.photo !== undefined) acts.push({ label: "사진·시간 바꾸기", run: () => form("사진", [{ type: "file", label: "사진 파일 (바꿀 때만)", accept: "image/*" }, { type: "time", label: "시간", value: m.time }], ([f, tm]) => { if (f) m.photo = fileToPath(f, "images"); m.time = tm; refresh(); }) });
       else if (m.sticker !== undefined) acts.push({ label: "이모티콘·시간 수정", run: () => form("이모티콘", [{ label: "이모티콘", value: m.sticker }, { type: "time", label: "시간", value: m.time }], ([e, tm]) => { m.sticker = e; m.time = tm; refresh(); }) });
@@ -2811,6 +2933,7 @@ if (EDIT) {
     clone.querySelector("body").classList.remove("editing");
     clone.querySelector("#phone").classList.remove("in-room");
     clone.querySelector("#chat").innerHTML = ""; clone.querySelector("#rooms").innerHTML = "";
+    clone.querySelector("#nview").classList.remove("on"); clone.querySelector("#nbody").innerHTML = ""; clone.querySelector("#zoom").classList.remove("on", "big"); clone.querySelector("#nbar").innerHTML = ""; clone.querySelector("#nbar").classList.remove("on");
     clone.querySelectorAll("[data-status]").forEach(e => e.innerHTML = "");
     clone.querySelector("#data").textContent = JSON.stringify(DATA, null, 1).replace(/</g, "\\u003c");
     const app = clone.querySelector("#app"); app.textContent = app.textContent.replace("const EDIT = true;", "const EDIT = false;");
