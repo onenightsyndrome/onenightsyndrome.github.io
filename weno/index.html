@@ -16,7 +16,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip}
-a{color:var(--a);text-decoration:none}a:hover{text-decoration:underline}
+a{color:var(--a);text-decoration:none}#doc [id]{scroll-margin-top:16px}@keyframes hlf{0%{background:#fff1b8}100%{background:transparent}}.hl{animation:hlf 1.8s ease-out}a:hover{text-decoration:underline}
 html{scroll-padding-top:16px;scroll-behavior:smooth}
 .ib .hd,.cvh,.cv th,.cv td.yr{color:#fff}.ib .hd span{opacity:.75}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
@@ -477,8 +477,9 @@ const S=[
 ];
 const chev='<svg class="chev" viewBox="0 0 20 20"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 const strip=h=>h.replace(/<p class="note">/g,'<p>');
+const SID={};
 const render=(arr,pre,lv)=>{let toc='<ol>',doc='';
-  arr.forEach((s,i)=>{const no=pre+(i+1)+'.',id='s-'+no.replace(/\./g,'-').replace(/-$/,'');
+  arr.forEach((s,i)=>{const no=pre+(i+1)+'.',id='s-'+no.replace(/\./g,'-').replace(/-$/,'');{const k=s.t.replace(/^"|"$/g,'');if(!SID[k])SID[k]=id;}
     const title=s.t+(s.w?` (${s.w})`:'');
     toc+=`<li><a href="#${id}"><span class="no">${no}</span> ${s.t}</a>`;
     let inner=s.b?`<div class="bd">${strip(s.b)}</div>`:'';
@@ -491,17 +492,22 @@ const render=(arr,pre,lv)=>{let toc='<ol>',doc='';
 const r=render(S,'',1);
 document.getElementById('tocl').innerHTML=r.toc;
 document.getElementById('doc').innerHTML=r.doc+`<div class="fns">${FN.map((t,i)=>`<p id="fn${i+1}"><a href="#">[${i+1}]</a> ${t}</p>`).join('')}</div>`;
+document.querySelectorAll('#doc li>b:first-child').forEach((b,i)=>{const k=b.textContent.trim().replace(/[.。]$/,'');if(k&&!SID[k]){const li=b.parentElement;if(!li.id)li.id='k-'+i;SID[k]=li.id}});
+const LK=h=>h.replace(/문단 "([^"<]+)"/g,(m,t)=>SID[t]?`<a class="sl" href="#${SID[t]}">${m}</a>`:m);
+{const dd=document.getElementById('doc');dd.innerHTML=LK(dd.innerHTML);}
 const pop=document.getElementById('pop'),ptx=document.getElementById('poptx');
 const wd=document.getElementById('wdoc'),wdb=document.getElementById('wdocb');
 const wclose=()=>{wd.hidden=true;document.body.style.overflow=''};
 document.getElementById('wback').addEventListener('click',wclose);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!wd.hidden)wclose()});
 document.addEventListener('click',e=>{
+  const sl=e.target.closest('a.sl');
+  if(sl){e.preventDefault();pop.classList.remove('on');if(!wd.hidden)wclose();const tg=document.querySelector(sl.getAttribute('href'));if(tg){let d=tg;while(d){if(d.tagName==='DETAILS')d.open=true;d=d.parentElement}tg.scrollIntoView({behavior:'smooth',block:'start'});tg.classList.remove('hl');void tg.offsetWidth;tg.classList.add('hl');setTimeout(()=>tg.classList.remove('hl'),1800)}return}
   const a=e.target.closest('sup.fn a');
   const w=e.target.closest('a.wl');
   if(w){e.preventDefault();pop.classList.remove('on');wdb.innerHTML=DOCS[w.dataset.k]||'';if(window.__slots)window.__slots(wdb);wd.hidden=false;wd.scrollTop=0;document.body.style.overflow='hidden';return}
   if(e.target.closest('a.wb')){e.preventDefault();wclose();return}
-  if(a){e.preventDefault();ptx.innerHTML=`<b>[${a.dataset.n}]</b> `+FN[a.dataset.n-1];pop.classList.add('on');return}
+  if(a){e.preventDefault();ptx.innerHTML=`<b>[${a.dataset.n}]</b> `+LK(FN[a.dataset.n-1]);pop.classList.add('on');return}
   const t=e.target.closest('.toc a');
   if(t){let d=document.querySelector(t.getAttribute('href'));while(d){if(d.tagName==='DETAILS')d.open=true;d=d.parentElement}}
   if(!e.target.closest('#pop'))pop.classList.remove('on');
