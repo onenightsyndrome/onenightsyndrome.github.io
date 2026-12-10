@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nightcap</title>
+
+<meta name="claude:search" content="A fictional dating app called Nightcap, laid out like a swipe-card dating app, showing one profile card with a full profile page of photos, prompts, match reviews and an activity log. Pressing like or match reveals that the member has left the app. Every text field and photo can be edited in place.">
+<style>
+/* VOICE: a shipped dating app, quick and glossy, with one dry joke hiding in it
+   IDEA: the phone screen itself, a swipe deck that turns out to hold a ghost
+   PICTURE: the full-bleed profile card, photo first, name large over a dark fade
+   COLOUR and TYPE: white or near-black app chrome, cherry brand red, tangerine accent; system font, heavy for names
+   LAYOUT: phone column centred, deck then action row then tab bar; sheets slide up over it */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111114);--ink:light-dark(#21262e,#f3f3f6);--mute:light-dark(#656e7b,#9d9daa);--line:light-dark(#e3e6ea,#27272e);--soft:light-dark(#f4f4f7,#1b1b21);--stage:light-dark(#ebe7ef,#050507);--sheet:light-dark(#f0f2f4,#000);--card:light-dark(#fff,#16161b);--brand:#e8345a;--tang:#ff8a3d;--like:#1fc48a;--nope:#ff4466;--sup:#2ea6ee;--rew:#f1b23b;--boo:#9a5cf5}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--stage);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,label:focus-within{outline:2px solid var(--brand);outline-offset:2px}
+svg{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.stage{display:flex;justify-content:center}
+.app{color:var(--ink);position:relative;width:100%;max-width:440px;height:100dvh;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:520px){.stage{padding:22px}.app{height:min(900px,calc(100dvh - 44px));border-radius:30px;box-shadow:0 30px 80px -30px rgba(40,10,30,.45),0 0 0 1px var(--line)}}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 6px;flex:none}
+.logo{display:flex;align-items:center;gap:7px;font-weight:800;font-size:24px;letter-spacing:-.04em}
+.logo b{color:var(--brand)}
+.ib{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
+.tool{display:flex;align-items:center;gap:5px;height:34px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--ink);background:var(--soft)}.tool.on{background:var(--brand);color:#fff}
+.ib.on{color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,transparent)}
+.editbar{display:none;flex:none;margin:0 10px 4px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--brand) 10%,var(--bg));font-size:13px;align-items:center;gap:6px;flex-wrap:wrap}
+.editing .editbar{display:flex}
+.editbar span{flex:1 1 160px;color:var(--ink)}
+.editbar button{padding:6px 10px;border-radius:999px;background:var(--bg);font-size:13px;font-weight:600;border:1px solid var(--line);min-height:32px}
+.editbar button.pri{background:var(--brand);color:#fff;border-color:var(--brand)}
+</style>
+<div class="stage"><div class="app" id="app">
+<header class="top">
+  <div class="logo" aria-label="Nightcap">
+    <svg width="26" height="26" viewBox="0 0 32 32"><path d="M20.5 3.5A12.5 12.5 0 1 0 28.5 22 10 10 0 0 1 20.5 3.5Z" fill="#e8345a"/></svg>
+    <b>nightcap</b>
+  </div>
+  <div style="display:flex;gap:6px;align-items:center">
+    <button class="tool" data-a="photos"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/></svg>사진 넣기</button><button class="tool" id="editBtn" data-a="edit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/></svg>편집 도구</button>
+    <button class="ib" data-a="soon" aria-label="필터"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+  </div>
+</header>
+<div class="editbar"><span>글자는 도구 없이도 눌러서 바로 고칠 수 있어요. 도구를 켜면 항목 추가·삭제, 별점, 작가 메모가 보여요.</span><button data-a="photos">미디어 수정</button><button data-a="zip">ZIP 내보내기</button><button data-a="copy">텍스트 복사</button><button data-a="reset">초기화</button><button class="pri" data-a="edit">완료</button></div>
+
+<style>
+.deck{position:relative;flex:1}
+.card{position:absolute;inset:4px 8px 8px;border-radius:10px;overflow:hidden;background:#222;color:#fff;box-shadow:0 10px 30px -12px rgba(0,0,0,.45);touch-action:none;user-select:none;-webkit-user-select:none;will-change:transform}
+.card:not(.top){transform:scale(.96) translateY(8px)}
+.pic,.pic>img,.pic>svg,.slide>img,.slide>svg,.slot>img,.slot>svg,.av>img,.av>svg,.th>img,.th>svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic{opacity:0}.pic.on{opacity:1}
+.bars{position:absolute;top:8px;left:10px;right:10px;display:flex;gap:4px;z-index:3}
+.bars i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.35)}.bars i.on{background:#fff}
+.tapL,.tapR{position:absolute;top:0;height:58%;width:50%;z-index:2}.tapL{left:0}.tapR{right:0}
+.stamp{position:absolute;top:50px;z-index:4;font:900 38px/1 inherit;padding:2px 10px;border:4px solid;border-radius:8px;letter-spacing:.02em}
+.stamp.l{left:22px;color:var(--like);transform:rotate(-16deg);opacity:var(--l,0)}
+.stamp.n{right:22px;color:var(--nope);transform:rotate(16deg);opacity:var(--n,0)}
+.info{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:90px 18px 104px;background:linear-gradient(transparent,rgba(0,0,0,.6) 30%,#000 78%)}
+.cap{display:inline-block;font-size:13px;font-weight:600;background:rgba(255,255,255,.18);backdrop-filter:blur(6px);padding:4px 10px;border-radius:999px;margin-bottom:8px}
+.cap:empty{display:none}
+.info h2{margin:0;font-size:32px;line-height:1.1;font-weight:900;letter-spacing:-.02em;padding-right:48px}
+.info .spec{padding-right:48px}
+.info h2 .age{font-weight:400;font-size:27px;margin-left:6px}
+.actp{display:inline-flex;align-items:center;gap:5px;background:#fff;color:#111;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;margin-bottom:6px}
+.actp i{width:8px;height:8px;border-radius:50%;background:#2fd36b}.actp.old i{background:#9a9aa6}
+.vf{display:inline-block;width:24px;height:24px;margin-left:8px;vertical-align:-3px}
+.lf{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600;margin:10px 0 3px;opacity:.85}
+.gl2{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:700;margin:0}
+.spec{margin:4px 0 2px;font-size:16px;font-weight:700}
+.act{display:flex;align-items:center;gap:6px;font-size:14px;margin:6px 0 0;opacity:.85}
+.act i{width:8px;height:8px;border-radius:50%;background:var(--like)}.act.old i{background:#9a9aa6}
+.meta{display:flex;align-items:center;gap:6px;font-size:16px;margin:3px 0 0;opacity:.95}
+.bio{margin:8px 0 0;font-size:15px;line-height:1.45;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.editing .bio{-webkit-line-clamp:unset;display:block}
+.more{position:absolute;right:16px;bottom:108px;width:38px;height:38px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;z-index:5}
+.gone .pic,.gone .slide{filter:grayscale(1) brightness(.75)}
+.badge{position:absolute;z-index:4;left:50%;top:38%;transform:translate(-50%,-50%);white-space:nowrap;background:rgba(18,18,22,.86);color:#fff;font-weight:700;font-size:15px;padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.28)}
+.restore{position:absolute;z-index:5;left:50%;top:calc(38% + 34px);transform:translateX(-50%);white-space:nowrap;background:#fff;color:#18181d;font-size:13px;font-weight:700;padding:9px 16px;border-radius:999px;box-shadow:0 6px 16px -6px rgba(0,0,0,.5)}
+.addph{position:absolute;left:12px;top:22px;z-index:6;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.5);backdrop-filter:blur(6px);color:#fff;font-size:13px;font-weight:700;padding:8px 12px;border-radius:999px}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:6px}
+.radar{position:relative;width:150px;height:150px;display:grid;place-items:center;margin-bottom:18px}
+.radar span{position:absolute;inset:0;border-radius:50%;border:2px solid color-mix(in srgb,var(--brand) 40%,transparent);animation:ping 2.4s ease-out infinite}
+.radar span:nth-child(2){animation-delay:1.2s}
+.radar b{width:84px;height:84px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:var(--mute);border:3px solid var(--bg);box-shadow:0 0 0 2px var(--line)}
+@keyframes ping{from{transform:scale(.55);opacity:1}to{transform:scale(1.25);opacity:0}}
+.empty h3{margin:0;font-size:19px}.empty p{margin:0;color:var(--mute);font-size:14px;max-width:26em}
+.empty button{margin-top:14px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);font-weight:600;font-size:14px}
+.actions{position:absolute;left:0;right:0;bottom:80px;z-index:8;display:flex;align-items:center;justify-content:center;gap:14px;pointer-events:none}
+.app.noact .actions{display:none}
+.actions .ab{pointer-events:auto;width:44px;height:44px;background:#21252b;border:0;box-shadow:none}
+.actions .ab svg{width:20px;height:20px}
+.actions [data-a=nope],.actions [data-a=like]{width:58px;height:58px}.actions [data-a=nope] svg,.actions [data-a=like] svg{width:28px;height:28px}
+.ab{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--bg);box-shadow:0 4px 14px -4px rgba(0,0,0,.25),0 0 0 1px var(--line);transition:transform .15s}
+.ab:active{transform:scale(.9)}.ab svg{width:24px;height:24px}
+.nav{flex:none;display:flex;justify-content:space-around;border-top:1px solid var(--line);padding:6px 0 max(6px,env(safe-area-inset-bottom))}
+.nav button{width:48px;height:44px;display:grid;place-items:center;color:#c6cad1}.nav svg{width:26px;height:26px}.nav button.on{color:var(--brand)}
+</style>
+<main class="deck" id="deck" aria-live="polite"></main>
+<style>
+.tabv{display:none;flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:16px}
+.app.v-likes #likesv,.app.v-chats #chatsv{display:block}
+.app.v-likes .deck,.app.v-likes .actions,.app.v-chats .deck,.app.v-chats .actions{display:none}
+.tvh{padding:6px 16px 10px}.tvh h2{margin:0;font-size:22px;font-weight:800}.tvh p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.tvh.sm h2{font-size:16px;color:var(--brand)}
+.lgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 12px}
+.lcard{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;color:#fff;text-align:left}
+.lcard>img,.lcard>svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lcard .ln{position:absolute;left:0;right:0;bottom:0;padding:30px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.8));font-size:15px}
+.lcard .ln b{font-size:18px;font-weight:800}
+.lcard .ln small{display:block;font-size:12px;opacity:.85}
+.crow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;text-align:left;border-bottom:1px solid var(--line)}
+.crow .cav{width:64px;height:64px}
+.crow .cm{flex:1;min-width:0}.crow b{display:block;font-size:16px}
+.crow small{display:block;color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crow.un small{color:var(--ink);font-weight:700}
+.crow .cs{font-size:12px;color:var(--mute);white-space:nowrap}
+.crow.un .cs{color:#1786f8;font-weight:700}
+.center{text-align:center;padding:8px 0}
+</style>
+<main class="tabv" id="likesv"></main>
+<main class="tabv" id="chatsv"></main>
+<div class="actions" id="actions">
+  <button class="ab" data-a="rewind" aria-label="되돌리기"><svg viewBox="0 0 24 24" fill="none" stroke="#f5b748" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6"/><path d="M5 15a8 8 0 1 0 1.5-8.6L4 10"/></svg></button>
+  <button class="ab" data-a="nope" aria-label="싫어요"><svg viewBox="0 0 24 24" fill="none" stroke="#ff4458" stroke-width="3.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <button class="ab" data-a="super" aria-label="슈퍼 좋아요"><svg viewBox="0 0 24 24" fill="#31a9f5"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9Z"/></svg></button>
+  <button class="ab" data-a="like" aria-label="좋아요"><svg viewBox="0 0 24 24" fill="#1fc48a"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.7 4.5c2.1 0 3.6 1.1 5.3 3 1.7-1.9 3.2-3 5.3-3 3.7 0 5.8 3.7 4.3 7.2C19.5 16.4 12 21 12 21Z"/></svg></button>
+  <button class="ab" data-a="boost" aria-label="부스트"><svg viewBox="0 0 24 24" fill="#a35bf3"><path d="M13 2 4 14h7l-1 8 9-12h-7Z"/></svg></button>
+</div>
+<nav class="nav">
+  <button class="on" data-a="vcard" id="navCard" aria-label="둘러보기"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 2.5A9.5 9.5 0 1 0 21.5 16 7.8 7.8 0 0 1 15 2.5Z"/></svg></button>
+  <button data-a="soon" aria-label="탐색"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></button>
+  <button data-a="vlikes" id="navLikes" aria-label="좋아요"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.7 4.5c2.1 0 3.6 1.1 5.3 3 1.7-1.9 3.2-3 5.3-3 3.7 0 5.8 3.7 4.3 7.2C19.5 16.4 12 21 12 21Z"/></svg></button>
+  <button data-a="vchats" id="navChats" aria-label="메시지" style="position:relative"><i id="navBadge" class="navb" hidden></i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.9 2 11.7c0 2.6 1.3 4.9 3.4 6.5L4.6 22l4.4-2.3c.9.2 1.9.3 3 .3 5.5 0 10-3.9 10-8.7S17.5 3 12 3Z"/></svg></button>
+  <button data-a="soon" aria-label="내 프로필"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.5" r="4.5"/><path d="M3 21c.8-5 4.4-7.5 9-7.5s8.2 2.5 9 7.5Z"/></svg></button>
+</nav>
+
+<style>
+.sheet{position:absolute;inset:0;z-index:20;background:var(--sheet);transform:translateY(102%);transition:transform .38s cubic-bezier(.2,.8,.2,1);overflow-y:auto;overscroll-behavior:contain;visibility:hidden}
+.sheet.on{transform:none;visibility:visible}
+.gal{position:relative;height:min(62vh,560px);background:#222}
+.snap{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.snap::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;position:relative;scroll-snap-align:start}
+.pcap{position:absolute;left:14px;bottom:14px;color:#fff;font-size:14px;font-weight:600;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);padding:6px 12px;border-radius:999px}
+.gnav{position:absolute;top:0;bottom:0;width:30%;z-index:2}.gnav.p{left:0}.gnav.x{right:0}
+.down{position:absolute;right:14px;bottom:-24px;z-index:4;width:52px;height:52px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px -6px rgba(232,52,90,.6)}
+.dbody{padding:18px 16px 130px}
+.dbody h1{margin:0;font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.dbody h1 .age{font-weight:400;margin-left:6px}
+.dbody .act,.dbody .meta{opacity:1;color:var(--mute)}.dbody .meta{font-size:14px}
+.seg{display:flex;margin:18px 0 4px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--sheet);z-index:3}
+.seg button{flex:1;padding:12px 0;font-size:15px;font-weight:500;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px;min-height:44px}
+.seg button.on{font-weight:700;color:var(--ink);border-color:var(--brand)}
+.bx{background:var(--card);border-radius:12px;padding:16px;margin-top:10px;position:relative}
+.lab{font-size:13px;color:var(--mute);font-weight:500;margin:0 0 8px;display:flex;align-items:center;gap:6px}
+.big{font-size:17px;font-weight:500;line-height:1.5;white-space:pre-line}
+.txt{white-space:pre-line;font-size:16px}
+.goal{background:var(--card)}
+.gl{display:flex;align-items:center;gap:10px}.gi{font-size:28px;line-height:1}
+.ess{display:flex;align-items:center;gap:12px;padding:8px 0;font-size:16px}
+.ri{flex:none;color:var(--mute);display:grid;place-items:center;width:24px}
+.ess .v{font-weight:400}.lk{font-size:13px;color:var(--mute)}.ek{font-size:12px;color:var(--mute)}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.row:first-of-type{border-top:0}
+.row .k{color:var(--mute)}.row .v{font-weight:600;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:14px}.chip .ri{width:auto}.chip .ri svg{width:16px;height:16px}
+.chip.hot{border-color:color-mix(in srgb,var(--brand) 35%,transparent);color:var(--brand);font-weight:600}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,transparent);padding:2px 8px;border-radius:999px;margin-top:8px}
+.tag:empty{display:none}.editing .tag:empty{display:inline-block}
+.anth{display:flex;gap:12px;align-items:center}
+.disc{width:52px;height:52px;border-radius:8px;flex:none;background:#1db954 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2'%3E%3Cpath d='M9 18V5l11-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='17' cy='16' r='3'/%3E%3C/svg%3E") center/26px no-repeat}
+.foot{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:22px}
+.foot button{font-size:14px;font-weight:500;color:var(--mute);padding:10px}
+.stat{display:flex;align-items:flex-end;gap:14px}
+.stat .n{font-size:46px;font-weight:800;line-height:1;letter-spacing:-.03em}
+.stars{color:#f1b23b;letter-spacing:1px;font-size:15px;white-space:nowrap}.stars s{text-decoration:none;color:color-mix(in srgb,var(--mute) 45%,transparent)}
+.editing .stars span{cursor:pointer}
+.rv{padding:14px 0;border-top:1px solid var(--line);position:relative}.rv:first-child{border-top:0}
+.rh{display:flex;gap:10px;align-items:center;margin-bottom:6px;padding-right:30px}
+.ava{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;color:#fff;background:#9aa1b4}
+.rh .who{font-weight:700;font-size:15px}.rh .m{font-size:13px;color:var(--mute)}
+.after{display:inline-block;margin-top:8px;font-size:13px;color:var(--mute);background:var(--bg);border:1px dashed var(--line);padding:4px 10px;border-radius:8px}
+.endline{text-align:center;color:var(--mute);font-size:14px;padding:18px 0 4px}
+.write{display:block;margin:14px auto 0;padding:10px 18px;border-radius:999px;border:1px solid var(--line);font-weight:600;font-size:14px}
+.ev{position:relative;padding:12px 32px 12px 0;border-top:1px solid var(--line)}.ev:first-child{border-top:0}
+.evr{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.ev .t{font-weight:600}.ev .w{font-size:13px;color:var(--mute);white-space:nowrap}.ev .s{font-size:13px;color:var(--mute);margin-top:2px;white-space:pre-line}.ev.x .t{color:var(--mute)}
+.dact{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:14px;padding:22px 14px 16px;margin-top:-120px;background:none}
+.dact .ab{background:var(--card);box-shadow:0 4px 14px -4px rgba(0,0,0,.25)}.dact .db{width:58px;height:58px}.dact .db svg{width:28px;height:28px}.dact .ds{width:44px;height:44px}.dact .ds svg{width:20px;height:20px}
+
+.note{display:none}
+.editing .note{display:block;margin-top:8px;font-size:13px;background:#fff1cc;color:#5d4300;border-radius:8px;padding:6px 10px}
+.editing .note::before{content:"작가 메모 · 독자에겐 안 보여요  ";font-weight:700}
+.ed{display:none!important}
+.editing .ed{display:inline-flex!important}
+.del{position:absolute;top:8px;right:0;width:28px;height:28px;border-radius:50%;background:var(--bg);border:1px solid var(--line);color:var(--nope);align-items:center;justify-content:center;font-size:16px;line-height:1}
+.chip .del{position:static;width:20px;height:20px;font-size:13px;border:0;background:none}
+.add{margin-top:10px;padding:8px 14px;border-radius:999px;border:1.5px dashed var(--brand);color:var(--brand);font-weight:600;font-size:13px;align-items:center;gap:4px;min-height:36px}
+[contenteditable]{outline:1.5px dashed transparent;outline-offset:2px;border-radius:4px;cursor:text;user-select:text;-webkit-user-select:text}
+[contenteditable]:hover,.editing [contenteditable]{outline-color:color-mix(in srgb,var(--brand) 60%,transparent)}
+[contenteditable]:focus{outline:1.5px solid var(--brand)}
+.bio:focus{-webkit-line-clamp:unset;display:block}
+[contenteditable]:empty::before{content:attr(data-ph);color:var(--mute);opacity:.7}
+.info [contenteditable]:empty::before{color:rgba(255,255,255,.6)}
+</style>
+<section class="sheet" id="detail" aria-label="프로필 자세히 보기"></section>
+
+<style>
+.ph-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:12px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+.ph-head h2{margin:0;font-size:18px;flex:1}
+.ph-body{padding:16px 16px 40px}
+.who{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.who button{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--line);font-weight:600;font-size:14px}
+.who button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hint{color:var(--mute);font-size:13px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.slot{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:var(--soft);border:1.5px dashed var(--line);display:grid;place-items:center;cursor:pointer}
+.slot.full{border:0}
+.slot input{position:absolute;inset:0;opacity:0;cursor:pointer;z-index:1}
+.slot .plus{width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:700}
+.slot .no{position:absolute;left:6px;top:6px;z-index:2;font-size:11px;font-weight:700;background:rgba(0,0,0,.55);color:#fff;padding:2px 7px;border-radius:999px}
+.slot .x{position:absolute;right:6px;bottom:6px;z-index:2;width:28px;height:28px;border-radius:50%;background:#fff;color:var(--nope);box-shadow:0 2px 6px rgba(0,0,0,.25);display:grid;place-items:center;font-size:16px}
+.slot .fst{position:absolute;left:6px;bottom:6px;z-index:2;font-size:11px;font-weight:700;background:#fff;color:#111;padding:4px 8px;border-radius:999px}
+.caps{margin-top:22px}
+.caps h3{font-size:15px;margin:0 0 4px}
+.cr{display:flex;gap:10px;align-items:center;margin-top:10px}
+.th{position:relative;width:44px;height:58px;border-radius:8px;overflow:hidden;flex:none;background:var(--soft)}
+.cr input{flex:1;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:16px inherit;padding:0 12px}
+.ph-body .reset{margin-top:20px;font-size:14px;color:var(--mute);text-decoration:underline;padding:8px 0}
+</style>
+<style>
+#person{z-index:25}#chat{z-index:30}#photos{z-index:35}
+.ava>img,.ava>svg,.pa>img,.pa>svg,.cav>img,.cav>svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.prow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chatbtn{display:flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:999px;background:var(--soft);font-weight:700;font-size:14px}
+.met{display:flex;gap:14px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.met button{flex:none;width:64px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.met .pa{position:relative;width:60px;height:60px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px var(--bg),0 0 0 4px color-mix(in srgb,var(--brand) 55%,transparent)}
+.met .pa.c::after{content:"";position:absolute;right:3px;bottom:3px;width:12px;height:12px;border-radius:50%;background:var(--sup);border:2px solid var(--bg)}
+.met span:last-child{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ava{position:relative;overflow:hidden}
+.pv{margin-left:auto;font-size:13px;font-weight:600;color:var(--mute);padding:6px 0 6px 8px;white-space:nowrap}
+.ch-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg);border-bottom:1px solid var(--line)}
+.ch-head b{display:block;font-size:16px}.ch-head small{color:var(--mute);font-size:12px}
+.cav{position:relative;width:38px;height:38px;border-radius:50%;overflow:hidden;flex:none}.cav.sm{width:28px;height:28px;align-self:flex-end}
+.ch-body{padding:16px 12px 90px;display:flex;flex-direction:column;gap:6px;min-height:calc(100% - 140px)}
+.sys{text-align:center;color:var(--mute);font-size:12px;margin:10px 0;position:relative}
+.bub{display:flex;align-items:flex-end;gap:6px;position:relative}.bub.me{justify-content:flex-end}
+.bub .b{max-width:74%;padding:10px 14px;border-radius:20px;font-size:15px;line-height:1.45;white-space:pre-line;background:var(--soft)}
+.bub.me .b{background:#1786f8;color:#fff;border-bottom-right-radius:6px}
+.bub.ju .b{border-bottom-left-radius:6px;background:var(--card)}
+.bub .del,.sys .del{position:static;width:24px;height:24px;font-size:14px}
+.flip{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);font-size:12px;align-items:center;justify-content:center}
+.rcpt{align-self:flex-end;font-size:12px;color:var(--mute);margin:0 4px}.rcpt.l{align-self:flex-start;margin-left:38px}
+.addrow{flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+.ch-in{position:sticky;bottom:0;padding:10px 12px max(10px,env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.ch-in input{width:100%;height:44px;border-radius:999px;border:1px solid var(--line);background:var(--soft);padding:0 16px;font:15px inherit;color:var(--mute)}
+</style>
+<section class="sheet" id="person" aria-label="만났던 사람 프로필"></section>
+<section class="sheet" id="chat" aria-label="대화"></section>
+<section class="sheet" id="photos" aria-label="사진 관리"></section>
+
+<style>
+.modal{position:absolute;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(10,8,14,.55);backdrop-filter:blur(2px)}
+.modal.on{display:flex}
+.box{width:100%;max-width:310px;background:var(--bg);border-radius:20px;padding:26px 20px 12px;text-align:center;box-shadow:0 20px 60px -20px rgba(0,0,0,.6);animation:pop .22s ease-out}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.box .ic{width:52px;height:52px;margin:0 auto 14px;border-radius:50%;background:var(--soft);color:var(--mute);display:grid;place-items:center}
+.box h3{margin:0;font-size:17px;line-height:1.4}
+.box p{margin:8px 0 18px;color:var(--mute);font-size:15px;white-space:pre-line}
+.box .ok{width:100%;height:48px;border-radius:12px;background:var(--brand);color:#fff;font-weight:700}
+.box .sec{width:100%;height:46px;margin-top:4px;color:var(--mute);font-weight:600}
+.toast{position:absolute;left:50%;bottom:170px;z-index:60;transform:translate(-50%,10px);opacity:0;pointer-events:none;background:rgba(24,24,29,.92);color:#fff;font-size:14px;padding:10px 16px;border-radius:999px;transition:.25s;max-width:88%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<style>
+.sheet{line-height:1.4;letter-spacing:0}
+.sheet *{letter-spacing:0}
+.dbody{padding:20px 16px 130px}
+.dbody h1{font-size:28px;line-height:1.2;font-weight:700;display:flex;align-items:center;flex-wrap:wrap}
+.dbody h1 .age{font-size:28px;font-weight:400;margin-left:8px}
+.dbody .vf{width:22px;height:22px;margin-left:8px;vertical-align:0}
+.dbody .spec{font-size:16px;font-weight:600;margin:6px 0 0}
+.dbody .act,.dbody .meta{font-size:14px;font-weight:400;color:var(--mute);margin:4px 0 0;gap:6px}
+.dbody .meta svg{width:16px;height:16px}
+.seg{margin:20px -16px 0;padding:0 16px}
+.seg button{font-size:15px;font-weight:600;padding:0;min-height:44px}
+.seg button.on{font-weight:700}
+.bx{border-radius:12px;padding:16px;margin-top:8px}
+.seg+.bx{margin-top:12px}
+.lab{font-size:14px;font-weight:600;color:var(--mute);margin:0 0 10px;line-height:1.3}
+.big{font-size:17px;font-weight:600;line-height:1.4}
+.txt{font-size:16px;font-weight:400;line-height:1.5}
+.gl{gap:8px}.gi{font-size:24px}
+.ess{min-height:36px;padding:6px 0;gap:12px;font-size:16px;line-height:1.3}
+.ess .v{font-weight:400}
+.ri svg{width:20px;height:20px}
+.chips{gap:8px}
+.chip{height:32px;padding:0 12px;font-size:14px;font-weight:400;line-height:1;gap:6px;border-color:var(--line)}
+.chip.hot{font-weight:600}
+.foot{gap:0;margin-top:16px}
+.foot button{font-size:14px;font-weight:600;padding:12px;line-height:1.3}
+.stat{gap:12px;align-items:center}
+.stat .n{font-size:34px;font-weight:700;line-height:1}
+.stars{font-size:14px;letter-spacing:1px}
+.rv{padding:16px 0}
+.rh{gap:12px;margin-bottom:8px}
+.ava{width:40px;height:40px}
+.rh .who{font-size:16px;font-weight:600;line-height:1.3}
+.rh .m{font-size:14px;line-height:1.3}
+.pv{font-size:14px;font-weight:600}
+.rv .txt{font-size:16px;margin-top:6px}
+.after{font-size:14px}
+.endline{font-size:14px;padding:16px 0 0}
+.write{font-size:14px;font-weight:600}
+.met button{font-size:14px;font-weight:600;gap:6px}
+.ev{padding:14px 32px 14px 0}
+.ev .t{font-size:16px;font-weight:600}
+.ev .w,.ev .s{font-size:14px}
+.ev .s{margin-top:4px}
+.ch-head b{font-size:16px;font-weight:600}.ch-head small{font-size:13px}
+.bub .b{font-size:16px;line-height:1.4}
+.sys,.rcpt{font-size:12px}
+.ph-head h2{font-size:17px;font-weight:700}
+.hint{font-size:14px;line-height:1.5}
+</style>
+<style>
+.dbody h1,.dbody h1 .age{font-size:26px}
+.dbody .vf{width:20px;height:20px}
+.dbody .spec{font-size:15px}
+.dbody .act,.dbody .meta{font-size:13px}
+.seg button{font-size:14px}
+.lab{font-size:13px}
+.big{font-size:16px}
+.txt,.rv .txt{font-size:15px}
+.ess{min-height:34px;padding:5px 0;gap:10px;font-size:15px}
+.ri svg{width:18px;height:18px}
+.chip{height:30px;padding:0 11px;font-size:13px}
+.foot button{font-size:13px}
+.rh .who,.ev .t{font-size:15px}
+.rh .m,.ev .w,.ev .s,.pv,.after,.endline{font-size:13px}
+.stat .n{font-size:30px}
+.bub .b{font-size:15px}
+</style>
+<style>
+.pedit{position:absolute;right:16px;top:14px;font-size:13px;font-weight:600;color:var(--brand);padding:2px 0}
+.pr{display:flex;flex-direction:column;gap:8px;padding:6px 0 8px}
+.pk{font-size:13px;color:var(--mute)}
+.pc.on{background:color-mix(in srgb,var(--brand) 9%,var(--card));color:var(--brand);border-color:color-mix(in srgb,var(--brand) 45%,transparent);font-weight:600}
+.rmb{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;line-height:1;padding:4px 8px;border-radius:999px;background:var(--soft);color:var(--mute);vertical-align:2px}
+.rmb.on{background:var(--brand);color:#fff}.rmb.off{background:transparent;color:#9aa0aa;border:1px solid #d5d9df;text-decoration:line-through}
+.rh>div:nth-child(2)>div:first-child{display:flex;align-items:center;flex-wrap:nowrap;white-space:nowrap}.rmb{flex:none}
+</style>
+<style>
+#chat{background:var(--bg)}
+.ch-head{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:0;padding:6px 6px 8px;background:var(--bg);border-bottom:1px solid var(--line)}
+.ch-head .ib{color:var(--ink)}.ch-head span.ib{color:#c6cad1}
+.chc{display:flex;flex-direction:column;align-items:center;gap:4px}.chc .cav{width:40px;height:40px}.chc b{font-size:13px;font-weight:600}
+.ch-body{padding:0 12px 24px;gap:2px;min-height:calc(100% - 140px)}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:24px 0 8px}
+.hero .cav{width:84px;height:84px;margin-bottom:8px}.hero p{margin:0;font-size:15px;font-weight:600}.hero small{font-size:13px;color:var(--mute)}
+#chat .sys{margin:18px 0 8px;font-size:12px;color:var(--mute)}
+.bub{gap:8px}.bub.first{margin-top:10px}
+.bub .cav.sm{width:28px;height:28px}
+.bub .b{max-width:72%;padding:9px 14px;border-radius:20px;font-size:15px;line-height:1.4}
+.bub.me .b{background:#1786f8;color:#fff;border-radius:20px}
+.bub.ju .b{background:#eef0f3;color:var(--ink);border-radius:20px}
+#chat .rcpt{margin:4px 2px 0;font-size:12px}#chat .rcpt.l{margin-left:38px}
+.ch-in{display:flex;align-items:center;gap:10px;padding:8px 12px max(10px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+.ch-in .gif{flex:none;font-size:11px;font-weight:800;color:var(--mute);border:1.5px solid #c6cad1;border-radius:6px;padding:3px 5px}
+.ch-in input{flex:1;height:40px;border-radius:999px;border:0;background:#f0f2f4;padding:0 14px;font-size:15px}
+.ch-in .send{flex:none;font-size:15px;font-weight:700;color:#b8bec7}
+.tvh.sm{padding:14px 16px 10px}.tvh.sm h2{font-size:16px;font-weight:700;color:var(--ink)}
+.nmr{display:flex;gap:10px;overflow-x:auto;padding:0 16px 8px;scrollbar-width:none}
+.nmc{flex:none;width:76px;display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;text-align:center}
+.nmp{position:relative;width:76px;height:100px;border-radius:8px;overflow:hidden}.nmp>img,.nmp>svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.crow{border-bottom:0;padding:10px 16px}.crow .cav{width:68px;height:68px}
+.crow b{font-size:16px;font-weight:700}.crow small{font-size:14px;margin-top:2px}
+.crow.un small{color:var(--ink);font-weight:600}
+.udot{width:10px;height:10px;border-radius:50%;background:#1786f8;flex:none}
+.app:not(.editing) #chat .rcpt:empty,.app:not(.editing) .hero small:empty{display:none}
+.logo,.tool{white-space:nowrap;flex:none}.top>div:last-child{min-width:0}
+@media(max-width:420px){.tool{padding:0 10px;font-size:12px}.tool svg{display:none}.logo{font-size:22px}}
+</style>
+<style>
+.myrv .stars{display:block;margin-bottom:6px}
+.seg button:focus{outline:none}.seg button:focus-visible{outline:2px solid var(--brand);outline-offset:-4px;border-radius:6px}
+.chedit{justify-self:end;font-size:14px;font-weight:700;color:var(--brand);padding:8px 6px}
+.bctl{gap:2px;align-items:center;flex:none}
+.bctl button{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:12px;line-height:1;color:var(--mute);display:grid;place-items:center}
+.bctl .x{color:var(--nope)}
+.sys .bctl{display:none!important}.editing .sys .bctl{display:inline-flex!important;margin-left:6px;vertical-align:middle}
+.ch-in{flex-direction:column;align-items:stretch;gap:8px}
+.inrow{display:flex;align-items:center;gap:10px}
+.who3{display:flex;gap:6px}
+.who3 button{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--mute)}
+.who3 button.on{border-color:#1786f8;color:#1786f8;background:#eef5ff}
+.send.on{color:#1786f8}
+.ch-in input:not(:disabled){background:#f0f2f4;color:var(--ink)}
+.mk{margin-top:2px;padding:4px 8px;min-height:0;font-size:12px}
+.ro .tool,.ro .addph,.ro .pedit,.ro .chedit,.ro .ed,.ro .note{display:none!important}
+.ro [data-p]{cursor:default}
+</style>
+<style>
+/* full-screen app, no frame */
+html,body{height:100%;background:var(--bg)}
+.stage{padding:0!important;display:block}
+.app{max-width:none!important;width:100vw;height:100dvh!important;border-radius:0!important;box-shadow:none!important}
+.sheet,.tabv,#chat,.snap,.nmr{scrollbar-width:none}.sheet::-webkit-scrollbar,.tabv::-webkit-scrollbar{display:none}
+/* chat: tighter, like the app */
+.ch-head{padding:4px 6px 6px}.chc{gap:2px}.chc .cav{width:34px;height:34px}.chc b{font-size:12px}
+.ch-body{padding:0 10px 16px;gap:2px}
+.hero{padding:20px 0 4px}.hero .cav{width:72px;height:72px;margin-bottom:6px}.hero p{font-size:14px}.hero small{font-size:12px}
+#chat .sys{margin:14px 0 6px;font-size:11px}
+.bub{gap:6px}.bub.first{margin-top:8px}
+.bub .cav.sm{width:26px;height:26px}
+.bub .b{max-width:68%;padding:7px 12px;border-radius:18px;font-size:15px;line-height:1.35;width:fit-content}
+#chat .rcpt{margin:3px 2px 0;font-size:11px}#chat .rcpt.l{margin-left:34px}
+.ch-in{padding:6px 10px max(8px,env(safe-area-inset-bottom));gap:6px}
+.ch-in input{height:36px;font-size:15px}.ch-in .send{font-size:14px}
+</style>
+<style>
+/* PC: white page, phone-width column, no frame */
+html,body{background:var(--bg)!important}
+.app{max-width:480px!important;width:100%!important;margin:0 auto}
+.crow .cm small{display:block}
+[data-person][role=button]{cursor:pointer}
+.crow.un b{font-weight:800}
+.crow.un .cm small,.crow.un .cm [data-p]{color:var(--ink);font-weight:600}
+.nb{flex:none;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#ff4458;color:#fff;font-size:12px;font-weight:700;font-style:normal;display:grid;place-items:center;line-height:1}
+.nb [data-p]{outline-color:transparent}
+.navb{position:absolute;top:4px;right:6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#ff4458;color:#fff;font-size:11px;font-weight:700;font-style:normal;display:grid;place-items:center;line-height:1;border:2px solid var(--bg)}
+.navb[hidden]{display:none}
+</style>
+<div class="modal" id="modal"></div>
+<div class="toast" id="toast" role="status"></div>
+</div></div>
+
+<script>
+{
+const KEY='nightcap-profile-v1';
+const DEF={
+ ui:{likesTitle:'좋아요',likesSub:'주 님과 매치됐던 사람들',likeTitle:'탈퇴한 회원이에요',likeBody:'이 회원과는 더 이상 매치할 수 없어요.',msgTitle:'메시지를 보낼 수 없는 회원입니다.',msgBody:'이 회원과의 마지막 대화: 읽지 않음',ok:'확인',other:'다른 프로필 보기',badge:'탈퇴한 회원입니다',empty:'주변에 새로운 프로필이 없어요',emptySub:'거리 설정을 넓히면 더 많은 사람을 볼 수 있어요.',reviewsEnd:'더 이상 후기를 남길 수 없습니다.',matchTitle:'매칭됐어요!',matchSub:'서로 좋아요를 눌렀어요'},
+ ju:{name:'주',age:'28',specs:'서울 / 탑 / 183',dist:'3km 거리',act:'오래전 활동',job:'항공업',bio:'연락 텀 김. 대신 약속 시간은 칼같이 지킴\n약속 장소에서 처음 보는 사람이 다가오면 이름부터 물어봄',looking:'가벼운 만남',goalIcon:'🎉',
+  photos:[{art:'window',cap:'오늘 서울, 내일 어딘가'},{art:'tangerine',cap:''},{art:'city',cap:''}],
+  essentials:[{k:'직업',v:'항공업'},{k:'거주지',v:'마곡 근처 거주'}],
+  lifestyle:[{k:'음주',v:'가끔'},{k:'흡연',v:'비흡연자'}],
+  tags:['공항 라운지','귤','파란색','혼술','넷플릭스','호텔','여행'],
+  prompts:[{q:'이런 사람은 피해 주세요',a:'프로필 사진이랑 다르게 생긴 사람. 약속 장소에서 처음 보는 사람이 다가오면 이름부터 물어봄',tag:'수정됨'},{q:'나의 사소한 습관',a:'식물을 사면 꼭 죽임',tag:''},{q:'나를 웃게 하는 것',a:'귤 까다가 하얀 실 다 떼기',tag:''},{q:'주말엔 보통',a:'주말 같은 거 없음. 스케줄표에 따라 다름',tag:''}],
+  anthem:{t:'설정 안 함',s:'웨노 아님(중요)'},
+  reviewAvg:'3.6',keywords:['사진이랑 똑같아요','잠자리 매너 좋아요','귀여워요','아침엔 없어요'],
+  pref:{pos:['탑'],body:['슬림'],style:['깔끔','귀여운'],want:['원나잇','가벼운 만남'],place:['호텔'],age:['30대'],tpos:['바텀','바텀 성향 버스'],safe:['항상'],pic:['대화 후']},
+  reviews:[
+   {who:'J',meta:'20대 후반 · 금융권',stars:4,text:'매너 좋음. 대화도 잘 통함. 근데 아침에 일어나면 없음. 진짜 없음.',after:'',note:''},
+   {who:'도윤',meta:'30대 초반 · 스타트업 대표',stars:3,text:'답장은 하루 뒤에 옴. 연락 기대하지 마세요. 근데 만나면 또 괜찮음…',after:'',note:''},
+   {who:'H',meta:'20대 중반 · 트레이너',stars:5,text:'호텔 본인이 먼저 잡음. 동선이 완벽함. 사진이랑 똑같이 생김(중요).',after:'',note:''},
+   {who:'민',meta:'30대 · 디자이너',stars:2,text:'두 번째 만나자고 했더니 읽씹. 원래 두 번은 안 만나 주는 사람이라던데 그걸 미리 말해 줬어야지.',after:'',note:''},
+   {who:'Ryan',meta:'20대 후반 · 외국계',stars:4,text:'웃는 게 강아지 같음. 그래서 더 아쉬움. 다시 매칭 요청했는데 거절당함.',after:'애프터 신청 · 응답 없음',note:''},
+   {who:'K',meta:'30대 · 회사원',stars:1,text:'약속 당일에 취소함. 비행 스케줄이라고. 근데 나중에 알고 보니 진짜였음. 별 하나는 내 자존심값.',after:'',note:'6화 유니폼 바지 주머니 속 콘돔은 이날 챙긴 것'},
+   {who:'익명',meta:'매칭 상대',stars:1,text:'약속 장소에 안 나옴. 도착해서 메시지 보냈는데 읽지도 않음. 나중에 보니 다른 사람이랑 나가더라.',after:'',note:'1화 매칭 상대'}],
+  activity:[
+   {when:'매치된 날',text:'새로운 매치',sub:'약속 장소 위치 공유 · 이후 메시지 읽지 않음',note:'1화',gone:false},
+   {when:'다음 날 오전',text:'프로필 수정',sub:'내 소개 변경',note:'2화 · “이름부터 물어봄” 추가',gone:false},
+   {when:'',text:'위치 변경 · 뉴욕',sub:'보낸 좋아요 0',note:'2~3화 · 실제로 뉴욕에 있어서 위치가 자동으로 바뀜',gone:false},
+   {when:'',text:'매치 목록 확인',sub:'새로운 매치 0',note:'2~3화 · 매칭 화면을 마지막으로 연 날',gone:false},
+   {when:'8월 말 새벽',text:'앱 접속',sub:'프로필 2개 확인 · 41초 후 종료',note:'4화',gone:false},
+   {when:'',text:'계정 삭제',sub:'',note:'7화 이후 · 반전 뒤에만 보여요',gone:true}]
+ }
+};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const OLDACT2=JSON.stringify([
+   {when:'매치된 날',text:'새로운 매치',sub:'메시지 읽지 않음',note:'1화',gone:false},
+   {when:'다음 날 오전',text:'프로필 수정',sub:'',note:'2화 · 문답에 “이름부터 물어봄” 추가',gone:false},
+   {when:'레이오버 중',text:'위치 변경 · 뉴욕',sub:'받은 좋아요 37 · 보낸 좋아요 0 · 매치 0',note:'2~3화 · 매칭 화면은 레이오버 넷째 날이 마지막',gone:false},
+   {when:'8월 말',text:'마지막 접속',sub:'41초',note:'4화 · 새벽, 프로필 2장 넘겨 보고 종료',gone:false},
+   {when:'',text:'탈퇴',sub:'',note:'7화 이후 · 반전 뒤에만 보여요',gone:true}]);
+const OLDACT=JSON.stringify([
+   {when:'매칭 당일',text:'매칭 성사 · 약속 장소 핀 공유',sub:'대화방 · 읽지 않음',note:'1화',gone:false},
+   {when:'다음 날 오전',text:'프로필 수정',sub:'‘이런 사람은 피해 주세요’에 문구 추가\n“약속 장소에서 이름부터 물어봄”',note:'2화',gone:false},
+   {when:'뉴욕 레이오버 중',text:'위치 변경 · 뉴욕',sub:'받은 좋아요 37 · 보낸 좋아요 0 · 매칭 0',note:'2~3화',gone:false},
+   {when:'레이오버 넷째 날',text:'매칭 화면을 마지막으로 열어 봄',sub:'',note:'2~3화',gone:false},
+   {when:'8월 말 · 새벽',text:'오랜만에 접속',sub:'프로필 2장 넘겨 봄 · 41초 후 종료',note:'4화',gone:false},
+   {when:'최근',text:'탈퇴',sub:'',note:'7화 이후 · 반전 뒤에만 보여요',gone:true}]);
+const PB={pref:{},rm:'매칭',specs:'',age:'',act:'최근 활동',job:'',dist:'',bio:'',looking:'',goalIcon:'',essentials:[],lifestyle:[],tags:[],prompts:[],photos:[{art:'init',h:['#7c86a6','#b2b8cc'],cap:''}],chat:null};
+const P=(age,job,dist,bio,goalIcon,looking,tags,h,chat)=>({...clone(PB),age,job,dist,bio,goalIcon,looking,tags,photos:[{art:'init',h,cap:''}],chat:chat||null});
+const M=(from,t)=>({from,t});
+const PEOPLE=[
+ P('27','금융권','5km 거리','평일엔 엑셀, 주말엔 와인.','💘','진지한 연애',['와인','필라테스','전시'],['#355c7d','#6c5b7b']),
+ P('32','스타트업 대표','8km 거리','바쁘지만 연락은 잘 해요. 아마도.','🤔','아직 잘 모르겠어요',['골프','위스키','테니스'],['#134e5e','#71b280']),
+ P('25','트레이너','2km 거리','운동 끝나고 단백질 말고 술 마실 사람.','🎉','가벼운 만남',['헬스','러닝','클라이밍'],['#f7971e','#ffd200']),
+ P('33','디자이너','6km 거리','두 번 이상 만날 수 있는 사람이면 좋겠어요.','💘','진지한 연애',['LP','독립서점','고양이'],['#c471f5','#fa71cd']),
+ P('28','외국계','4km 거리','Seoul-based. 한국어 잘해요 (진짜)','😍','진지한 연애, 가벼운 만남도 괜찮아요',['브런치','여행','넷플릭스'],['#3a7bd5','#00d2ff'],
+   {date:'매치된 날',status:'읽음',msgs:[M('me','오늘 재밌었어요'),M('me','다음 주에 또 볼래요?'),M('ju','저 두 번은 안 만나요'),M('me','진심이에요?'),M('sys','애프터를 신청했어요')]}),
+ P('34','회사원','7km 거리','약속 잘 지키는 사람이 좋아요.','💘','진지한 연애',['맛집','드라이브'],['#cb356b','#bd3f32'],
+   {date:'매치된 날',status:'읽음',msgs:[M('me','내일 7시 맞죠?'),M('ju','네'),M('sys','약속 당일'),M('me','저 지금 출발해요'),M('ju','죄송해요. 오늘 못 갈 것 같아요\n비행 스케줄이 바뀌었어요'),M('me','아… 네'),M('me','다음에 봬요')]}),
+ P('','','3km 거리','','🎉','가벼운 만남',[],['#7c86a6','#b2b8cc'],
+   {date:'매치된 날',status:'읽음',msgs:[M('ju','📍 약속 장소를 공유했어요'),M('ju','호텔 근처 골목이에요'),M('me','넵 좋아요!'),M('sys','약속 당일'),M('me','미안해요ㅠ 좀 늦는데 먼저 호텔로 들어가 있어요'),M('sys','다음 날 아침')]})];
+['서울 / 168','서울 / 178','서울 / 181','서울 / 174','서울 / 185','서울 / 177','서울'].forEach((v,i)=>PEOPLE[i].specs=v);
+DEF.ju.reviews.forEach((x,i)=>Object.assign(x,clone(PEOPLE[i])));
+const MORE=[
+ [{who:'실물보장',meta:'30대 · 사업가',stars:1,text:'사진이랑 완전 다른 사람 나옴. 실물 돼지에 키도 뻥이고 인사도 안 받고 그냥 감. 사기꾼이니까 다들 거르세요. 신고했습니다.',after:'',note:'사진과 다른 상대를 보고 주가 그냥 돌아섬 → 대화창에서 시비 → 주가 돼지보장이라고 받아침 → 별점 테러. 이 사람 프로필만 열림',open:true},['34','사업가','12km 거리','서울 / 탑 / 182',['#3a3a3a','#6b5a4a']]],
+ [{who:'지훈',meta:'20대 후반 · 트레이너',stars:5,text:'만나자마자 "혹시 성함이…?" 하고 이름부터 물어봐서 면접 보는 줄 ㅋㅋ 확인하더니 웃는데 보조개 보고 그냥 다 용서됨',after:'',note:'2화 이후 · 이름부터 물어보는 습관'},['27','트레이너','3km 거리','서울 / 181',['#ee0979','#ff6a00']]],
+ [{who:'S',meta:'20대 중반 · 대학원생',stars:5,text:'얼굴은 순둥순둥한데 호텔 들어가자마자 시계부터 풀고 씻으러 감. 루틴이 너무 확실해서 웃겼음 ㅋㅋ 근데 웃을 때 보조개는 반칙',after:'',note:'1화 · 시계부터 푸는 루틴'},['25','대학원생','2km 거리','서울 / 172',['#5f72bd','#9b23ea']]],
+ [{who:'태오',meta:'20대 후반 · 바리스타',stars:4,text:'일어나 보니 이미 없고 협탁에 메모 한 장. "먼저 갑니다. 좋았어요." 끝. 번호는 없음. 이게 매너인지 뭔지 아직도 모르겠음',after:'',note:'1화 · 메모 남기고 사라짐'},['28','바리스타','4km 거리','서울 / 176',['#11998e','#38ef7d']]],
+ [{who:'은호',meta:'20대 후반 · 간호사',stars:4,text:'약속 전날 연락 끊겨서 잠수인 줄. 다음 날 아침에 "지금 착륙했어요" 한 줄 옴. 무슨 일 하냐니까 "공항 쪽이요"가 끝',after:'',note:'직업을 “항공업”으로만 둔 이유'},['27','간호사','6km 거리','서울 / 174',['#e96443','#904e95']]],
+ [{who:'Leo',meta:'30대 · 프리랜서',stars:3,text:'20분 늦어서 왜 늦었냐니까 엘리베이터가 자기를 안 태워 줬대요. 표정은 진지했음. 귀여워서 넘어감.',after:'',note:'들키면 엉뚱한 핑계를 대는 버릇'},['31','프리랜서','5km 거리','서울 / 180',['#232526','#5a6a7a']]],
+ [{who:'우진',meta:'20대 초반 · 대학생',stars:5,text:'제가 먼저 반했어요… 귤 까서 하얀 실까지 다 떼 주길래 혹시? 했는데 그게 마지막 다정함이었음. 순한 얼굴로 선 긋는 거 진짜 잔인해요',after:'',note:'미련 없는 쪽은 늘 주'},['23','대학생','3km 거리','서울 / 175',['#f7971e','#ffd200']]],
+ [{who:'현',meta:'30대 중반 · 자영업',stars:2,text:'식물 좋아한대서 작은 화분 선물함. 한 달 뒤에 잘 크냐고 물어보니까 "사진은 보내 드릴 수 없는 상태예요"라고 옴. 그게 마지막 답장.',after:'',note:'식물을 못 키움'},['35','자영업','8km 거리','서울 / 178',['#56ab2f','#a8e063']]]];
+const OLDMORE={"S": "웃을 때 보조개 들어가는 거 반칙임. 귀여운 얼굴로 할 말은 다 하는 타입. 연락은 내가 세 번 하면 한 번 옴.", "태오": "아침에 커피라도 내려 주려고 했는데 일어나 보니 이미 없음. 침대 정리까지 하고 감. 이게 매너인지 뭔지.", "은호": "약속 전날 갑자기 연락이 끊겨서 잠수인 줄 알았음. 다음 날 아침에 \"지금 착륙했어요\" 한 줄 옴. 뭐 하는 사람인지 끝까지 안 알려 줌.", "Leo": "20분 늦어서 이유 물어봤더니 엘리베이터가 자기를 안 태워 줬대. 표정은 진지했음. 귀여워서 넘어감.", "우진": "귤 하나 까서 하얀 실까지 다 떼서 줌. 그날 제일 다정한 순간이었고 그게 마지막이었음.", "현": "식물 좋아한대서 작은 화분 선물함. 한 달 뒤에 잘 크냐고 물어보니까 \"사진은 보내 드릴 수 없는 상태예요\"라고 옴. 그게 마지막 답장."};
+MORE.forEach(([rv,[age,job,dist,specs,h]])=>{const pp={...clone(PB),age,job,dist,specs,photos:[{art:'init',h,cap:''}]};PEOPLE.push(pp);DEF.ju.reviews.push({...rv,...clone(pp)})});
+const REV_OLD={"J": "매너 좋고 대화도 잘 통했어요 근데 아침에 일어나니까 없음ㅋㅋㅋ 진짜 없음", "실물보장": "사진이랑 완전 딴사람 나옴;; 키도 뻥이고 만나자마자 그냥 가더니 나중에 사람한테 돼지라고 함 인성 최악 거르세요 신고함", "지훈": "만나자마자 혹시 성함이..? 이러길래 면접보는줄ㅋㅋㅋ 근데 웃는데 보조개 보고 걍 다 용서함", "도윤": "답장 하루 뒤에 옴 연락 기대 ㄴㄴ 근데 만나면 또 괜찮아서 더 열받음", "H": "호텔 본인이 먼저 잡아둠 동선 완벽.. 사진이랑 똑같이 생김 이거 진짜 중요함", "민": "두번째 만나자니까 읽씹 원래 두번은 안만난다며 그럼 프로필에 써놓든가", "Ryan": "웃는게 강아지같음ㅠ 애프터 신청했는데 까임 아쉽", "K": "매너 진짜 좋았어요 다시 보고싶은데 답이 단답이라ㅠ 그래도 기다려볼게요", "준": "당일 취소함 비행스케줄이라길래 핑계인줄 알았는데 진짜였음.. 별하나는 내 자존심값", "익명": "약속장소 안나옴 도착했다고 보냈는데 읽지도 않음 나중에 보니 다른사람이랑 나가더라 ㅋ", "S": "얼굴 순둥순둥한데 호텔 들어가자마자 시계부터 풀고 씻으러감ㅋㅋㅋ 루틴 확실함", "태오": "일어나보니 없고 메모만 한장 '먼저 갑니다 좋았어요' 끝 번호도 없음 ㅋㅋ", "은호": "전날 잠수타서 날린줄 담날 아침에 지금 착륙했어요 한줄 옴 뭐하는 사람인지 끝까지 안알려줌", "Leo": "20분 늦었는데 엘베가 자기를 안태워줬대요 표정은 진지함 귀여워서 봐줌", "우진": "제가 먼저 반함ㅠㅠ 귤 하얀실까지 다 떼서 주길래 기대했는데 그게 끝이었어요.. 순한 얼굴로 선긋는거 진짜 잔인함", "현": "화분 선물했는데 한달 뒤에 잘 크냐니까 '사진은 보내드릴 수 없는 상태예요' 이게 마지막 답장"};const REV={"J": "매너 좋고 잠자리도 다정함 근데 아침에 일어나니까 없음ㅋㅋㅋ 진짜 없음", "실물보장": "사진이랑 완전 딴사람 나옴;; 키도 뻥이고 만나자마자 그냥 가더니 나중에 사람한테 돼지라고 함 인성 최악 거르세요 신고함", "지훈": "만나자마자 이름부터 물어봐서 면접보는줄ㅋㅋ 근데 웃을때 보조개 개귀여움 잠자리 매너도 좋았어요", "도윤": "답장 하루 뒤에 옴 연락 기대 ㄴㄴ 근데 만나면 귀엽고 잘해줘서 더 열받음", "H": "호텔 본인이 먼저 잡아둠 동선 완벽.. 사진이랑 똑같이 생김 잠자리 매너 최상 이거 진짜 중요함", "민": "두번째 만나자니까 읽씹 원래 두번은 안만난다며 그럼 프로필에 써놓든가", "Ryan": "웃는게 강아지같음ㅠ 귀엽고 매너도 좋은데 애프터 신청했더니 까임", "K": "매너 진짜 좋았어요 다시 보고싶은데 답이 단답이라ㅠ 그래도 기다려볼게요", "준": "당일 취소함 비행스케줄이라길래 핑계인줄 알았는데 진짜였음.. 별하나는 내 자존심값", "익명": "늦는다고 먼저 들어가 있으라 했는데 읽지도 않음 나중에 보니 다른사람이랑 호텔 들어가더라 ㅋ", "S": "얼굴 순둥순둥한데 호텔 들어가자마자 시계부터 풀고 씻으러감ㅋㅋ 루틴 확실함 근데 귀여워서 다 봐줌", "태오": "잠자리 매너 좋고 다정했는데 일어나보니 없고 메모만 한장 '먼저 갑니다 좋았어요' 끝 번호도 없음ㅋㅋ", "은호": "전날 잠수타서 날린줄 담날 아침에 지금 착륙했어요 한줄 옴 뭐하는 사람인지 끝까지 안알려줌", "Leo": "20분 늦었는데 엘베가 자기를 안태워줬대요 표정은 진지함 귀여워서 봐줌", "우진": "제가 먼저 반함ㅠㅠ 밤엔 엄청 다정했는데 아침엔 남남.. 귤 하얀실까지 떼서 주던 사람 맞나요", "현": "화분 선물했는데 한달 뒤에 잘 크냐니까 '사진은 보내드릴 수 없는 상태예요' 이게 마지막 답장"};const CHATS={"K": {"date": "매치된 날", "status": "읽음", "msgs": [{"from": "me", "t": "어제 잘 들어갔어요? 피곤했을 텐데 푹 쉬어요"}, {"from": "ju", "t": "네"}, {"from": "me", "t": "다음 주에 시간 되면 밥 한번 먹어요. 성수에 괜찮은 데 알아요"}, {"from": "ju", "t": "스케줄 안 될 것 같아요"}, {"from": "me", "t": "그럼 그다음 주는요? 제가 맞춰볼게요 :)"}, {"from": "ju", "t": "저 원래 두 번은 안 만나요"}, {"from": "me", "t": "알아요. 그래도 물어보는 건 제 자유니까요"}, {"from": "sys", "t": "3일 뒤"}, {"from": "me", "t": "오늘 비 온대요 우산 챙겨요"}, {"from": "ju", "t": "넵"}, {"from": "me", "t": "답장해줘서 고마워요"}]}, "실물보장": {"date": "매치된 날", "status": "", "msgs": [{"from": "sys", "t": "약속 당일"}, {"from": "me", "t": "도착함 어디임"}, {"from": "me", "t": "아 저기 키큰분?"}, {"from": "me", "t": "?? 왜 그냥 감"}, {"from": "me", "t": "사진 사기네 실물 별로던데"}, {"from": "me", "t": "후기 남김ㅋ"}, {"from": "ju", "t": "후기 봤어요"}, {"from": "ju", "t": "사진이랑 다른 건 그쪽이에요"}, {"from": "me", "t": "뭐래ㅋㅋ"}, {"from": "ju", "t": "실물보장이라길래 나갔더니 돼지보장이던데요"}, {"from": "ju", "t": "그런 식으로 살지 마세요"}, {"from": "me", "t": "ㅋ 신고함"}, {"from": "ju", "t": "네 저도요"}, {"from": "sys", "t": "매치가 취소되었어요"}]}};const OLDK={"date": "매치된 날", "status": "읽음", "msgs": [{"from": "me", "t": "내일 7시 맞죠?"}, {"from": "ju", "t": "네"}, {"from": "sys", "t": "약속 당일"}, {"from": "me", "t": "저 지금 출발해요"}, {"from": "ju", "t": "죄송해요. 오늘 못 갈 것 같아요\n비행 스케줄이 바뀌었어요"}, {"from": "me", "t": "아… 네"}, {"from": "me", "t": "다음에 봬요"}]};const JUN={"who": "준", "meta": "30대 · 회사원", "stars": 1, "text": "당일 취소함 비행스케줄이라길래 핑계인줄 알았는데 진짜였음.. 별하나는 내 자존심값", "after": "", "note": "6화 유니폼 바지 주머니 속 콘돔은 이날 챙긴 것", "rm": "매칭"};
+{const R=DEF.ju.reviews,k=R.findIndex(x=>x.who==='K');R.splice(k+1,0,{...clone(PB),...clone(JUN),age:'33',job:'회사원',dist:'7km 거리',specs:'서울 / 177',photos:[{art:'init',h:['#cb356b','#bd3f32'],cap:''}],chat:clone(OLDK)});PEOPLE.splice(k+1,0,clone(PB));Object.assign(R[k],{meta:'30대 초반 · 회사원',stars:5,note:'원나잇 후 젠틀하게 계속 대시 · 의주는 단답',chat:clone(CHATS.K)})}
+{const R=DEF.ju.reviews,a=R.findIndex(x=>x.who==='실물보장'),ga=R.splice(a,1)[0];R.splice(1,0,ga);const b=R.findIndex(x=>x.who==='지훈'),gb=R.splice(b,1)[0];R.splice(2,0,gb)}
+DEF.ju.reviews.forEach(x=>{if(REV[x.who])x.text=REV[x.who]});
+Object.assign(DEF.ju.reviews.find(x=>x.who==='실물보장'),{chat:clone(CHATS['실물보장']),act:'방금 활동',job:'CEO',looking:'원나잇',bio:'사진 보정 1도 없음. 실물이 훨씬 나음 ㅇㅇ\n외모 안 보는데 마른 사람만.\n답장 10분 넘으면 차단. 진지충 사절.',essentials:[{k:'직업',v:'CEO (개인사업)'},{k:'거주지',v:'강남 거주'}],lifestyle:[{k:'음주',v:'매일'},{k:'흡연',v:'흡연자'}],pref:{pos:['탑'],body:['근육'],style:['남자다운','수트'],tbody:['마른','슬림'],age:['20대 초반'],want:['원나잇'],place:['상대 집'],safe:['상황 따라'],pic:['바로 가능']}});
+
+const FUMA={who:'Fuma',open:true,age:'31',job:'회사원',dist:'4km 거리',specs:'서울 / 180',act:'최근 활동',bio:'주말엔 동네 빵집 투어해요.\n좋은 사람이랑 맛있는 거 먹는 게 제일 좋아요.',looking:'진지한 연애',essentials:[{k:'직업',v:'회사원'},{k:'거주지',v:'성수 근처 거주'}],lifestyle:[{k:'음주',v:'가끔'},{k:'흡연',v:'비흡연자'}],pref:{pos:['탑 성향 버스'],body:['슬림탄탄'],style:['깔끔','댄디'],tstyle:['귀여운'],age:['상관없음'],want:['진지한 관계','술 한잔'],place:['술집'],safe:['항상'],pic:['대화 후']},photos:[{art:'init',h:['#2b5876','#4e4376'],cap:''}],note:'원나잇 후 젠틀하게 계속 대시 · 의주도 마음에 들어서 답할까 말까 고민하다 단답'};
+{const f=DEF.ju.reviews.find(x=>x.who==='K');if(f)Object.assign(f,clone(FUMA))}
+const PINGS_OLD={"J": ["그때 너무 좋았어요 혹시 이번 주말에 시간 돼요?", 2], "지훈": ["이번엔 제가 이름 먼저 물어볼게요ㅋㅋ 한 번만 더 봐요", 1], "도윤": ["답장 하루 걸려도 괜찮으니까 밥 한번 먹어요", 3], "H": ["호텔 이번엔 제가 잡을게요", 1], "민": ["읽씹은 너무하잖아요.. 딱 한 번만 더 봐요", 5], "Ryan": ["애프터 신청했어요 한 번만 봐줘요ㅠ", 2], "준": ["저번엔 비행 때문에 못 봤으니까 이번엔 꼭 봐요", 1], "익명": ["혹시 어디쯤이세요?", 3], "S": ["보조개 또 보고 싶어요ㅎㅎ 애프터 신청!", 1], "태오": ["메모 잘 받았어요 근데 번호는요..?", 2], "은호": ["오늘은 착륙했어요?", 1], "Leo": ["이번엔 제가 엘베 잡아둘게요", 1], "우진": ["형 저 진짜 한 번만 더 보면 안 돼요?", 4], "현": ["화분은 괜찮아요 그냥 얼굴 한 번만 더 봐요", 1]};const PINGS8={"Ryan": ["애프터 신청했어요 한 번만 봐줘요ㅠ", 1], "민": ["읽씹은 너무하잖아요.. 딱 한 번만 더 봐요", 2], "우진": ["형 저 진짜 한 번만 더 보면 안 돼요?", 1], "익명": ["혹시 어디쯤이세요?", 3]};const PINGS={"H": ["호텔 이번엔 제가 잡을게요", 1], "J": ["그때 너무 좋았어요 혹시 이번 주말에 시간 돼요?", 2], "준": ["저번엔 비행 때문에 못 봤으니까 이번엔 꼭 봐요", 1], "우진": ["형 저 진짜 한 번만 더 보면 안 돼요?", 4], "지훈": ["이번엔 제가 이름 먼저 물어볼게요ㅋㅋ 한 번만 더 봐요", 1]};
+DEF.ju.reviews.forEach(x=>{if(PINGS[x.who])x.ping={t:PINGS[x.who][0],n:PINGS[x.who][1]}});
+const REN={"익명": "Daniel", "Fuma": "K", "우진": "Jin"};
+DEF.ju.reviews.forEach(x=>{if(REN[x.who])x.who=REN[x.who]});
+{const U={"J": "프로필 사진보다 실물이 훨씬 단정함. 말수 많지 않고 차분한 스타일인데 매너가 좋아서 편했어요.\n뒤끝 없이 깔끔해서 좋았습니다.", "도윤": "키 크고 비율 좋아서 첫인상부터 괜찮았음. 성격 무던하고 쿨해서 부담 없는데, 선 긋는 게 확실해서 두 번째 만남은 성사 안 됐네요. 아쉬움.", "H": "호텔 본인이 먼저 잡음. 겉보기엔 얌전해 보이는데 막상 같이 있으면 반응도 좋고 솔직한 편이라 조금 놀람...  스케줄 바쁘다고 해서 자주 못 보는 게 아쉬웠음.", "민": "두 번째 만나자고 했더니 읽씹;;"};DEF.ju.reviews.forEach(x=>{if(U[x.who])x.text=U[x.who]})}
+{const f=DEF.ju.reviews.find(x=>x.who==='K');const R={"어제 잘 들어갔어요? 피곤했을 텐데 푹 쉬어요": "조심히 들어가요. 도착하면 한 줄만 보내줘요", "다음 주에 시간 되면 밥 한번 먹어요. 성수에 괜찮은 데 알아요": "이번 주 토요일 비어요. 밥 먹어요", "그럼 그다음 주는요? 제가 맞춰볼게요 :)": "급하지 않아요", "알아요. 그래도 물어보는 건 제 자유니까요": "알아요. 그래도 물어볼게요"};f.who='Fuma';f.job='금융권';f.meta='30대 초반 · 금융권';f.essentials.forEach(e=>{if(e.k==='직업')e.v='금융권'});f.lifestyle.unshift({k:'운동',v:'매일 운동'});f.chat.msgs.forEach(m=>{if(R[m.t])m.t=R[m.t]})}
+const NEWR=[{"who": "재원", "meta": "30대 초반 · 마케터", "stars": 4, "text": "얼굴은 순둥한데 하는 거 보면 선수임ㅋㅋ 호텔 들어가자마자 시계 풀고 씻으러감 너무 익숙해 보여서 별 하나 뺌", "after": "", "note": "1화 · 시계부터 푸는 루틴", "rm": "매칭", "age": "31", "job": "마케터", "dist": "5km 거리", "specs": "서울 / 178", "photos": [{"art": "init", "h": ["#614385", "#516395"], "cap": ""}]}, {"who": "Noah", "meta": "30대 · 개발자", "stars": 2, "text": "귀엽게 생겨서 방심했는데 나보다 훨씬 능숙함 좀 많이 굴러본 느낌.. 그래서 하나 뺌", "after": "", "note": "", "rm": "매칭", "age": "32", "job": "개발자", "dist": "9km 거리", "specs": "서울 / 176", "photos": [{"art": "init", "h": ["#373b44", "#4286f4"], "cap": ""}]}];const S_T="순한 얼굴에 속지 마세요 경력직임ㅋㅋ 매너는 좋은데 너무 익숙해서 정이 안 감";
+{const R=DEF.ju.reviews,si=R.findIndex(x=>x.who==='S');Object.assign(R[si],{text:S_T,stars:3});NEWR.slice().reverse().forEach(n=>R.splice(si+1,0,{...clone(PB),...clone(n)}))}
+{const x=DEF.ju.reviews.find(y=>y.who==='Jin');if(x){x.text="첫 원나잇이었는데 형은 그냥 일처리하듯 끝냄ㅋㅋㅠ 근데 얼굴이 다 했음 또 보고싶어요";x.stars=5}}
+{const U={"태오": "매너는 깔끔한데 일어나보니 없고 메모만 한장 '먼저 갑니다 좋았어요' 끝 번호도 없음ㅋㅋ", "도윤": "답장 하루 뒤에 옴 연락 기대 ㄴㄴ 근데 만나면 또 괜찮아서 더 열받음"};DEF.ju.reviews.forEach(x=>{if(U[x.who])x.text=U[x.who]})}
+{const R=DEF.ju.reviews,d=R.findIndex(x=>x.who==='도윤');R.splice(d+1,0,{...clone(PB),...{"who": "시우", "meta": "30대 초반 · 변호사", "stars": 4, "text": "키 크고 비율 좋아서 첫인상부터 괜찮았음. 성격 무던하고 쿨해서 부담 없는데, 선 긋는 게 확실해서 두 번째 만남은 성사 안 됐네요. 아쉬움.", "after": "", "note": "", "rm": "매칭", "age": "32", "job": "변호사", "dist": "6km 거리", "specs": "서울 / 179", "photos": [{"art": "init", "h": ["#1f4037", "#99f2c8"], "cap": ""}]}})}
+DEF.ju.reviews.forEach(x=>{if(['Daniel','준','실물보장'].includes(x.who))x.rm='불발'});
+{const R=DEF.ju.reviews,k=R.findIndex(x=>x.who==='은호');R.splice(k+1,0,{...clone(PB),...{"who": "Chris", "meta": "30대 중반 · 사업가", "stars": 2, "text": "승무원이래서 로망 실현 가능?? 했는데 불가능ㅋㅋ 유니폼 얘기 꺼내자마자 표정 싹 굳더니 대답도 안함 분위기 싸해져서 그날 그걸로 끝. 담날 유니폼 사진 한장만 보내달라니까 바로 차단당함 얼굴은 서비스직인데 서비스 정신 0점임 기대하지 마세요", "after": "", "note": "일과 사생활은 철저히 분리 · 유니폼 얘기에 선 긋고 차단", "rm": "매칭", "age": "36", "job": "사업가", "dist": "10km 거리", "specs": "서울 / 175", "photos": [{"art": "init", "h": ["#434343", "#8e6e53"], "cap": ""}]}})}
+DEF.ju.reviews=DEF.ju.reviews.filter(x=>x.who!=='은호');
+{const x=DEF.ju.reviews.find(y=>y.who==='민');if(x)x.text="두 번째 만나자고 했더니 읽씹;; 프로필에 써있긴 했는데 진짜일 줄은"}
+function fillP(o){(o.ju.reviews||[]).forEach((x,i)=>{const src=PEOPLE[i]||PB;for(const k in PB)if(x[k]===undefined)x[k]=clone(src[k])})}
+const BAKED={"ui": {"likeTitle": "탈퇴한 회원이에요", "likeBody": "이 회원과는 더 이상 매치할 수 없어요.", "msgTitle": "메시지를 보낼 수 없는 회원입니다.", "msgBody": "이 회원과의 마지막 대화: 읽지 않음", "ok": "확인", "other": "다른 프로필 보기", "badge": "탈퇴한 회원입니다", "empty": "주변에 새로운 프로필이 없어요", "emptySub": "거리 설정을 넓히면 더 많은 사람을 볼 수 있어요.", "reviewsEnd": "더 이상 후기를 남길 수 없습니다.", "matchTitle": "매칭됐어요!", "matchSub": "서로 좋아요를 눌렀어요", "likesTitle": "좋아요", "likesSub": "EJ님과 매치됐던 사람들"}, "ju": {"name": "EJ", "age": "25", "dist": "3km 거리", "act": "오래전 활동", "job": "승무원", "bio": "스케줄 때문에 연락 불규칙\n길게 연락 주고받는거 X 연애 목적 X\n서로 깔끔하게 시간 맞을 때 보고 끝낼 분만\n운동하신 분 선호합니다\n\n++ 만나면 통성명부터", "looking": "원나잇", "goalIcon": "🎉", "photos": [{"art": "window", "cap": ""}, {"art": "tangerine", "cap": ""}, {"art": "city", "cap": ""}], "essentials": [{"k": "직업", "v": "승무원"}, {"k": "거주지", "v": "서울 거주"}, {"k": "키", "v": "183 / 60"}], "lifestyle": [{"k": "음주", "v": "가끔"}, {"k": "흡연", "v": "비흡연자"}], "tags": ["공항 라운지", "귤", "파란색", "혼술", "넷플릭스", "호텔", "여행"], "prompts": [{"q": "이런 사람은 피해 주세요", "a": "프로필 사진이랑 다르게 생긴 사람", "tag": "수정됨"}, {"q": "나의 사소한 습관", "a": "식물을 사면 꼭 죽임", "tag": ""}, {"q": "나를 웃게 하는 것", "a": "귤 까다가 하얀 실 다 떼기", "tag": ""}, {"q": "주말엔 보통", "a": "스케줄표 따라 다름", "tag": ""}], "anthem": {"t": "설정 안 함", "s": "웨노 아님(중요)"}, "reviewAvg": "3.6", "keywords": ["사진이랑 똑같아요", "매너가 좋아요", "답장이 느려요", "아침엔 없어요"], "reviews": [{"who": "J", "meta": "20대 후반 · 금융권", "stars": 4, "text": "프로필 사진보다 실물이 훨씬 단정함. 말수 많지 않고 차분한 스타일인데 매너가 좋아서 편했어요. 뒤끝 없이 깔끔해서 좋았습니다.", "after": "", "specs": "서울 / 168", "age": "27", "act": "최근 활동", "job": "금융권", "dist": "5km 거리", "bio": "여의도 출퇴근. 군더더기 없이 깔끔한 만남 선호합니다.", "looking": "진지한 연애", "goalIcon": "💘", "essentials": [], "lifestyle": [], "tags": ["와인", "필라테스", "전시"], "prompts": [], "photos": [{"art": "init", "h": ["#355c7d", "#6c5b7b"], "cap": ""}], "chat": null, "pref": {}, "rm": "매칭", "ping": {"t": "그때 너무 좋았어요 혹시 이번 주말에 시간 돼요?", "n": 2}}, {"who": "실물보장", "meta": "30대 · 사업가", "stars": 1, "text": "만나자마자 그냥 가더니 나중에 사람한테 돼지라고 함 인성 최악 거르세요 신고함", "after": "", "open": true, "pref": {"pos": ["탑"], "body": ["근육"], "style": ["남자다운", "수트"], "tbody": ["마른", "슬림"], "age": ["20대 초반"], "want": ["원나잇"], "place": ["상대 집"], "safe": ["상황 따라"], "pic": ["바로 가능"]}, "rm": "불발", "specs": "서울 / 탑 / 182", "age": "34", "act": "방금 활동", "job": "CEO", "dist": "12km 거리", "bio": "\n외모 안 보는데 마른 사람만.\n답장 10분 넘으면 차단. 진지충 사절.", "looking": "원나잇", "goalIcon": "", "essentials": [{"k": "직업", "v": "CEO (개인사업)"}, {"k": "거주지", "v": "강남 거주"}], "lifestyle": [{"k": "음주", "v": "매일"}, {"k": "흡연", "v": "흡연자"}], "tags": [], "prompts": [], "photos": [{"art": "init", "h": ["#3a3a3a", "#6b5a4a"], "cap": ""}], "chat": {"date": "매치된 날", "status": "", "msgs": [{"from": "sys", "t": "약속 당일"}, {"from": "me", "t": "도착"}, {"from": "me", "t": "ㅇㄷ세요?"}, {"from": "me", "t": "아 저기 키큰분?"}, {"from": "me", "t": "?? 왜 그냥 감"}, {"from": "me", "t": "사진 사기네 실물 별로던데"}, {"from": "me", "t": "후기 남김ㅋ"}, {"from": "ju", "t": "프로필 사진 몇 킬로 전이에요?"}, {"from": "ju", "t": "사진이랑 다른 건 그쪽이던데"}, {"from": "ju", "t": "사진이랑 너무 다르게 생겨서 그냥 갈게요;"}, {"from": "me", "t": "뭐래ㅋㅋ 너도 별로던데"}, {"from": "ju", "t": "후기 봤어요"}, {"from": "ju", "t": "실물보장은 무슨 완전 돼지보장이던데"}, {"from": "ju", "t": "그런 식으로 살지 마세요"}, {"from": "me", "t": "ㅋ 신고함"}, {"from": "ju", "t": "네 저도요"}, {"from": "sys", "t": "매치가 취소되었어요"}]}}, {"who": "지훈", "meta": "20대 후반 · 트레이너", "stars": 5, "text": "만나자마자 혹시 성함이..? 이러길래 면접보는줄ㅋㅋㅋ 근데 웃는데 보조개 귀여움", "after": "", "pref": {}, "rm": "매칭", "specs": "서울 / 181", "age": "27", "act": "최근 활동", "job": "트레이너", "dist": "3km 거리", "bio": "", "looking": "", "goalIcon": "", "essentials": [], "lifestyle": [], "tags": [], "prompts": [], "photos": [{"art": "init", "h": ["#ee0979", "#ff6a00"], "cap": ""}], "chat": null, "ping": {"t": "이번엔 제가 이름 먼저 물어볼게요ㅋㅋ 한 번만 더 봐요", "n": 1}}, {"who": "도윤", "meta": "30대 초반 · 스타트업 대표", "stars": 3, "text": "답장 하루 뒤에 옴 연락 기대 ㄴㄴ 근데 만나면 또 괜찮아서 더 열받음", "after": "", "specs": "서울 / 178", "age": "32", "act": "최근 활동", "job": "스타트업 대표", "dist": "8km 거리", "bio": "평일엔 바쁘고 주말엔 운동합니다.", "looking": "아직 잘 모르겠어요", "goalIcon": "🤔", "essentials": [], "lifestyle": [], "tags": ["골프", "위스키", "테니스"], "prompts": [], "photos": [{"art": "init", "h": ["#134e5e", "#71b280"], "cap": ""}], "chat": null, "pref": {}, "rm": "매칭"}, {"pref": {}, "rm": "매칭", "specs": "서울 / 179", "age": "32", "act": "최근 활동", "job": "변호사", "dist": "6km 거리", "bio": "", "looking": "", "goalIcon": "", "essentials": [], "lifestyle": [], "tags": [], "prompts": [], "photos": [{"art": "init", "h": ["#1f4037", "#99f2c8"], "cap": ""}], "chat": null, "who": "시우", "meta": "30대 초반 · 변호사", "stars": 4, "text": "키 크고 비율 좋아서 첫인상부터 괜찮았음. 성격 무던하고 쿨해서 부담 없는데, 선 긋는 게 확실해서 두 번째 만남은 성사 안 됐네요. 아쉬움.", "after": ""}, {"who": "H", "meta": "20대 중반 · 트레이너", "stars": 5, "text": "호텔 본인이 먼저 잡음. 겉보기엔 얌전해 보이는데 반응도 좋고 솔직한 편이라 조금 놀람...  스케줄 바쁘다고 해서 자주 못 보는 게 아쉬웠음.", "after": "", "specs": "서울 / 181", "age": "25", "act": "최근 활동", "job": "트레이너", "dist": "2km 거리", "bio": "운동 끝나고 단백질 말고 술 마실 사람.", "looking": "가벼운 만남", "goalIcon": "🎉", "essentials": [], "lifestyle": [], "tags": ["헬스", "러닝", "클라이밍"], "prompts": [], "photos": [{"art": "init", "h": ["#f7971e", "#ffd200"], "cap": ""}], "chat": null, "pref": {}, "rm": "매칭", "ping": {"t": "호텔 이번엔 제가 잡을게요", "n": 1}}, {"who": "민", "meta": "30대 · 디자이너", "stars": 2, "text": "두 번째 만나자고 했더니 읽씹;; 프로필에 써있긴 했는데 진짜일 줄은", "after": "", "specs": "서울 / 174", "age": "33", "act": "최근 활동", "job": "디자이너", "dist": "6km 거리", "bio": "두 번 이상 만날 수 있는 사람이면 좋겠어요.", "looking": "진지한 연애", "goalIcon": "💘", "essentials": [], "lifestyle": [], "tags": ["LP", "독립서점", "고양이"], "prompts": [], "photos": [{"art": "init", "h": ["#c471f5", "#fa71cd"], "cap": ""}], "chat": null, "pref": {}, "rm": "매칭"}, {"who": "Ryan", "meta": "20대 후반 · 외국계", "stars": 4, "text": "웃는 모습 강아지같음ㅠ 애프터 신청했는데 까임 아쉽", "after": "애프터 신청 · 응답 없음", "specs": "서울 / 185", "age": "28", "act": "최근 활동", "job": "외국계", "dist": "4km 거리", "bio": "Seoul-based. 한국어 잘해요 (진짜)", "looking": "진지한 연애, 가벼운 만남도 괜찮아요", "goalIcon": "😍", "essentials": [], "lifestyle": [], "tags": ["브런치", "여행", "넷플릭스"], "prompts": [], "photos": [{"art": "init", "h": ["#3a7bd5", "#00d2ff"], "cap": ""}], "chat": {"date": "매치된 날", "status": "읽음", "msgs": [{"from": "me", "t": "오늘 재밌었어요"}, {"from": "me", "t": "다음 주에 또 볼래요?"}, {"from": "ju", "t": "저 두 번은 안 만나요"}, {"from": "me", "t": "진심이에요?"}, {"from": "sys", "t": "애프터를 신청했어요"}]}, "pref": {}, "rm": "매칭"}, {"who": "Fuma", "meta": "30대 초반 · 금융권", "stars": 5, "text": "매너 좋아요.", "after": "", "specs": "서울 / 180", "age": "29", "act": "최근 활동", "job": "금융권", "dist": "4km 거리", "bio": "", "looking": "함께 있으면 즐거운 사람", "goalIcon": "💘", "essentials": [{"k": "직업", "v": "금융권"}, {"k": "거주지", "v": "여의도 근처 거주"}], "lifestyle": [{"k": "운동", "v": "매일 운동"}, {"k": "음주", "v": "가끔"}, {"k": "흡연", "v": "비흡연자"}], "tags": ["맛집", "드라이브"], "prompts": [], "photos": [{"art": "init", "h": ["#2b5876", "#4e4376"], "cap": ""}], "chat": {"date": "매치된 날", "status": "읽음", "msgs": [{"from": "me", "t": "조심히 들어가요. 도착하면 한 줄만 보내줘요"}, {"from": "ju", "t": "네"}, {"from": "me", "t": "이번 주 토요일 비는데"}, {"from": "me", "t": "같이 밥 먹을래요?"}, {"from": "ju", "t": "스케줄 안 될 것 같아요"}, {"from": "me", "t": "알겠어요 다음에 봐요"}, {"from": "ju", "t": "저 원래 두 번은 안 만나요"}, {"from": "me", "t": "네"}, {"from": "me", "t": "다음에 다시 시간 되는 날 물어볼게요"}, {"from": "sys", "t": "3일 뒤"}, {"from": "me", "t": "오늘 비 온대요 우산 챙겨요"}, {"from": "ju", "t": "넵"}, {"from": "me", "t": "이번엔 시간 괜찮아요?"}]}, "pref": {"pos": ["탑"], "body": ["근육"], "style": ["깔끔", "직장인", "운동남"], "tstyle": ["귀여운"], "age": ["20대 중반", "20대 후반"], "want": ["술 한잔", "가벼운 만남", "친구"], "place": ["호텔"], "safe": ["항상"], "pic": ["대화 후"], "tpos": ["바텀"]}, "rm": "매칭", "open": true}, {"pref": {}, "rm": "불발", "specs": "서울 / 177", "age": "33", "act": "최근 활동", "job": "회사원", "dist": "7km 거리", "bio": "", "looking": "", "goalIcon": "", "essentials": [], "lifestyle": [], "tags": [], "prompts": [], "photos": [{"art": "init", "h": ["#cb356b", "#bd3f32"], "cap": ""}], "chat": {"date": "매치된 날", "status": "읽음", "msgs": [{"from": "me", "t": "내일 7시 맞죠?"}, {"from": "ju", "t": "네"}, {"from": "sys", "t": "약속 당일"}, {"from": "me", "t": "저 지금 출발해요"}, {"from": "ju", "t": "죄송해요. 오늘 못 갈 것 같아요\n비행 스케줄이 바뀌었어요"}, {"from": "me", "t": "아… 네"}, {"from": "me", "t": "다음에 봬요"}]}, "who": "준", "meta": "30대 · 회사원", "stars": 1, "text": "당일 취소함 비행스케줄이라길래 핑계인줄 알았는데 진짜였음ㅠ\n별하나는 내 자존심값", "after": "", "ping": {"t": "저번엔 비행 때문에 못 봤으니까 이번엔 꼭 봐요", "n": 1}}, {"who": "Daniel", "meta": "매칭 상대", "stars": 1, "text": "늦는다고 먼저 들어가 있으라 했는데 읽지도 않음 나중에 보니 다른사람이랑 약속 잡은 호텔에서 나옴 ㅋ", "after": "", "specs": "서울", "age": "", "act": "최근 활동", "job": "", "dist": "3km 거리", "bio": "", "looking": "가벼운 만남", "goalIcon": "🎉", "essentials": [], "lifestyle": [], "tags": [], "prompts": [], "photos": [{"art": "init", "h": ["#7c86a6", "#b2b8cc"], "cap": ""}], "chat": {"date": "매치된 날", "status": "읽음", "msgs": [{"from": "ju", "t": "📍 약속 장소를 공유했어요"}, {"from": "ju", "t": "호텔 근처 골목이에요"}, {"from": "me", "t": "넵 좋아요!"}, {"from": "sys", "t": "약속 당일"}, {"from": "me", "t": "미안해요ㅠ 좀 늦는데 먼저 호텔로 들어가 있어요"}, {"from": "sys", "t": "다음 날 아침"}]}, "pref": {}, "rm": "불발"}, {"who": "S", "meta": "20대 중반 · 대학원생", "stars": 3, "text": "순한 얼굴에 속지 마세요 경력직임ㅋㅋ 매너는 좋은데 너무 익숙해서 정이 안 감", "after": "", "pref": {}, "rm": "매칭", "specs": "서울 / 172", "age": "25", "act": "최근 활동", "job": "대학원생", "dist": "2km 거리", "bio": "", "looking": "", "goalIcon": "", "essentials": [], "lifestyle": [], "tags": [], "prompts": [], "photos": [{"art": "init", "h": ["#5f72bd", "#9b23ea"], "cap": ""}], "chat": null}, {"pref": {}, "rm": "매칭", "specs": "서울 / 178", "age": "31", "act": "최근 활동", "job": "마케터", "dist": "5km 거리", "bio": "", "looking": "", "goalIcon": "", "essentials": [], "lifestyle": [], "tags": [], "prompts": [], "photos": [{"art": "init", "h": ["#614385", "#516395"], "cap": ""}], "chat": null, "who": "재원", "meta": "30대 초반 · 마케터", "stars": 4, "text": "얼굴은 순둥한데 하는 거 보면 선수임ㅋㅋ 호텔 들어가자마자 시계 풀고 씻으러감 너무 익숙해 보여서 별 하나 뺌", "after": ""}, {"pref": {}, "rm": "매칭", "specs": "서울 / 176", "age": "32", "act": "최근 활동", "job": "개발자", "dist": "9km 거리", "bio": "", "looking": "", "goalIcon": "", "essentials": [], "lifestyle": [], "tags": [], "prompts": [], "photos": [{"art": "init", "h": ["#373b44", "#4286f4"], "cap": ""}], "chat": null, "who": "Noah", "meta": "30대 · 개발자", "stars": 2, "text": "귀엽게 생겨서 방심했는데 나보다 훨씬 능숙함 좀 많이 굴러본 느낌.. 그래서 하나 뺌", "after": ""}, {"who": "태오", "meta": "20대 후반 · 바리스타", "stars": 4, "text": "매너는 깔끔한데 일어나보니 없고 메모만 한장 '먼저 갑니다 좋았어요' 끝 번호도 없음ㅋㅋ", "after": "", "pref": {}, "rm": "매칭", "specs": "서울 / 176", "age": "28", "act": "최근 활동", "job": "바리스타", "dist": "4km 거리", "bio": "", "looking": "", "goalIcon": "", "essentials": [], "lifestyle": [], "tags": [], "prompts": [], "photos": [{"art": "init", "h": ["#11998e", "#38ef7d"], "cap": ""}], "chat": null}, {"pref": {}, "rm": "매칭", "specs": "서울 / 175", "age": "36", "act": "최근 활동", "job": "사업가", "dist": "10km 거리", "bio": "", "looking": "", "goalIcon": "", "essentials": [], "lifestyle": [], "tags": [], "prompts": [], "photos": [{"art": "init", "h": ["#434343", "#8e6e53"], "cap": ""}], "chat": null, "who": "Chris", "meta": "30대 중반 · 사업가", "stars": 2, "text": "승무원이래서 로망 실현 가능?? 했는데 불가능ㅋㅋ 유니폼 얘기 꺼내자마자 표정 싹 굳더니 대답도 안함 분위기 싸해져서 그날 그걸로 끝. 담날 유니폼 사진 한장만 보내달라니까 바로 차단당함 얼굴은 서비스직인데 서비스 정신 0점임 기대하지 마세요", "after": ""}, {"who": "Leo", "meta": "30대 · 프리랜서", "stars": 3, "text": "20분 늦었는데 엘베가 자기를 안태워줬대요 표정은 진지함 귀여워서 봐줌", "after": "", "pref": {}, "rm": "매칭", "specs": "서울 / 180", "age": "31", "act": "최근 활동", "job": "프리랜서", "dist": "5km 거리", "bio": "", "looking": "", "goalIcon": "", "essentials": [], "lifestyle": [], "tags": [], "prompts": [], "photos": [{"art": "init", "h": ["#232526", "#5a6a7a"], "cap": ""}], "chat": null}, {"who": "Jin", "meta": "20대 초반 · 대학생", "stars": 5, "text": "첫 원나잇이었는데 형은 그냥 일처리하듯 끝냄ㅋㅋㅠ 근데 얼굴이 다 했음 또 보고싶어요", "after": "", "pref": {}, "rm": "매칭", "specs": "서울 / 175", "age": "23", "act": "최근 활동", "job": "대학생", "dist": "3km 거리", "bio": "", "looking": "", "goalIcon": "", "essentials": [], "lifestyle": [], "tags": [], "prompts": [], "photos": [{"art": "init", "h": ["#f7971e", "#ffd200"], "cap": ""}], "chat": null, "ping": {"t": "형 저 진짜 한 번만 더 보면 안 돼요?", "n": 4}}, {"who": "현", "meta": "30대 중반 · 자영업", "stars": 2, "text": "화분 선물했는데 한달 뒤에 잘 크고 있냐니까 차단당함", "after": "", "pref": {}, "rm": "매칭", "specs": "서울 / 178", "age": "35", "act": "최근 활동", "job": "자영업", "dist": "8km 거리", "bio": "", "looking": "", "goalIcon": "", "essentials": [], "lifestyle": [], "tags": [], "prompts": [], "photos": [{"art": "init", "h": ["#56ab2f", "#a8e063"], "cap": ""}], "chat": null}], "activity": [{"when": "매치된 날", "text": "새로운 매치", "sub": "약속 장소 위치 공유 · 이후 메시지 읽지 않음", "note": "", "gone": false}, {"when": "다음 날 오전", "text": "프로필 수정", "sub": "내 소개 변경", "note": "", "gone": false}, {"when": "", "text": "위치 변경 · 뉴욕", "sub": "보낸 좋아요 0", "note": "", "gone": false}, {"when": "", "text": "매치 목록 확인", "sub": "새로운 매치 0", "note": "", "gone": false}, {"when": "8월 말 새벽", "text": "앱 접속", "sub": "프로필 2개 확인 · 41초 후 종료", "note": "", "gone": false}, {"when": "", "text": "계정 삭제", "sub": "", "note": "", "gone": true}], "specs": "서울 / 바텀 / 184", "pref": {"pos": ["바텀"], "body": ["슬림"], "style": ["깔끔"], "want": ["원나잇", "가벼운 만남"], "place": ["호텔"], "age": ["20대 후반", "30대"], "safe": ["상황 따라"], "pic": ["대화 후"], "kink": ["소프트"], "tpos": ["탑"], "tbody": ["근육", "보통"], "tstyle": ["운동남", "직장인", "수트", "남자다운"], "tkink": ["상관없음"]}}};
+function load(){/*v3*/if(BAKED)return clone(BAKED);try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&o.ju&&o.ui){for(const k in DEF.ui)if(o.ui[k]===undefined)o.ui[k]=DEF.ui[k];delete o.others;const j=o.ju,L=['음주','흡연'];if(j.info){j.essentials=j.info.filter(x=>!L.includes(x.k));j.lifestyle=j.info.filter(x=>L.includes(x.k));delete j.info}if(!j.goalIcon)j.goalIcon='🎉';if(JSON.stringify(j.activity)===OLDACT||JSON.stringify(j.activity)===OLDACT2)j.activity=clone(DEF.ju.activity);if(j.specs===undefined)j.specs=DEF.ju.specs;if(JSON.stringify(j.keywords)===JSON.stringify(['#아침에없음','#연락텀김','#사진이랑같음','#두번은없음']))j.keywords=clone(DEF.ju.keywords);if(!j.pref)j.pref=clone(DEF.ju.pref);if(!j.pref.tpos)j.pref.tpos=clone(DEF.ju.pref.tpos);{for(const x of j.reviews){if(OLDMORE[x.who]&&x.text===OLDMORE[x.who]){const n=DEF.ju.reviews.find(y=>y.who===x.who);if(n){x.text=n.text;x.note=n.note}}}const have=new Set(j.reviews.map(x=>x.who));DEF.ju.reviews.filter(x=>x.who==='실물보장'||x.who==='지훈').forEach(x=>{if(!have.has(x.who))j.reviews.splice(x.who==='실물보장'?1:2,0,clone(x))});}
+if(j.bio==='연락 텀 김. 대신 약속 시간은 칼같이 지킴')j.bio=DEF.ju.bio;
+if(!o.rv3){j.reviews.forEach(x=>{if(REV[x.who])x.text=REV[x.who]});const k=j.reviews.find(x=>x.who==='K');if(k){Object.assign(k,{meta:'30대 초반 · 회사원',stars:5,note:'원나잇 후 젠틀하게 계속 대시 · 의주는 단답',chat:clone(CHATS.K)})}if(!j.reviews.some(x=>x.who==='준')){const ki=j.reviews.findIndex(x=>x.who==='K');j.reviews.splice(ki+1,0,clone(DEF.ju.reviews.find(x=>x.who==='준')))}const g=j.reviews.find(x=>x.who==='실물보장');if(g&&!g.chat)g.chat=clone(CHATS['실물보장']);o.rv3=1}
+if(!o.rv4){if(o.ui.likeTitle==='이 회원은 더 이상 활동하지 않습니다.')o.ui.likeTitle=DEF.ui.likeTitle;if(o.ui.likeBody==='탈퇴 사유: 기타 (만나는 사람 생김)')o.ui.likeBody=DEF.ui.likeBody;const g=j.reviews.find(x=>x.who==='강남'+'원탑');if(g){const n=DEF.ju.reviews.find(x=>x.who==='실물보장');g.who='실물보장';g.text=n.text;g.note=n.note;g.chat=clone(n.chat)}o.rv4=1}
+if(!o.rv5){const g=j.reviews.find(x=>x.who==='실물보장');if(g){const n=DEF.ju.reviews.find(x=>x.who==='실물보장');g.chat=clone(n.chat);g.note=n.note}o.rv5=1}
+if(!o.rv6){const k=j.reviews.find(x=>x.who==='K');if(k){const keep={text:k.text,stars:k.stars,meta:k.meta,chat:k.chat,rm:k.rm};Object.assign(k,clone(FUMA),keep)}o.rv6=1}
+if(!o.moreAdded){const have=new Set(j.reviews.map(x=>x.who));DEF.ju.reviews.slice(7).forEach(x=>{if(!have.has(x.who))j.reviews.push(clone(x))});o.moreAdded=1}if(!o.rv9){const olds=new Set([...Object.values(PINGS_OLD),...Object.values(PINGS8)].map(v=>v[0]));j.reviews.forEach(x=>{if(x.ping&&olds.has(x.ping.t))delete x.ping;if(PINGS[x.who]&&!x.ping)x.ping={t:PINGS[x.who][0],n:PINGS[x.who][1]}});o.rv9=1;if(JSON.stringify(j.pref&&j.pref.age)==='["상관없음"]')j.pref.age=['30대'];o.rv8=1;o.rv7=1}
+if(!o.rv8){j.reviews.forEach(x=>{if(REV_OLD[x.who]&&x.text===REV_OLD[x.who]&&REV[x.who])x.text=REV[x.who];const op=PINGS_OLD[x.who];if(x.ping&&op&&x.ping.t===op[0]){if(PINGS[x.who])x.ping={t:PINGS[x.who][0],n:PINGS[x.who][1]};else delete x.ping}});if(JSON.stringify(j.keywords)===JSON.stringify(['사진이랑 똑같아요','매너가 좋아요','답장이 느려요','아침엔 없어요']))j.keywords=clone(DEF.ju.keywords);o.rv8=1}
+if(!o.rv7){j.reviews.forEach(x=>{if(PINGS[x.who]&&!x.ping)x.ping={t:PINGS[x.who][0],n:PINGS[x.who][1]}});o.rv7=1}if(!o.rv12){const f=j.reviews.find(x=>x.open&&(x.who==='K'||x.who==='Fuma'));if(f){const R={"어제 잘 들어갔어요? 피곤했을 텐데 푹 쉬어요": "조심히 들어가요. 도착하면 한 줄만 보내줘요", "다음 주에 시간 되면 밥 한번 먹어요. 성수에 괜찮은 데 알아요": "이번 주 토요일 비어요. 밥 먹어요", "그럼 그다음 주는요? 제가 맞춰볼게요 :)": "급하지 않아요", "알아요. 그래도 물어보는 건 제 자유니까요": "알아요. 그래도 물어볼게요"};f.who='Fuma';f.job='금융권';if(/회사원/.test(f.meta||''))f.meta=f.meta.replace('회사원','금융권');(f.essentials||[]).forEach(e=>{if(e.k==='직업')e.v='금융권'});f.lifestyle=f.lifestyle||[];if(!f.lifestyle.some(e=>e.k==='운동'))f.lifestyle.unshift({k:'운동',v:'매일 운동'});if(f.chat)f.chat.msgs.forEach(m=>{if(R[m.t])m.t=R[m.t]})}o.rv12=1}
+if(!o.rv13){(j.reviews.find(x=>x.who==='Fuma')||{lifestyle:[]}).lifestyle?.forEach(e=>{if(e.k==='운동'&&e.v==='매일')e.v='매일 운동'});o.rv13=1}
+if(!o.rv14){const si=j.reviews.findIndex(x=>x.who==='S');if(si>=0){Object.assign(j.reviews[si],{text:S_T,stars:3})}const have=new Set(j.reviews.map(x=>x.who));NEWR.slice().reverse().forEach(n=>{if(!have.has(n.who))j.reviews.splice(si>=0?si+1:j.reviews.length,0,{...clone(PB),...clone(n)})});o.rv14=1}
+if(!o.rv15){const x=j.reviews.find(y=>y.who==='Jin'||y.who==='우진');if(x){x.text="첫 원나잇이었는데 형은 그냥 일처리하듯 끝냄ㅋㅋㅠ 근데 얼굴이 다 했음 또 보고싶어요";x.stars=5}o.rv15=1}
+if(!o.rv16){const U={"태오": "매너는 깔끔한데 일어나보니 없고 메모만 한장 '먼저 갑니다 좋았어요' 끝 번호도 없음ㅋㅋ", "도윤": "답장 하루 뒤에 옴 연락 기대 ㄴㄴ 근데 만나면 또 괜찮아서 더 열받음"};j.reviews.forEach(x=>{if(U[x.who])x.text=U[x.who]});o.rv16=1}
+if(!o.rv17){if(!j.reviews.some(x=>x.who==='시우')){const d=j.reviews.findIndex(x=>x.who==='도윤');j.reviews.splice(d>=0?d+1:j.reviews.length,0,{...clone(PB),...{"who": "시우", "meta": "30대 초반 · 변호사", "stars": 4, "text": "키 크고 비율 좋아서 첫인상부터 괜찮았음. 성격 무던하고 쿨해서 부담 없는데, 선 긋는 게 확실해서 두 번째 만남은 성사 안 됐네요. 아쉬움.", "after": "", "note": "", "rm": "매칭", "age": "32", "job": "변호사", "dist": "6km 거리", "specs": "서울 / 179", "photos": [{"art": "init", "h": ["#1f4037", "#99f2c8"], "cap": ""}]}})}o.rv17=1}
+if(!o.rv18){j.reviews.forEach(x=>{if(['Daniel','익명','준','실물보장'].includes(x.who)&&(x.rm||'매칭')==='매칭')x.rm='불발'});o.rv18=1}
+if(!o.rv19){(j.activity||[]).forEach(a=>{if(a.text==='패스포트 사용 · 뉴욕'){a.text='위치 변경 · 뉴욕';a.note='2~3화 · 실제로 뉴욕에 있어서 위치가 자동으로 바뀜'}});o.rv19=1}
+if(!o.rv20){(j.activity||[]).forEach(a=>{if(a.sub==='받은 좋아요 37 · 보낸 좋아요 0')a.sub='보낸 좋아요 0'});if(!j.reviews.some(x=>x.who==='Chris')){const k=j.reviews.findIndex(x=>x.who==='은호');j.reviews.splice(k>=0?k+1:j.reviews.length,0,{...clone(PB),...{"who": "Chris", "meta": "30대 중반 · 사업가", "stars": 2, "text": "승무원이래서 로망 실현 가능?? 했는데 불가능ㅋㅋ 유니폼 얘기 꺼내자마자 표정 싹 굳더니 대답도 안함 분위기 싸해져서 그날 그걸로 끝. 담날 유니폼 사진 한장만 보내달라니까 바로 차단당함 얼굴은 서비스직인데 서비스 정신 0점임 기대하지 마세요", "after": "", "note": "일과 사생활은 철저히 분리 · 유니폼 얘기에 선 긋고 차단", "rm": "매칭", "age": "36", "job": "사업가", "dist": "10km 거리", "specs": "서울 / 175", "photos": [{"art": "init", "h": ["#434343", "#8e6e53"], "cap": ""}]}})}o.rv20=1}
+if(!o.rv21){const c=j.reviews.find(x=>x.who==='Chris');if(c&&c.text==="항공업이래서 승무원인줄 알고 로망 실현하나 했는데 유니폼 얘기 꺼내자마자 표정 싹 굳음ㅋㅋ 그날 그걸로 끝")c.text="승무원이래서 로망 실현 가능?? 했는데 불가능ㅋㅋ 유니폼 얘기 꺼내자마자 표정 싹 굳더니 대답도 안함 분위기 싸해져서 그날 그걸로 끝. 담날 유니폼 사진 한장만 보내달라니까 바로 차단당함 얼굴은 서비스직인데 서비스 정신 0점임 기대하지 마세요";o.rv21=1}
+if(!o.rv22){const c=j.reviews.find(x=>x.who==='Chris');if(c&&c.text==="승무원이래서 로망 실현 가능?? 했는데 불가능ㅋㅋ 유니폼 얘기 꺼내자마자 표정 싹 굳더니 대답도 안함 분위기 싸해져서 그날 그걸로 끝. 나중에 유니폼 입고 한번만 해달라니까 바로 차단당함 얼굴은 서비스직인데 서비스 정신 0점임 기대하지 마세요")c.text="승무원이래서 로망 실현 가능?? 했는데 불가능ㅋㅋ 유니폼 얘기 꺼내자마자 표정 싹 굳더니 대답도 안함 분위기 싸해져서 그날 그걸로 끝. 담날 유니폼 사진 한장만 보내달라니까 바로 차단당함 얼굴은 서비스직인데 서비스 정신 0점임 기대하지 마세요";j.reviews=j.reviews.filter(x=>x.who!=='은호');o.rv22=1}
+if(!o.rv23){const x=j.reviews.find(y=>y.who==='민');if(x)x.text="두 번째 만나자고 했더니 읽씹;; 프로필에 써있긴 했는데 진짜일 줄은";o.rv23=1}
+if(!o.rv24){(j.activity||[]).forEach(a=>{if(/레이오버/.test(a.when||''))a.when=''});o.rv24=1}
+if(!o.rv11){const U={"J": "프로필 사진보다 실물이 훨씬 단정함. 말수 많지 않고 차분한 스타일인데 매너가 좋아서 편했어요.\n뒤끝 없이 깔끔해서 좋았습니다.", "도윤": "키 크고 비율 좋아서 첫인상부터 괜찮았음. 성격 무던하고 쿨해서 부담 없는데, 선 긋는 게 확실해서 두 번째 만남은 성사 안 됐네요. 아쉬움.", "H": "호텔 본인이 먼저 잡음. 겉보기엔 얌전해 보이는데 막상 같이 있으면 반응도 좋고 솔직한 편이라 조금 놀람...  스케줄 바쁘다고 해서 자주 못 보는 게 아쉬웠음.", "민": "두 번째 만나자고 했더니 읽씹;;"},mine=new Set([...Object.values(REV_OLD),...Object.values(REV)]);j.reviews.forEach(x=>{if(U[x.who]&&(mine.has(x.text)||!x.text))x.text=U[x.who]});o.rv11=1}
+if(!o.rv10){j.reviews.forEach(x=>{if(x.who==='지훈'&&!x.ping)x.ping={t:PINGS['지훈'][0],n:1};if(x.who==='익명'&&x.chat&&JSON.stringify(x.chat.msgs.map(m=>m.t)).includes('혹시 어디쯤이세요?')){x.chat=clone(DEF.ju.reviews.find(y=>y.who==='Daniel').chat)}if(x.who==='익명'&&x.text==="약속장소 안나옴 도착했다고 보냈는데 읽지도 않음 나중에 보니 다른사람이랑 나가더라 ㅋ")x.text="늦는다고 먼저 들어가 있으라 했는데 읽지도 않음 나중에 보니 다른사람이랑 호텔 들어가더라 ㅋ";if(REN[x.who])x.who=REN[x.who]});o.rv10=1}
+j.reviews.forEach(x=>{if(x.who==='실물보장'||x.who==='Fuma')x.open=true});
+{const seen=new Set();j.reviews=j.reviews.filter(x=>{if(seen.has(x.who))return false;seen.add(x.who);return true})}fillP(o);return JSON.parse(JSON.stringify(o).replace(/재매칭 요청 · 응답 없음/g,'애프터 신청 · 응답 없음').replace(/재매칭을 요청했어요/g,'애프터를 신청했어요'))}}}catch(e){}return clone(DEF)}
+let S=load();
+let idx=0,hist=[],gone=false,empty=false,editing=false,cur=null,tab='profile',phBase='ju',drag=null,gid=0,saveT;
+const app=document.getElementById('app'),deck=document.getElementById('deck'),detail=document.getElementById('detail'),photos=document.getElementById('photos'),modal=document.getElementById('modal'),toastEl=document.getElementById('toast');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const getP=p=>p.split('.').reduce((o,k)=>o==null?o:o[k],S);
+function setP(p,v){const ks=p.split('.'),l=ks.pop(),o=ks.reduce((o,k)=>o[k],S);o[l]=v}
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('이 브라우저에 저장하지 못했어요. 사진 수를 줄여 보세요.')}},300)}
+const READONLY=true;
+const T=(p,tag='span',cls='',ph='')=>`<${tag} class="${cls}" data-p="${p}" data-ph="${esc(ph||'내용 입력')}"${READONLY?'':' contenteditable="plaintext-only" spellcheck="false"'}>${esc(getP(p))}</${tag}>`;
+const order=()=>['ju'];
+let tt;function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),2200)}
+
+function art(p,name){
+ const k=p.art||'init',id='g'+(gid++);
+ const W=(d,b)=>`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${d}</defs>${b}</svg>`;
+ if(k==='window')return W(`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a63d8"/><stop offset=".6" stop-color="#9cc8ff"/><stop offset="1" stop-color="#ff9a4d"/></linearGradient><clipPath id="c${id}"><rect x="74" y="78" width="152" height="234" rx="76"/></clipPath><linearGradient id="w${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef0f4"/><stop offset="1" stop-color="#c4cad5"/></linearGradient>`,
+  `<rect width="300" height="400" fill="url(#w${id})"/><rect x="56" y="58" width="188" height="274" rx="94" fill="#a9b1bf"/><rect x="74" y="78" width="152" height="234" rx="76" fill="url(#${id})"/><g clip-path="url(#c${id})"><ellipse cx="120" cy="262" rx="78" ry="18" fill="#fff" opacity=".9"/><ellipse cx="200" cy="284" rx="70" ry="14" fill="#fff" opacity=".75"/><ellipse cx="160" cy="300" rx="90" ry="12" fill="#ffe2c8" opacity=".8"/><path d="M60 120 260 100" stroke="#fff" stroke-opacity=".35" stroke-width="10"/></g><rect x="56" y="58" width="188" height="274" rx="94" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3"/><rect x="128" y="70" width="44" height="7" rx="3.5" fill="#8a93a3"/>`);
+ if(k==='tangerine')return W(`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d4fc4"/><stop offset="1" stop-color="#3f8cff"/></linearGradient><radialGradient id="o${id}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffb066"/><stop offset=".7" stop-color="#ff7a12"/><stop offset="1" stop-color="#e05a00"/></radialGradient>`,
+  `<rect width="300" height="400" fill="url(#${id})"/><ellipse cx="150" cy="318" rx="100" ry="16" fill="#0b2a78" opacity=".45"/><circle cx="150" cy="226" r="92" fill="url(#o${id})"/><path d="M150 136c-4-18 4-30 18-38" stroke="#3a6b1f" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M166 100c22-14 46-8 56 4-18 14-42 14-56-4Z" fill="#2fa35a"/><ellipse cx="118" cy="188" rx="26" ry="16" fill="#fff" opacity=".28" transform="rotate(-30 118 188)"/><g fill="#d65700" opacity=".35"><circle cx="190" cy="250" r="2.5"/><circle cx="120" cy="262" r="2.5"/><circle cx="170" cy="290" r="2.5"/><circle cx="205" cy="208" r="2.5"/></g>`);
+ if(k==='city'){let b='';const xs=[0,38,70,112,150,190,224,262];xs.forEach((x,i)=>{const h=120+((i*53)%110),w=34+(i%3)*6;b+=`<rect x="${x}" y="${400-h}" width="${w}" height="${h}" fill="${i%2?'#16224a':'#1c2b5c'}"/>`;for(let r=0;r<Math.floor(h/26)-1;r++)for(let c=0;c<2;c++)if((i+r+c)%3)b+=`<rect x="${x+7+c*14}" y="${400-h+12+r*26}" width="7" height="10" fill="${(i+r)%4?'#ffc46b':'#8fb6ff'}" opacity=".85"/>`});
+  return W(`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1230"/><stop offset="1" stop-color="#3a4f9c"/></linearGradient>`,`<rect width="300" height="400" fill="url(#${id})"/><circle cx="222" cy="86" r="26" fill="#fff4d8"/><circle cx="234" cy="78" r="24" fill="#0f1a40"/><g fill="#fff" opacity=".7"><circle cx="40" cy="60" r="1.5"/><circle cx="90" cy="110" r="1.2"/><circle cx="150" cy="44" r="1.5"/><circle cx="270" cy="150" r="1.2"/></g>${b}`)}
+ if(k==='sil'){const c=p.h||['#3a3a44','#55555f'];return W(`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${esc(c[0])}"/><stop offset="1" stop-color="${esc(c[1])}"/></linearGradient>`,`<rect width="300" height="400" fill="url(#${id})"/><circle cx="150" cy="165" r="58" fill="#fff" opacity=".16"/><path d="M40 400c8-90 52-140 110-140s102 50 110 140Z" fill="#fff" opacity=".16"/>`)}
+ const h=p.h||['#e8345a','#ff8a3d'];
+ return W(`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${esc(h[0])}"/><stop offset="1" stop-color="${esc(h[1])}"/></linearGradient>`,`<rect width="300" height="400" fill="url(#${id})"/><circle cx="240" cy="70" r="120" fill="#fff" opacity=".08"/><circle cx="40" cy="360" r="90" fill="#000" opacity=".08"/><text x="150" y="250" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="150" fill="#fff" opacity=".9">${esc((name||'?').slice(0,1))}</text>`);
+}
+const ph=(p,name)=>p&&p.src?`<img src="${esc(p.src)}" alt="">`:art(p||{},name);
+const pin='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>';
+const bag='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/></svg>';
+
+function cardHTML(b,top){
+ const d=getP(b),isJu=b==='ju',g=isJu&&gone,ps=d.photos.length?d.photos:[{}];
+ return `<article class="card${top?' top':''}${g?' gone':''}" data-b="${b}" data-i="0">
+  ${ps.map((p,i)=>`<div class="pic${i?'':' on'}">${ph(p,d.name)}</div>`).join('')}
+  <div class="bars">${ps.length>1?ps.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join(''):''}</div>
+  <div class="tapL"></div><div class="tapR"></div>
+  <span class="stamp l">LIKE</span><span class="stamp n">NOPE</span>
+  ${g?`<span class="badge">${esc(S.ui.badge)}</span><button class="restore">탈퇴 전 프로필 보기</button>`:''}
+  <div class="info">
+   <div><span class="actp${isJu?' old':''}"><i></i>${T(b+'.act')}</span></div>
+   <h2>${T(b+'.name','span','','이름')}<span class="age">${T(b+'.age','span','','나이')}</span><svg class="vf" viewBox="0 0 24 24" aria-label="인증됨"><path d="M12 1.5l2.6 1.9 3.2-.1 1 3 2.6 1.9-1 3 1 3-2.6 1.9-1 3-3.2-.1L12 22.5l-2.6-1.9-3.2.1-1-3-2.6-1.9 1-3-1-3 2.6-1.9 1-3 3.2.1Z" fill="#1d9bf0"/><path d="m7.8 12.2 2.8 2.8 5.6-5.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></h2>
+   ${T(b+'.specs','p','spec','지역 / 포지션 / 키')}
+   <p class="lf"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>찾고 있는 관계</p>
+   <p class="gl2">${T(b+'.looking','span','','관계 목표')}</p>
+   <button class="more" aria-label="프로필 자세히 보기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </div></article>`;
+}
+let view='card',compFrom='ju';if(READONLY)app.classList.add('ro');
+function setView(v){view=v;app.classList.toggle('v-likes',v==='likes');app.classList.toggle('v-chats',v==='chats');[['navCard','card'],['navLikes','likes'],['navChats','chats']].forEach(([id,k])=>document.getElementById(id).classList.toggle('on',v===k));renderTabs()}
+function renderTabs(){
+ const L=S.ju.reviews,lv=document.getElementById('likesv'),cv=document.getElementById('chatsv');
+ lv.innerHTML=`<div class="tvh">${T('ui.likesTitle','h2','','제목')}${T('ui.likesSub','p','','설명')}</div>
+ <div class="lgrid">${L.map((x,i)=>`<button class="lcard" data-person="${i}">${ph((x.photos||[])[0],x.who)}<span class="ln"><b>${esc(x.who)}</b> ${esc(x.age)}<small>${esc(x.specs||'')}</small></span></button>`).join('')}</div>
+ <div class="center">${add('ju.reviews','사람 추가')}</div>`;
+ const all=L.map((x,i)=>({x,i})),nm=editing&&!READONLY?all.filter(o=>!o.x.chat&&!o.x.ping):[],ms=all.filter(o=>o.x.chat||o.x.ping);
+ let tot=0;
+ const rows=ms.map(({x,i})=>{const n=x.ping?(+x.ping.n||0):0;tot+=n;const last=x.chat?[...x.chat.msgs].reverse().find(m=>m.from!=='sys'):null;
+  const prev=x.ping?T(`ju.reviews.${i}.ping.t`,'small','','미리보기'):`<small>${last?esc((last.from==='ju'?'나: ':'')+last.t.split('\n')[0]):''}</small>`;
+  return `<${x.open?`button data-chat="${i}"`:'div'} class="crow${n?' un':''}"><span class="cav"${x.open?` data-person="${i}" role="button" aria-label="${esc(x.who)} 프로필 보기"`:''}>${ph((x.photos||[])[0],x.who)}</span><span class="cm"><b>${esc(x.who)}</b>${prev}</span>${x.ping?`<i class="nb">${T(`ju.reviews.${i}.ping.n`,'span','','0')}</i>`:''}</${x.open?'button':'div'}>`}).join('');
+ cv.innerHTML=`${nm.length?`<div class="tvh sm"><h2>새로운 매치</h2></div><div class="nmr">${nm.map(({x,i})=>`<${x.open?`button data-person="${i}"`:'div'} class="nmc"><span class="nmp">${ph((x.photos||[])[0],x.who)}</span><span>${esc(x.who)}</span>${editing&&!READONLY?`<button class="add mk" data-mk="${i}">+ 대화</button>`:''}</${x.open?'button':'div'}>`).join('')}</div>`:''}
+ <div class="tvh sm"><h2>메시지</h2></div>${rows}`;
+ const nb=document.getElementById('navBadge');if(nb){nb.textContent=tot>99?'99+':tot;nb.hidden=!tot}
+}
+function renderDeck(){
+ const o=order();app.classList.toggle('noact',empty||idx>=o.length);
+ if(empty||idx>=o.length){deck.innerHTML=`<div class="empty"><div class="radar"><span></span><span></span><b><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.3-6.5 8-6.5s7 2 8 6.5"/></svg></b></div>${T('ui.empty','h3')}${T('ui.emptySub','p')}<button data-a="restore">이전 프로필 다시 보기</button></div>`;return}
+ const vis=o.slice(idx,idx+2);
+ deck.innerHTML=vis.map((b,i)=>cardHTML(b,i===0)).reverse().join('');
+}
+const topCard=()=>deck.querySelector('.card.top');
+function flip(c,dir){
+ const pics=c.querySelectorAll('.pic');if(pics.length<2)return;
+ let i=+c.dataset.i+dir;if(i<0||i>=pics.length)return;c.dataset.i=i;
+ pics.forEach((p,j)=>p.classList.toggle('on',j===i));c.querySelectorAll('.bars i').forEach((p,j)=>p.classList.toggle('on',j===i));
+ 
+}
+function snap(c){c.style.transition='transform .3s cubic-bezier(.2,.8,.3,1.25)';c.style.transform='';c.style.setProperty('--l',0);c.style.setProperty('--n',0)}
+function decide(dir){
+ const o=order(),b=o[idx];if(!b||empty)return;const c=topCard();
+ if(b==='ju'&&dir!=='nope'){if(c)snap(c);openModal('like');return}
+ if(c){c.style.transition='transform .35s ease-in';const x=dir==='nope'?-560:dir==='like'?560:0,y=dir==='super'?-760:40;c.style.transform=`translate(${x}px,${y}px) rotate(${x/22}deg)`;c.style.setProperty(dir==='nope'?'--n':'--l',1)}
+ hist.push(idx);idx++;setTimeout(renderDeck,300);
+}
+deck.addEventListener('pointerdown',e=>{
+ const c=e.target.closest('.card.top');if(!c||e.button>0)return;
+ if(editing&&e.target.closest('[contenteditable]'))return;
+ drag={c,x:e.clientX,y:e.clientY,dx:0,dy:0,m:false,t:e.target};try{c.setPointerCapture(e.pointerId)}catch(_){}c.style.transition='none';
+});
+deck.addEventListener('pointermove',e=>{
+ if(!drag)return;drag.dx=e.clientX-drag.x;drag.dy=e.clientY-drag.y;
+ if(!drag.m&&Math.hypot(drag.dx,drag.dy)>7)drag.m=true;
+ if(drag.m){const c=drag.c;c.style.transform=`translate(${drag.dx}px,${drag.dy}px) rotate(${drag.dx/18}deg)`;c.style.setProperty('--l',Math.max(0,Math.min(1,drag.dx/110)));c.style.setProperty('--n',Math.max(0,Math.min(1,-drag.dx/110)))}
+});
+const endDrag=e=>{
+ if(!drag)return;const d=drag;drag=null;
+ if(d.m){if(d.dx>110)decide('like');else if(d.dx<-110)decide('nope');else if(d.dy<-140)decide('super');else snap(d.c)}
+ else if(e.type==='pointerup'){if(d.t.closest('.restore'))restore();else if(d.t.closest('.addph')){phBase='ju';renderPhotos();photos.classList.add('on')}else if(d.t.closest('.more'))openDetail(d.c.dataset.b);else if(d.t.closest('.tapL'))flip(d.c,-1);else if(d.t.closest('.tapR'))flip(d.c,1)}
+};
+deck.addEventListener('pointerup',endDrag);deck.addEventListener('pointercancel',endDrag);
+
+function stars(n,p){n=Math.max(0,Math.min(5,+n||0));let s='';for(let i=1;i<=5;i++)s+=i<=n?`<span${editing&&p?` data-star="${p}:${i}"`:''}>★</span>`:`<span${editing&&p?` data-star="${p}:${i}"`:''}><s>★</s></span>`;return `<span class="stars" aria-label="별점 ${n}점">${s}</span>`}
+const del=p=>`<button class="ed del" data-del="${p}" aria-label="삭제">×</button>`;
+const add=(p,l)=>`<button class="ed add" data-add="${p}">+ ${l}</button>`;
+const IC={거리:'<path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Z"/><circle cx="12" cy="9" r="2.5"/>',키:'<path d="M4 17 17 4l3 3L7 20Z"/><path d="m8 13 2 2M11 10l2 2M14 7l2 2"/>',직업:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/>',거주지:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',학교:'<path d="m2 9 10-5 10 5-10 5Z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',운동:'<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>',음주:'<path d="M7 3h10l-1 9a4 4 0 0 1-8 0Z"/><path d="M12 16v5M8 21h8"/>',흡연:'<path d="M3 15h14v4H3Z"/><path d="M20 15v4M17 4c0 3 3 3 3 6"/>'};
+const ico=k=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[(Object.keys(IC).find(x=>String(k).includes(x)))]||'<circle cx="12" cy="12" r="3"/>'}</svg>`;
+const POS=['탑','탑 성향 버스','버스','바텀 성향 버스','바텀','사이드','비공개'],BODY=['마른','슬림','슬림탄탄','보통','근육','통통','곰'],STY=['깔끔','댄디','귀여운','동안','남자다운','운동남','직장인','수트'],KINK=['바닐라','소프트','돔','섭','스위치','비공개'];
+const PGROUPS=[
+ ['내 성향',[['pos','포지션',0,POS],['body','체형',0,BODY],['style','스타일',1,STY],['kink','SM 성향',0,KINK]]],
+ ['원하는 상대',[['tpos','포지션',1,POS.filter(x=>x!=='비공개').concat('상관없음')],['tbody','체형',1,BODY.concat('상관없음')],['tstyle','스타일',1,STY.concat('상관없음')],['age','나이',1,['20대 초반','20대 중반','20대 후반','30대','상관없음']],['tkink','SM 성향',1,KINK.filter(x=>x!=='비공개').concat('상관없음')]]],
+ ['만남',[['want','찾는 만남',1,['원나잇','가벼운 만남','술 한잔','친구','진지한 관계','대화만']],['place','장소',1,['내 집','상대 집','호텔','술집','아직 모름']],['safe','콘돔',0,['항상','상황 따라','비공개']],['pic','사진 교환',0,['바로 가능','대화 후','안 해요']]]]];
+let prefEdit=false;
+function prefBox(b,d){
+ const pf=d.pref||{},open=editing||prefEdit;
+ return PGROUPS.map(([title,rows])=>{
+  const any=rows.some(([k])=>(pf[k]||[]).length);
+  if(!open&&!any)return `<div class="bx"><p class="lab">${title}</p><button class="pedit" data-a="prefedit">고르기</button><p class="hint" style="margin:0">아직 고른 항목이 없어요</p></div>`;
+  return `<div class="bx"><p class="lab">${title}</p><button class="pedit" data-a="prefedit">${open?'완료':'수정'}</button>${rows.map(([k,l,m,opts])=>{const sel=pf[k]||[],shown=open?opts:opts.filter(o=>sel.includes(o));if(!shown.length)return '';return `<div class="pr"><span class="pk">${l}${open&&m?' · 여러 개':''}</span><div class="chips">${shown.map(o=>`<button class="chip pc${sel.includes(o)?' on':''}" data-pref="${b}|${k}|${m}|${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`}).join('')}</div>`;
+ }).join('');
+}
+function profilePane(b,d){
+ const isJu=b==='ju';
+ const sh=v=>editing||(Array.isArray(v)?v.length:v);
+ return `${sh(d.looking)?'':'<!--'}<div class="bx goal"><p class="lab">찾고 있는 관계</p><div class="gl">${T(b+'.looking','span','big','관계 목표 선택')}</div></div>${sh(d.looking)?'':'-->'}
+ ${sh(d.bio)?`<div class="bx"><p class="lab">내 소개</p>${T(b+'.bio','div','txt','나에 대해 알려 주세요')}</div>`:''}
+ <div class="bx"><p class="lab">필수 정보</p><div class="ess"><span class="ri">${ico('거리')}</span>${T(b+'.dist','span','v','거리')}</div>${d.essentials.map((r,i)=>`<div class="ess"><span class="ri">${ico(r.k)}</span>${T(`${b}.essentials.${i}.k`,'span','ed ek','항목 이름')}${T(`${b}.essentials.${i}.v`,'span','v','내용 입력')}<button class="ed del" style="position:static;margin-left:auto" data-del="${b}.essentials.${i}">×</button></div>`).join('')}${add(b+'.essentials','항목 추가')}</div>
+ ${sh(d.lifestyle)?'':'<!--'}<div class="bx"><p class="lab">라이프스타일</p><div class="chips">${d.lifestyle.map((r,i)=>`<span class="chip"><span class="ri">${ico(r.k)}</span>${T(`${b}.lifestyle.${i}.k`,'span','ed ek','항목 이름')}${T(`${b}.lifestyle.${i}.v`,'span','','내용 입력')}${del(`${b}.lifestyle.${i}`)}</span>`).join('')}</div>${add(b+'.lifestyle','항목 추가')}</div>${sh(d.lifestyle)?'':'-->'}
+ ${prefBox(b,d)}
+
+ <div class="foot"><button data-a="soon">${esc(d.name||d.who)} 님의 프로필 공유하기</button><button data-a="soon">${esc(d.name||d.who)} 님 차단하기</button><button data-a="soon" style="color:var(--nope)">${esc(d.name||d.who)} 님 신고하기</button></div>`;
+}
+function reviewsPane(){
+ const d=S.ju;
+ return ` <div class="bx"><div class="stat">${T('ju.reviewAvg','span','n')}<div>${stars(Math.round(parseFloat(d.reviewAvg)||0))}<div style="font-size:13px;color:var(--mute)">매칭 후기 ${d.reviews.length}개</div></div></div>
+  <p class="lab" style="margin-top:14px">자주 받은 평가</p><div class="chips">${d.keywords.map((k,i)=>`<span class="chip hot">${T('ju.keywords.'+i)}${del('ju.keywords.'+i)}</span>`).join('')}</div>${add('ju.keywords','키워드 추가')}</div>
+ <div class="bx">${d.reviews.map((r,i)=>{const p='ju.reviews.'+i;return `<div class="rv">${del(p)}<div class="rh"><span class="ava">${ph((r.photos||[])[0],r.who)}</span><div><div>${T(p+'.who','span','who','이름')}<button class="rmb${r.rm==='재매칭'?' on':r.rm==='불발'?' off':''}" data-rm2="${i}" aria-label="매칭 상태 바꾸기">${r.rm==='재매칭'||r.rm==='불발'?r.rm:'매칭'}</button></div>${T(p+'.meta','div','m','나이 · 직업')}</div>${r.open?`<button class="pv" data-person="${i}">프로필 ›</button>`:''}</div>${stars(r.stars,p)}${T(p+'.text','div','txt')}${(gone||editing)&&(r.after||editing)?`<div>${T(p+'.after','span','after','반전 뒤 표시 (비워 두면 없음)')}</div>`:''}${T(p+'.note','div','note','메모')}</div>`}).join('')}${add('ju.reviews','후기 추가')}
+ ${gone?T('ui.reviewsEnd','p','endline'):`<button class="write" data-a="write">후기 남기기</button>`}</div>`;
+}
+function activityPane(){
+ const a=S.ju.activity;
+ return `<div class="bx">${a.map((v,i)=>{if(v.gone&&!gone&&!editing)return '';const p='ju.activity.'+i;return `<div class="ev${v.gone?' x':''}">${del(p)}<div class="evr">${T(p+'.text','span','t','기록')}${T(p+'.when','span','w','언제')}</div>${v.sub||editing?T(p+'.sub','div','s','세부 내용 (선택)'):''}${T(p+'.note','div','note','메모')}${editing?`<label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-gone="${i}"${v.gone?' checked':''}> 반전 뒤에만 보이기</label>`:''}</div>`}).join('')}${add('ju.activity','기록 추가')}</div>`;
+}
+function renderDetail(){
+ if(!cur)return;const b=cur,d=getP(b),isJu=b==='ju',g=isJu&&gone,ps=d.photos.length?d.photos:[{}],st=detail.scrollTop;
+ detail.innerHTML=`<div class="gal${g?' gone':''}"><div class="snap" id="snap">${ps.map(p=>`<div class="slide">${ph(p,d.name)}</div>`).join('')}</div>
+  <div class="bars">${ps.length>1?ps.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join(''):''}</div>
+  ${ps.length>1?'<button class="gnav p" data-a="gprev" aria-label="이전 사진"></button><button class="gnav x" data-a="gnext" aria-label="다음 사진"></button>':''}
+  ${g?`<span class="badge">${esc(S.ui.badge)}</span><button class="restore" data-a="restore">탈퇴 전 프로필 보기</button>`:''}
+  <button class="addph" data-a="photos"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/></svg>사진 넣기</button>
+  <button class="down" data-a="close" aria-label="접기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button></div>
+ <div class="dbody"><h1>${T(b+'.name','span','','이름')}<span class="age">${T(b+'.age','span','','나이')}</span><svg class="vf" viewBox="0 0 24 24" aria-label="인증됨"><path d="M12 1.5l2.6 1.9 3.2-.1 1 3 2.6 1.9-1 3 1 3-2.6 1.9-1 3-3.2-.1L12 22.5l-2.6-1.9-3.2.1-1-3-2.6-1.9 1-3-1-3 2.6-1.9 1-3 3.2.1Z" fill="#1d9bf0"/><path d="m7.8 12.2 2.8 2.8 5.6-5.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></h1>
+  ${T(b+'.specs','p','spec','지역 / 포지션 / 키')}<p class="act${isJu?' old':''}"><i></i>${T(b+'.act')}</p><p class="meta">${bag}${T(b+'.job')}</p><p class="meta">${pin}${T(b+'.dist')}</p>
+  ${editing?`<button class="ed add" data-a="photos">미디어 수정</button>`:''}
+  ${isJu?`<div class="seg" role="tablist"><button role="tab" data-tab="profile" class="${tab==='profile'?'on':''}">프로필</button><button role="tab" data-tab="reviews" class="${tab==='reviews'?'on':''}">매칭 후기</button><button role="tab" data-tab="activity" class="${tab==='activity'?'on':''}">활동 기록</button></div>`:''}
+  ${!isJu||tab==='profile'?profilePane(b,d):tab==='reviews'?reviewsPane():activityPane()}
+ </div>
+ <div class="dact"><button class="ab db" data-a="dnope" aria-label="싫어요"><svg viewBox="0 0 24 24" fill="none" stroke="#ff4458" stroke-width="3.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><button class="ab ds" data-a="dlike" aria-label="슈퍼 좋아요"><svg viewBox="0 0 24 24" fill="#31a9f5"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9Z"/></svg></button><button class="ab db" data-a="dlike" aria-label="좋아요"><svg viewBox="0 0 24 24" fill="#1fc48a"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.7 4.5c2.1 0 3.6 1.1 5.3 3 1.7-1.9 3.2-3 5.3-3 3.7 0 5.8 3.7 4.3 7.2C19.5 16.4 12 21 12 21Z"/></svg></button></div>`;
+ detail.scrollTop=st;
+ const sn=detail.querySelector('#snap');
+ if(sn)sn.addEventListener('scroll',()=>{const i=Math.round(sn.scrollLeft/sn.clientWidth);detail.querySelectorAll('.gal .bars i').forEach((x,j)=>x.classList.toggle('on',j===i))},{passive:true});
+}
+function restore(){gone=false;empty=false;idx=0;hist=[];renderDeck();rer();toast('탈퇴 전 프로필로 돌아왔어요')}
+function openDetail(b){cur=b;tab='profile';detail.scrollTop=0;renderDetail();detail.classList.add('on')}
+function closeDetail(){detail.classList.remove('on');cur=null;renderDeck()}
+let pi=null,chatOn=false;const person=document.getElementById('person'),chatEl=document.getElementById('chat');
+const pb=()=>'ju.reviews.'+pi;
+function bindSnap(root){const sn=root.querySelector('.snap');if(sn)sn.addEventListener('scroll',()=>{const i=Math.round(sn.scrollLeft/sn.clientWidth);root.querySelectorAll('.gal .bars i').forEach((x,j)=>x.classList.toggle('on',j===i))},{passive:true})}
+const chatIco='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4Z"/></svg>';
+function renderPerson(){
+ if(pi==null)return;const b=pb(),d=getP(b);if(!d){closePerson();return}
+ const ps=d.photos&&d.photos.length?d.photos:[{}],st=person.scrollTop;
+ person.innerHTML=`<div class="gal"><div class="snap">${ps.map(p=>`<div class="slide">${ph(p,d.who)}</div>`).join('')}</div>
+  <div class="bars">${ps.length>1?ps.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join(''):''}</div>
+  ${ps.length>1?'<button class="gnav p" data-a="gprev" aria-label="이전 사진"></button><button class="gnav x" data-a="gnext" aria-label="다음 사진"></button>':''}
+  <button class="addph" data-a="pphotos"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/></svg>사진 넣기</button><button class="down" data-a="pclose" aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button></div>
+ <div class="dbody"><h1>${T(b+'.who','span','','이름')}<span class="age">${T(b+'.age','span','','나이')}</span></h1>
+  ${T(b+'.specs','p','spec','지역 / 포지션 / 키')}<p class="act"><i></i>${T(b+'.act','span','','활동 상태')}</p>${d.job||editing?`<p class="meta">${bag}${T(b+'.job','span','','직업')}</p>`:''}
+  <div class="prow">${d.chat?`<button class="ed add" data-a="rmchat">대화창 삭제</button>`:`<button class="ed add" data-a="mkchat">+ 대화창 만들기</button>`}<button class="ed add" data-a="pphotos">미디어 수정</button></div>
+  <div class="bx myrv"><p class="lab">${esc(S.ju.name)} 님에게 남긴 후기</p>${stars(d.stars)}${T(b+'.text','div','txt','후기 내용')}</div>
+  ${profilePane(b,d)}</div>`;
+ person.scrollTop=st;bindSnap(person);
+}
+function openPerson(i){pi=i;person.scrollTop=0;renderPerson();person.classList.add('on')}
+function closePerson(){person.classList.remove('on');closeChat();pi=null;if(cur)renderDetail()}
+function renderChat(){
+ if(pi==null||!chatOn)return;const b=pb(),d=getP(b),c=d&&d.chat;if(!c){closeChat();return}
+ const pa=ph((d.photos||[])[0],d.who),Ms=c.msgs;
+ const ctl=p=>`<span class="ed bctl"><button data-mv="${p}|-1" aria-label="위로">↑</button><button data-mv="${p}|1" aria-label="아래로">↓</button><button data-flip="${p}" aria-label="보낸 사람 바꾸기">⇄</button><button class="x" data-del="${p}" aria-label="삭제">×</button></span>`;
+ let h='';
+ Ms.forEach((m,j)=>{const p=`${b}.chat.msgs.${j}`;
+  if(m.from==='sys'){h+=`<div class="sys">${T(p+'.t','span','','날짜·안내')}${ctl(p)}</div>`;return}
+  const pv=Ms[j-1],nx=Ms[j+1],first=!pv||pv.from!==m.from,lastG=!nx||nx.from!==m.from,mine=m.from==='ju';
+  h+=`<div class="bub ${mine?'me':'ju'}${first?' first':''}">${mine?ctl(p):`<span class="cav sm">${lastG?pa:''}</span>`}${T(p+'.t','div','b','메시지')}${mine?'':ctl(p)}</div>`});
+ const last=[...Ms].reverse().find(m=>m.from!=='sys'),st=chatEl.scrollTop,atEnd=chatEl.scrollHeight-st-chatEl.clientHeight<40;
+ chatEl.innerHTML=`<div class="ch-head"><button class="ib" data-a="cclose" aria-label="뒤로"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="chc"${d.open?` data-person="${pi}" role="button" aria-label="프로필 보기"`:''}><span class="cav">${pa}</span><b>${esc(d.who)}</b></div>${READONLY?'<span></span>':`<button class="chedit" data-a="edit">${editing?'완료':'편집'}</button>`}</div>
+ <div class="ch-body"><div class="hero"><span class="cav">${pa}</span><p>${esc(d.who)} 님과 매치되었어요</p>${T(b+'.chat.date','small','','매치된 날짜')}</div>${h}
+ ${T(b+'.chat.status','p','rcpt'+(last&&last.from!=='ju'?' l':''),'읽음 표시 (예: 읽음)')}<div class="ed addrow"><button class="add" data-a="rmchat">대화방 삭제</button></div></div>
+ <div class="ch-in">${editing?`<div class="who3">${[['ju',S.ju.name],['me',d.who],['sys','날짜·안내']].map(([k,l])=>`<button data-from="${k}" class="${compFrom===k?'on':''}">${esc(l)}</button>`).join('')}</div>`:''}<div class="inrow"><span class="gif">GIF</span><input id="compose"${editing?'':' disabled'} placeholder="${editing?'보낼 사람을 고르고 입력':'메시지 입력'}" aria-label="메시지 입력"><button class="send${editing?' on':''}" data-a="send">보내기</button></div></div>`;
+ chatEl.scrollTop=atEnd?chatEl.scrollHeight:st;
+}
+async function exportZip(){
+ try{
+  const dl=await claude.use('downloads');if(!dl){toast('여기서는 내려받기를 쓸 수 없어요');return}
+  if(!window.JSZip){await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
+  const zip=new JSZip(),data=clone(S);let n=0;
+  const walk=(o,tag)=>{if(Array.isArray(o)){o.forEach((x,i)=>walk(x,tag));return}if(o&&typeof o==='object'){if(Array.isArray(o.photos))o.photos.forEach((p,i)=>{if(p&&typeof p.src==='string'&&p.src.startsWith('data:')){const name=`photos/${(o.name||o.who||'img').replace(/[^\w가-힣]/g,'')}-${i+1}-${++n}.jpg`;zip.file(name,p.src.split(',')[1],{base64:true});p.src=name}});for(const k in o)if(k!=='photos')walk(o[k])}};
+  walk(data);
+  zip.file('data.json',JSON.stringify(data,null,1));
+  const blob=await zip.generateAsync({type:'blob'});
+  await dl.save({filename:'nightcap-data.zip',data:blob});toast('ZIP을 저장했어요');
+ }catch(e){if(e&&e.code==='declined')return;toast('ZIP을 만들지 못했어요. 텍스트 복사를 써 주세요.')}
+}
+function sendMsg(){const i=document.getElementById('compose');if(!i||!editing)return;const t=i.value.trim();if(!t)return;getP(pb()+'.chat.msgs').push({from:compFrom,t});save();renderChat();renderTabs();chatEl.scrollTop=chatEl.scrollHeight;const n=document.getElementById('compose');if(n)n.focus()}
+function openChat(){chatOn=true;renderChat();chatEl.classList.add('on');chatEl.scrollTop=chatEl.scrollHeight}
+function closeChat(){chatOn=false;chatEl.classList.remove('on');if(!person.classList.contains('on'))pi=null;renderTabs()}
+function rer(){renderDetail();renderPerson();renderChat();renderTabs()}
+function gstep(dir,el){const sn=(el&&el.closest('.sheet')||detail).querySelector('.snap');if(sn)sn.scrollTo({left:sn.scrollLeft+dir*sn.clientWidth,behavior:'smooth'})}
+
+function renderPhotos(){
+ const d=getP(phBase),ps=d.photos;
+ const slots=[];for(let i=0;i<9;i++){const p=ps[i];slots.push(p?`<div class="slot full">${ph(p,d.name)}<span class="no">${i===0?'대표':i+1}</span><input type="file" accept="image/*" data-slot="${i}" aria-label="${i+1}번 사진 바꾸기">${i?`<button class="fst" data-first="${i}">대표로</button>`:''}<button class="x" data-rm="${i}" aria-label="${i+1}번 사진 삭제">×</button></div>`:`<label class="slot"><span class="plus">+</span><input type="file" accept="image/*" data-slot="${ps.length}" aria-label="사진 추가"></label>`)}
+ photos.innerHTML=`<div class="ph-head"><button class="ib" data-a="phclose" aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>프로필 수정</h2></div>
+ <div class="ph-body"> <h3 style="font-size:17px;margin:4px 0 0">미디어</h3><p class="hint">최대 9장까지 추가할 수 있어요. 첫 번째 사진이 대표 사진이에요.</p>
+ <div class="grid">${slots.join('')}</div>
+
+ <button class="reset" data-a="phdefault">기본 이미지로 되돌리기</button></div>`;
+}
+function readImg(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,1080/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.84))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
+
+function openModal(kind){
+ let h;
+ if(kind==='reset')h=`<div class="box" role="dialog" aria-modal="true"><h3>모든 수정 내용을 지울까요?</h3><p>글자와 사진이 처음 상태로 돌아가요.</p><button class="ok" data-a="resetyes">처음 상태로</button><button class="sec" data-a="mclose">취소</button></div>`;
+ else{const k=kind==='like'?'like':'msg';h=`<div class="box" role="dialog" aria-modal="true"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.3-6.5 8-6.5 1.3 0 2.5.2 3.6.7M16 16l5 5M21 16l-5 5"/></svg></div>${T(`ui.${k}Title`,'h3')}${T(`ui.${k}Body`,'p')}<button class="ok" data-a="ok">${esc(S.ui.ok)}</button><button class="sec" data-a="other">${esc(S.ui.other)}</button></div>`}
+ modal.innerHTML=h;modal.classList.add('on');const f=modal.querySelector('.ok');if(f)f.focus();
+}
+const closeModal=()=>modal.classList.remove('on');
+function renderAll(){app.classList.toggle('editing',editing);document.getElementById('editBtn').classList.toggle('on',editing);renderDeck();rer();if(photos.classList.contains('on'))renderPhotos();if(modal.classList.contains('on')&&modal.querySelector('[data-p]'))openModal(modal.querySelector('[data-p]').dataset.p.includes('msg')?'msg':'like')}
+function tmpl(p){const l=p.split('.').pop();return {essentials:{k:'항목',v:'내용'},lifestyle:{k:'항목',v:'내용'},tags:'새 태그',keywords:'#키워드',prompts:{q:'질문',a:'답변',tag:''},reviews:{who:'새 후기',meta:'나이 · 직업',stars:3,text:'후기 내용',after:'',note:'',...clone(PB)},activity:{when:'언제',text:'새 기록',sub:'',note:'',gone:false}}[l]}
+
+app.addEventListener('click',e=>{
+ if(editing&&e.target.closest('[contenteditable]'))return;
+ const t=e.target;let el;
+ if(el=t.closest('[data-pref]')){const [b,k,m,o]=el.dataset.pref.split('|');if(!(editing||prefEdit))return;const d=getP(b);d.pref=d.pref||{};let a=d.pref[k]||[];a=a.includes(o)?a.filter(x=>x!==o):(m==='1'?[...a,o]:[o]);d.pref[k]=a;save();rer();return}
+ if(el=t.closest('[data-rm2]')){if(READONLY)return;const x=S.ju.reviews[+el.dataset.rm2];x.rm=x.rm==='재매칭'?'불발':x.rm==='불발'?'매칭':'재매칭';save();rer();return}
+ if(el=t.closest('[data-person]')){const i=+el.dataset.person;if(chatOn)closeChat();openPerson(i);return}
+ if(el=t.closest('[data-chat]')){pi=+el.dataset.chat;openChat();return}
+ if(el=t.closest('[data-addmsg]')){getP(pb()+'.chat.msgs').push({from:el.dataset.addmsg,t:el.dataset.addmsg==='sys'?'안내 문구':'메시지'});save();renderChat();return}
+ if(el=t.closest('[data-flip]')){const m=getP(el.dataset.flip);m.from=m.from==='me'?'ju':m.from==='ju'?'sys':'me';save();renderChat();return}
+ if(el=t.closest('[data-mv]')){const [p,dir]=el.dataset.mv.split('|'),ks=p.split('.'),k=+ks.pop(),a=getP(ks.join('.')),n=k+ +dir;if(n<0||n>=a.length)return;[a[k],a[n]]=[a[n],a[k]];save();renderChat();return}
+ if(el=t.closest('[data-from]')){compFrom=el.dataset.from;const v=(document.getElementById('compose')||{}).value||'';renderChat();const n=document.getElementById('compose');if(n){n.value=v;n.focus()}return}
+ if(el=t.closest('[data-mk]')){pi=+el.dataset.mk;setP(pb()+'.chat',{date:'매치된 날',status:'',msgs:[]});save();renderTabs();openChat();return}
+ if(el=t.closest('[data-star]')){const [p,n]=el.dataset.star.split(':');setP(p+'.stars',+n);save();renderDetail();return}
+ if(el=t.closest('[data-add]')){const p=el.dataset.add;getP(p).push(clone(tmpl(p)));save();rer();return}
+ if(el=t.closest('[data-del]')){const ks=el.dataset.del.split('.'),i=+ks.pop();getP(ks.join('.')).splice(i,1);save();rer();return}
+ if(el=t.closest('[data-tab]')){tab=el.dataset.tab;renderDetail();return}
+ if(el=t.closest('[data-who]')){phBase=el.dataset.who;renderPhotos();return}
+ if(el=t.closest('[data-rm]')){getP(phBase).photos.splice(+el.dataset.rm,1);save();renderPhotos();return}
+ if(el=t.closest('[data-first]')){const a=getP(phBase).photos,[x]=a.splice(+el.dataset.first,1);a.unshift(x);save();renderPhotos();return}
+ if(!(el=t.closest('[data-a]')))return;
+ const a=el.dataset.a,b=cur;
+ switch(a){
+  case 'edit':if(READONLY)break;editing=!editing;renderAll();toast(editing?'편집 도구를 켰어요':'편집 도구를 껐어요 · 저장됐어요');break;
+  case 'photos':if(READONLY)break;phBase=pi!=null&&person.classList.contains('on')?pb():'ju';renderPhotos();photos.classList.add('on');break;
+  case 'phclose':photos.classList.remove('on');renderDeck();rer();break;
+  case 'phdefault':{const a=phBase.split('.');setP(phBase+'.photos',phBase==='ju'?clone(DEF.ju.photos):clone((PEOPLE[+a[2]]||PB).photos));save();renderPhotos();break}
+  case 'pclose':closePerson();break;
+  case 'openchat':openChat();break;
+  case 'cclose':closeChat();break;
+  case 'mkchat':setP(pb()+'.chat',{date:'매치된 날',status:'',msgs:[]});save();renderPerson();openChat();break;
+  case 'rmchat':setP(pb()+'.chat',null);save();closeChat();renderPerson();break;
+  case 'send':sendMsg();break;
+  case 'pphotos':phBase=pb();renderPhotos();photos.classList.add('on');break;
+  case 'zip':exportZip();break;
+  case 'copy':{const s=JSON.stringify(S,(k,v)=>k==='src'&&typeof v==='string'?'(사진)':v,1);try{navigator.clipboard.writeText(s).then(()=>toast('수정한 텍스트를 복사했어요'),()=>toast('복사가 막혀 있어요'))}catch(_){toast('복사가 막혀 있어요')}break}
+  case 'reset':openModal('reset');break;
+  case 'resetyes':S=clone(DEF);try{localStorage.removeItem(KEY)}catch(_){}closeModal();renderAll();toast('처음 상태로 돌렸어요');break;
+  case 'rewind':if(gone||empty||hist.length)restore();;break;
+  case 'nope':case 'like':case 'super':decide(a);break;
+  case 'boost':break;
+  case 'restore':restore();break;
+  case 'prefedit':if(READONLY)break;prefEdit=!prefEdit;rer();break;
+  case 'vcard':setView('card');break;
+  case 'vlikes':break;
+  case 'vchats':setView('chats');break;
+  case 'soon':break;
+  case 'close':closeDetail();break;
+  case 'gprev':gstep(-1,el);break;case 'gnext':gstep(1,el);break;
+  case 'dnope':closeDetail();setTimeout(()=>decide('nope'),250);break;
+  case 'dlike':openModal('like');break;
+  case 'dmsg':openModal('msg');break;
+  case 'write':break;
+  case 'ok':gone=true;closeModal();if(cur)closeDetail();else renderDeck();break;
+  case 'other':gone=true;empty=true;closeModal();if(cur)closeDetail();else renderDeck();break;
+  case 'mclose':closeModal();break;
+ }
+});
+app.addEventListener('keydown',e=>{
+ if(e.target.id==='compose'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();sendMsg();return}
+ const el=e.target;if(e.key!=='Enter'||!el.isContentEditable||e.isComposing)return;
+ if(!el.matches('.txt,.big,.b,.bio,.s')){e.preventDefault();el.blur()}
+});
+app.addEventListener('input',e=>{
+ const el=e.target;
+ if(el.isContentEditable&&el.dataset.p){const v=el.innerText.replace(/\n+$/,''),c=getP(el.dataset.p);setP(el.dataset.p,typeof c==='number'?(+v||0):v);save()}
+ else if(el.dataset.cap!=null){getP(phBase).photos[+el.dataset.cap].cap=el.value;save()}
+});
+app.addEventListener('change',async e=>{
+ const el=e.target;
+ if(el.dataset.gone!=null){S.ju.activity[+el.dataset.gone].gone=el.checked;save();renderDetail();return}
+ if(el.dataset.slot==null||!el.files||!el.files[0])return;
+ try{const src=await readImg(el.files[0]),a=getP(phBase).photos,i=+el.dataset.slot;if(a[i])a[i]={...a[i],src};else a.push({src,cap:''});save();renderPhotos()}catch(_){toast('이 사진은 열 수 없어요. JPG나 PNG로 올려 주세요.')}
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){if(modal.classList.contains('on'))closeModal();else if(photos.classList.contains('on'))photos.classList.remove('on');else if(chatOn)closeChat();else if(pi!=null)closePerson();else if(cur)closeDetail();return}
+ if(cur||modal.classList.contains('on')||document.activeElement.isContentEditable||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+ if(e.key==='ArrowLeft')decide('nope');else if(e.key==='ArrowRight')decide('like');else if(e.key==='ArrowUp'){const c=topCard();if(c)openDetail(c.dataset.b)}
+});
+setView('card');renderDeck();
+}
+</script>
+</body>
+</html>
