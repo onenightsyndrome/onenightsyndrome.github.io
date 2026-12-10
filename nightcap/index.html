@@ -150,7 +150,7 @@ svg{display:block}
 .snap{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.snap::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;position:relative;scroll-snap-align:start}
 .pcap{position:absolute;left:14px;bottom:14px;color:#fff;font-size:14px;font-weight:600;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);padding:6px 12px;border-radius:999px}
-.gnav{position:absolute;top:0;bottom:0;width:30%;z-index:2}.gnav.p{left:0}.gnav.x{right:0}
+.gnav{position:absolute;top:0;bottom:0;width:30%;z-index:2}.gnav{pointer-events:none}.gnav.p{left:0}.gnav.x{right:0}
 .down{position:absolute;right:14px;bottom:-24px;z-index:4;width:52px;height:52px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px -6px rgba(232,52,90,.6)}
 .dbody{padding:18px 16px 130px}
 .dbody h1{margin:0;font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
@@ -780,6 +780,7 @@ function sendMsg(){const i=document.getElementById('compose');if(!i||!editing)re
 function openChat(){chatOn=true;renderChat();chatEl.classList.add('on');chatEl.scrollTop=chatEl.scrollHeight}
 function closeChat(){chatOn=false;chatEl.classList.remove('on');if(!person.classList.contains('on'))pi=null;renderTabs()}
 function rer(){renderDetail();renderPerson();renderChat();renderTabs()}
+document.addEventListener('click',e=>{const sn=e.target.closest('.gal .snap');if(!sn)return;const r=sn.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(x<.3)gstep(-1,sn);else if(x>.7)gstep(1,sn)});
 function gstep(dir,el){const sn=(el&&el.closest('.sheet')||detail).querySelector('.snap');if(sn)sn.scrollTo({left:sn.scrollLeft+dir*sn.clientWidth,behavior:'smooth'})}
 
 function renderPhotos(){
