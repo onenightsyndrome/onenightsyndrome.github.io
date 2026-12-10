@@ -1,0 +1,3418 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FFFFFF">
+<title>JUJU</title>
+<meta property="og:title" content="채팅">
+<meta property="og:description" content="대화방">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{--bg:#BACEE0;--yellow:#FEE500;--text:#191919;--time:#556677;--name:#4B5563;--sub:#8A8A8A}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:#1f2328}
+  body{font-family:"Apple SD Gothic Neo","Pretendard",-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif;
+       display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
+  .phone{width:100%;max-width:430px;height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden;background:#fff}
+  .screen{position:absolute;inset:0;display:flex;flex-direction:column;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+  #list{background:#fff}
+  #room{background:var(--bg);transform:translateX(100%)}
+  .phone.in-room #room{transform:translateX(0)}
+  .phone.in-room #list{transform:translateX(-25%)}
+
+  /* 상태바 */
+  .status{height:44px;padding:0 22px 0 28px;display:flex;align-items:center;justify-content:space-between;
+          font-size:15px;font-weight:600;color:#000;flex-shrink:0;margin-top:env(safe-area-inset-top)}
+  .status .right{display:flex;align-items:center;gap:6px}
+  .status svg{display:block}
+
+  /* 채팅 목록 */
+  .list-head{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex-shrink:0}
+  .list-head h1{font-size:22px;font-weight:700;letter-spacing:-.3px}
+  .list-head .icons{display:flex;gap:16px}
+  .rooms{flex:1;overflow-y:auto}
+  .room-item{display:flex;align-items:center;padding:9px 16px;gap:12px;cursor:pointer}
+  .room-item:active{background:#F5F5F5}
+  .room-item .info{flex:1;min-width:0}
+  .room-item .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .room-item .nm{font-size:15px;font-weight:600;color:#000}
+  .room-item .dt{font-size:11.5px;color:#9A9A9A;flex-shrink:0}
+  .room-item .bot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:3px}
+  .room-item .pv{font-size:13px;color:#7A7A7A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .badge{background:#FF4D3D;color:#fff;font-size:11px;font-weight:600;min-width:18px;height:18px;border-radius:9px;
+         padding:0 5px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .tabbar{height:56px;border-top:1px solid #EFEFEF;display:flex;justify-content:space-around;align-items:center;flex-shrink:0;
+          padding-bottom:env(safe-area-inset-bottom);box-sizing:content-box}
+
+  .av{width:46px;height:46px;border-radius:17px;background:#9BB4CC;overflow:hidden;flex-shrink:0;display:flex;align-items:flex-end;justify-content:center}
+  .av img{width:100%;height:100%;object-fit:cover}
+
+  /* 대화방 헤더 */
+  .header{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 6px;flex-shrink:0;position:relative}
+  .header .back{display:flex;align-items:center;cursor:pointer;padding:4px}
+  .header .title{position:absolute;left:50%;transform:translateX(-50%);font-size:17px;font-weight:600;color:#000;white-space:nowrap}
+  .header .icons{display:flex;align-items:center;gap:18px;padding-right:4px}
+
+  .chat{flex:1;overflow-y:auto;padding:4px 0 14px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .chat::-webkit-scrollbar{display:none}
+  .date{display:flex;justify-content:center;margin:16px 0 6px}
+  .date span{background:rgba(0,0,0,.12);color:#fff;font-size:11.5px;padding:4px 12px;border-radius:12px;display:inline-flex;align-items:center;gap:4px}
+
+  .row{display:flex;padding:0 10px;margin-top:4px}
+  .row.first{margin-top:12px}
+  .row.me{justify-content:flex-end}
+  .row .av{width:40px;height:40px;border-radius:15px;margin-right:8px}
+  .av-gap{width:40px;flex-shrink:0;margin-right:8px}
+  .col{display:flex;flex-direction:column;min-width:0;flex:1}
+  .me .col{align-items:flex-end}
+  .name{font-size:12.5px;color:var(--name);margin:0 0 5px 2px}
+  .line{display:flex;align-items:flex-end;gap:5px;max-width:100%;min-width:0}
+  .me .line{flex-direction:row-reverse}
+
+  /* 카톡 모바일 말풍선: 최대 폭 약 화면의 2/3, 한글은 글자 단위로 줄바꿈 */
+  .bubble{position:relative;font-size:15px;line-height:1.42;color:var(--text);padding:8px 11px;border-radius:13px;
+          max-width:min(256px, calc(100vw - 130px));min-width:0;
+          word-break:break-all;overflow-wrap:anywhere;white-space:pre-wrap;background:#fff}
+  .me .bubble{background:var(--yellow)}
+  .them .bubble.tail{border-top-left-radius:3px}
+  .me .bubble.tail{border-top-right-radius:3px}
+  .them .bubble.tail::before{content:"";position:absolute;left:-7px;top:0;width:9px;height:11px;background:#fff;
+          clip-path:polygon(100% 0,0 0,100% 100%)}
+  .me .bubble.tail::before{content:"";position:absolute;right:-7px;top:0;width:9px;height:11px;background:var(--yellow);
+          clip-path:polygon(0 0,100% 0,0 100%)}
+  .photo{width:190px;border-radius:10px;overflow:hidden;background:#D5DEE8;display:block}
+  .photo img{width:100%;display:block}
+  .photo .ph{height:250px;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;padding:0 12px;text-align:center}
+  .ph-label{font-size:12px;color:#6B7B8C;line-height:1.35;word-break:keep-all}
+
+  .bubble.call{display:flex;align-items:center;gap:8px;padding:9px 13px 9px 11px;min-width:118px}
+  .call .ic{display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .call .t1{font-size:14.5px;line-height:1.25;color:#191919}
+  .call .t2{font-size:12.5px;line-height:1.25;color:rgba(0,0,0,.45)}
+  .video{position:relative;width:190px;height:250px;border-radius:10px;overflow:hidden;background:#2b2f36;cursor:pointer;display:block}
+  .video img,.video video{width:100%;height:100%;object-fit:cover;display:block}
+  .video .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;
+               background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}
+  .video .len{position:absolute;right:8px;bottom:7px;font-size:11px;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.6)}
+  .viewer{position:absolute;inset:0;background:#000;z-index:10;display:none;flex-direction:column}
+  .viewer.on{display:flex}
+  .viewer .vx{height:52px;display:flex;align-items:center;padding:0 14px;margin-top:env(safe-area-inset-top)}
+  .viewer video{flex:1;width:100%;min-height:0;background:#000}
+  .note{font-size:10.5px;color:var(--time);margin-top:4px}
+
+  .meta{display:flex;flex-direction:column;align-items:flex-start;flex-shrink:0;padding-bottom:1px}
+  .me .meta{align-items:flex-end}
+  .unread{font-size:11px;font-weight:700;color:#F2C200;line-height:1.15}
+  .time{font-size:11px;color:var(--time);white-space:nowrap;line-height:1.2}
+
+  .input{flex-shrink:0;background:#fff;display:flex;align-items:center;gap:8px;padding:7px 10px;padding-bottom:calc(7px + env(safe-area-inset-bottom))}
+  .input .field{flex:1;height:36px;border-radius:18px;background:#F3F3F3;display:flex;align-items:center;justify-content:flex-end;padding:0 10px}
+  .input .btn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+  /* ===== 편집 모드 UI (완성본에서는 사라짐) ===== */
+  .ed-only{display:none}
+  body.editing .ed-only{display:flex}
+  body.editing .deco{display:none}
+  .ed-bar{flex-shrink:0;white-space:nowrap;background:#fff;border-top:1px solid #eee;align-items:center;gap:6px;padding:6px 8px;font-size:12px}
+  .ed-bar input{width:92px;flex-shrink:0;height:28px;border:1px solid #ddd;border-radius:6px;padding:0 6px;font:inherit;font-size:12px}
+  .ed-bar button,.ed-tools button{height:28px;border:0;border-radius:6px;padding:0 9px;font:inherit;font-size:12px;background:#F1F1F1;cursor:pointer;white-space:nowrap}
+  .ed-bar .grow{flex:1}
+  .ed-bar #edExport{background:#191919;color:#fff}
+  .ed-who{height:32px;min-width:44px;border-radius:16px;border:0;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;flex-shrink:0;padding:0 10px}
+  .ed-who.me{background:var(--yellow)}
+  .ed-who.them{background:#fff;box-shadow:inset 0 0 0 1.5px #ccc}
+  .ed-input{align-items:flex-end}
+  .ed-input textarea{flex:1;min-height:36px;max-height:110px;border:0;border-radius:18px;background:#F3F3F3;padding:8px 14px;font:inherit;font-size:15px;resize:none;outline:none;line-height:1.35}
+  .ed-send{width:36px;height:36px;border-radius:50%;border:0;background:var(--yellow);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+  body.editing .chat [data-i]{cursor:pointer}
+  body.editing .chat .row:hover .bubble,body.editing .chat .row:hover .photo,body.editing .chat .row:hover .video{outline:2px dashed rgba(0,0,0,.25);outline-offset:2px}
+  .ins-mark{margin:10px 16px 0;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.85);font-size:12px;color:#333;text-align:center}
+  .ins-mark b{color:#d33;margin-left:6px;cursor:pointer}
+  .ed-sheet,.ed-form{position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:20;display:none;align-items:flex-end;justify-content:center}
+  .ed-sheet.on,.ed-form.on{display:flex}
+  .ed-panel{width:100%;background:#fff;border-radius:16px 16px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));max-height:80%;overflow:auto}
+  .ed-panel h3{font-size:14px;font-weight:600;margin:2px 4px 10px;color:#333;word-break:break-all}
+  #edSheetBody button{display:block;width:100%;text-align:left;border:0;background:#F6F6F6;border-radius:10px;padding:12px 14px;margin-bottom:6px;font:inherit;font-size:14.5px;cursor:pointer}
+  #edSheetBody button.danger{color:#d33}
+  #edSheetBody button.cancel{text-align:center;background:#fff;color:#666}
+  #edFormBody label{display:block;font-size:12.5px;color:#555;margin-bottom:10px}
+  #edFormBody input:not([type=file]),#edFormBody textarea{display:block;width:100%;margin-top:4px;border:1px solid #ddd;border-radius:8px;padding:9px 10px;font:inherit;font-size:14.5px;color:#111}
+  #edFormBody input[type=file]{display:block;margin-top:6px;font-size:13px}
+  #edFormBody small{display:block;color:#999;margin-top:3px}
+  .ed-form .btns{display:flex;gap:8px;margin-top:6px}
+  .ed-form .btns button{flex:1;height:42px;border:0;border-radius:10px;font:inherit;font-size:14.5px;cursor:pointer}
+  #edFormOk{background:var(--yellow);font-weight:600}
+  .pgrid{display:grid;gap:2px;width:min(232px, calc(100vw - 130px));border-radius:10px;overflow:hidden}
+  .pcell{aspect-ratio:1/1;background:#D5DEE8;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:4px}
+  .pcell img{width:100%;height:100%;object-fit:cover;display:block}
+  .pcell:has(img){padding:0}
+  .pcell .ph-label{font-size:10.5px}
+  body.editing .chat .row:hover .pgrid{outline:2px dashed rgba(0,0,0,.25);outline-offset:2px}
+  .choice{font-size:12.5px;color:#555;margin-bottom:10px}
+  .choice div{display:flex;gap:14px;margin-top:6px}
+  .choice label{display:flex !important;align-items:center;gap:4px;margin:0 !important;font-size:14px;color:#111}
+  .moving{opacity:.4}
+  body.editing .row .av, body.editing .row .name, body.editing #roomTitle{cursor:pointer}
+  body.editing .row .av:hover{outline:2px dashed rgba(0,0,0,.3);outline-offset:1px}
+  .sticker{font-size:64px;line-height:1.1;padding:2px 4px}
+  .missing{min-height:150px;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;padding:10px;background:#E9D8D8;color:#7a3b3b;font-size:11px;text-align:center;word-break:break-all;height:100%}
+  .missing b{font-size:12.5px}
+  .ed-banner{background:#FFE8E8;color:#8a2c2c;font-size:12px;padding:7px 10px;display:flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0}
+  .ed-banner button{border:0;background:#8a2c2c;color:#fff;border-radius:6px;padding:4px 9px;font:inherit;font-size:12px;cursor:pointer}
+  .ed-warn{background:#FFF3CD;color:#7a5a00;font-size:12px;padding:7px 12px;text-align:center;flex-shrink:0}
+  .ed-toast{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);background:rgba(0,0,0,.75);color:#fff;font-size:12.5px;padding:8px 14px;border-radius:18px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+  .ed-toast.on{opacity:1}
+
+  /* ===== 공지 ===== */
+  .nbar{display:none;margin:2px 8px 4px;background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.13);padding:9px 11px;align-items:center;gap:9px;cursor:pointer;flex-shrink:0;position:relative;z-index:2}
+  .nbar.on{display:flex}
+  .nbar .tx{flex:1;min-width:0;font-size:13.5px;color:#191919;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ncard{background:#fff;border-radius:13px;width:min(236px,calc(100vw - 130px));overflow:hidden;cursor:pointer}
+  .ncard .h{display:flex;align-items:center;gap:5px;padding:9px 12px 3px;font-size:12px;color:#8a8a8a}
+  .ncard .ti{padding:0 12px 9px;font-size:15px;font-weight:600;color:#191919}
+  .ncard img{width:100%;display:block;border-top:1px solid #f0f0f0}
+  .ncard .more{padding:9px 12px;font-size:13px;color:#555;border-top:1px solid #f0f0f0;display:flex;justify-content:space-between}
+  .nview{position:absolute;inset:0;background:#fff;z-index:9;display:none;flex-direction:column}
+  .nview.on{display:flex}
+  .nview .nh{height:48px;display:flex;align-items:center;padding:0 6px;border-bottom:1px solid #eee;position:relative;flex-shrink:0}
+  .nview .nh .back{display:flex;align-items:center;cursor:pointer;padding:4px}
+  .nview .nh .tt{position:absolute;left:50%;transform:translateX(-50%);font-size:17px;font-weight:600;color:#000}
+  .nview .nb{flex:1;overflow-y:auto}
+  .npost{padding:16px}
+  .nauthor{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .nauthor .av{width:38px;height:38px;border-radius:14px}
+  .nauthor .nm,.ncmt .nm{font-size:14px;font-weight:600;color:#191919}
+  .nauthor .dt{font-size:12px;color:#9a9a9a;margin-top:2px}
+  .npost .ti{font-size:17px;font-weight:700;margin-bottom:10px;color:#191919}
+  .npost .body{font-size:15px;line-height:1.5;white-space:pre-wrap;word-break:break-all;margin-bottom:10px}
+  .npost img{width:100%;border-radius:8px;display:block;cursor:zoom-in;border:1px solid #eee}
+  .nhint{font-size:11.5px;color:#aaa;margin-top:6px}
+  .ncount{padding:12px 16px;font-size:13px;color:#555;border-top:8px solid #F4F4F4;border-bottom:1px solid #eee}
+  .ncmt{display:flex;gap:10px;padding:13px 16px;border-bottom:1px solid #f3f3f3}
+  .ncmt .av{width:34px;height:34px;border-radius:13px}
+  .ncmt .tx{font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-all;margin-top:3px;color:#222}
+  .ncmt .dt{font-size:11.5px;color:#aaa;margin-top:5px}
+  .zoom{position:absolute;inset:0;background:#000;z-index:11;display:none;flex-direction:column}
+  .zoom.on{display:flex}
+  .zoom .vx{height:52px;display:flex;align-items:center;padding:0 14px;flex-shrink:0;cursor:pointer}
+  .zoom .zb{flex:1;overflow:auto;display:flex;align-items:center;-webkit-overflow-scrolling:touch}
+  .zoom img{width:100%;display:block;margin:auto 0}
+  .zoom.big .zb{align-items:flex-start}
+  .zoom.big img{width:260%;max-width:none}
+  .zoom .zh{color:#aaa;font-size:12px;text-align:center;padding:8px 0 14px;flex-shrink:0}
+
+  /* ===== 링크 미리보기 카드 ===== */
+  .bubble .u{text-decoration:underline;text-underline-offset:2px}
+  .lcard{background:#fff;border-radius:12px;overflow:hidden;width:min(236px,calc(100vw - 130px));cursor:default}
+  .lcard .lth{width:100%;aspect-ratio:1.9/1;object-fit:cover;display:block;background:#eef0f2}
+  .lcard .lt{padding:9px 12px 2px;font-size:14px;font-weight:600;color:#191919;line-height:1.35;word-break:keep-all}
+  .lcard .ld{padding:0 12px;font-size:12.5px;color:#7a7a7a;line-height:1.4;word-break:keep-all}
+  .lcard .lu{padding:6px 12px 10px;font-size:11.5px;color:#a5a5a5}
+</style>
+</head>
+<body class="">
+<div class="phone" id="phone">
+
+  <!-- 채팅 목록 -->
+  <section class="screen" id="list">
+    <div class="status" data-status=""></div>
+    <div class="list-head">
+      <h1>채팅</h1>
+      <div class="icons">
+        <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#000" stroke-width="1.7"></circle><path d="M15.5 15.5L20 20" stroke="#000" stroke-width="1.7" stroke-linecap="round"></path></svg>
+        <svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 3.5c-4.9 0-8.8 3.2-8.8 7.2 0 2.4 1.4 4.5 3.6 5.8l-.7 3.4 3.6-2.2c.7.1 1.5.2 2.3.2 4.9 0 8.8-3.2 8.8-7.2S16.9 3.5 12 3.5z" fill="none" stroke="#000" stroke-width="1.6"></path><path d="M12 8v5.5M9.2 10.7h5.6" stroke="#000" stroke-width="1.6" stroke-linecap="round"></path></svg>
+        <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="#000" stroke-width="1.6"></circle><path d="M12 2.8l1.6 2.3 2.7-.6.6 2.7 2.3 1.6-1.3 2.4 1.3 2.4-2.3 1.6-.6 2.7-2.7-.6L12 21.2l-1.6-2.3-2.7.6-.6-2.7-2.3-1.6L6.1 12 4.8 9.6l2.3-1.6.6-2.7 2.7.6z" fill="none" stroke="#000" stroke-width="1.5" stroke-linejoin="round"></path></svg>
+      </div>
+    </div>
+    <div class="rooms" id="rooms"></div>
+    <div class="tabbar">
+      <svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8" fill="none" stroke="#9A9A9A" stroke-width="1.6"></circle><path d="M4.5 20c.8-3.8 3.8-5.8 7.5-5.8s6.7 2 7.5 5.8" fill="none" stroke="#9A9A9A" stroke-width="1.6" stroke-linecap="round"></path></svg>
+      <svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 3.5c-4.9 0-8.8 3.2-8.8 7.2 0 2.4 1.4 4.5 3.6 5.8l-.7 3.4 3.6-2.2c.7.1 1.5.2 2.3.2 4.9 0 8.8-3.2 8.8-7.2S16.9 3.5 12 3.5z" fill="#000"></path></svg>
+      <svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#9A9A9A" stroke-width="1.6"></circle><path d="M8 13.5c1 1.4 2.4 2.1 4 2.1s3-.7 4-2.1" fill="none" stroke="#9A9A9A" stroke-width="1.6" stroke-linecap="round"></path></svg>
+      <svg width="26" height="26" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z" fill="none" stroke="#9A9A9A" stroke-width="1.6" stroke-linejoin="round"></path><path d="M9 8V6.5a3 3 0 016 0V8" fill="none" stroke="#9A9A9A" stroke-width="1.6"></path></svg>
+      <svg width="26" height="26" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.6" fill="#9A9A9A"></circle><circle cx="12" cy="12" r="1.6" fill="#9A9A9A"></circle><circle cx="18" cy="12" r="1.6" fill="#9A9A9A"></circle></svg>
+    </div>
+  </section>
+
+  <!-- 대화방 -->
+  <section class="screen" id="room">
+    <div class="status" data-status=""></div>
+    <div class="header">
+      <div class="back" id="back"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#000" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+      <div class="title" id="roomTitle">JUJU</div>
+      <div class="icons">
+        <svg width="22" height="22" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#000" stroke-width="1.7"></circle><path d="M15.5 15.5L20 20" stroke="#000" stroke-width="1.7" stroke-linecap="round"></path></svg>
+        <svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="#000" stroke-width="1.7" stroke-linecap="round"></path></svg>
+      </div>
+    </div>
+    <div class="nbar" id="nbar"></div>
+    <div class="chat" id="chat"></div>
+    <div class="input deco">
+      <div class="btn"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="#8A8A8A" stroke-width="1.6"></rect><path d="M12 8v8M8 12h8" stroke="#8A8A8A" stroke-width="1.6" stroke-linecap="round"></path></svg></div>
+      <div class="field"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#8A8A8A" stroke-width="1.6"></circle><circle cx="9" cy="10" r="1.1" fill="#8A8A8A"></circle><circle cx="15" cy="10" r="1.1" fill="#8A8A8A"></circle><path d="M8.3 14c.9 1.3 2.2 2 3.7 2s2.8-.7 3.7-2" fill="none" stroke="#8A8A8A" stroke-width="1.6" stroke-linecap="round"></path></svg></div>
+      <div class="btn"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9.5 4L8 20M16 4l-1.5 16M4.5 9h16M3.5 15h16" stroke="#8A8A8A" stroke-width="1.6" stroke-linecap="round"></path></svg></div>
+    </div>
+    
+    
+  </section>
+  <div class="nview" id="nview">
+    <div class="status" data-status=""></div>
+    <div class="nh"><div class="back" id="nback"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#000" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path></svg></div><div class="tt">공지</div></div>
+    <div class="nb" id="nbody"></div>
+  </div>
+  <div class="zoom" id="zoom">
+    <div class="vx" id="zclose"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="1.9" stroke-linecap="round"></path></svg></div>
+    <div class="zb" id="zbox"><img id="zimg" alt="" src="blob:null/e2f7c458-6356-432c-a945-0ca804c5f944"></div>
+    <div class="zh">사진을 누르면 크게 · 작게 볼 수 있어요</div>
+  </div>
+  <div class="viewer" id="viewer">
+    <div class="vx" id="vclose"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="1.9" stroke-linecap="round"></path></svg></div>
+    <video id="vplayer" controls="" playsinline=""></video>
+  </div>
+  
+  
+  
+</div>
+
+<script type="application/json" id="data">{
+ "clock": "2:35",
+ "rooms": [
+  {
+   "id": "manager",
+   "name": "매니저형",
+   "avatar": "",
+   "listDate": "9월 8일",
+   "badge": 0,
+   "items": [
+    {
+     "date": "2026년 7월 28일 화요일"
+    },
+    {
+     "from": "them",
+     "time": "오후 9:02",
+     "text": "너 어디야?"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:05",
+     "text": "잠깐 나와 있어"
+    },
+    {
+     "from": "them",
+     "time": "오후 9:06",
+     "text": "내일 새벽 스케줄인 거 알지? 집으로 픽업 가면 돼?"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:06",
+     "text": "강서구 마곡동 공항대로 797"
+    },
+    {
+     "from": "them",
+     "time": "오후 9:07",
+     "text": "거기 어디야?"
+    },
+    {
+     "from": "them",
+     "time": "오후 9:07",
+     "text": "너네 집 아니잖아"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:09",
+     "text": "아는 사람 집"
+    },
+    {
+     "from": "them",
+     "time": "오후 9:09",
+     "text": "아는 사람 누구"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:12",
+     "text": "형 다섯 시 맞지? "
+    },
+    {
+     "from": "them",
+     "time": "오후 9:12",
+     "text": "말 돌리는 거 봐라"
+    },
+    {
+     "date": "2026년 8월 3일 월요일"
+    },
+    {
+     "from": "them",
+     "time": "오전 10:20",
+     "text": "오늘 안무 연습 2시. 끝나고 스타일리스트 실장님이랑 투어 의상 피팅"
+    },
+    {
+     "from": "them",
+     "time": "오전 10:20",
+     "text": "픽업 어디로 가"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:31",
+     "text": "마곡"
+    },
+    {
+     "from": "them",
+     "time": "오전 10:31",
+     "text": "또?"
+    },
+    {
+     "date": "2026년 8월 7일 금요일"
+    },
+    {
+     "from": "them",
+     "time": "오후 4:05",
+     "text": "라디오 사전녹음 대본 왔어. 메일 확인"
+    },
+    {
+     "from": "them",
+     "time": "오후 4:05",
+     "text": "그리고 요즘 차에서 폰만 보지 말고 대본 좀 봐"
+    },
+    {
+     "from": "me",
+     "time": "오후 4:08",
+     "text": "보고 있어"
+    },
+    {
+     "from": "them",
+     "time": "오후 4:08",
+     "text": "웃고 있던데 대본에 웃긴 거 없어"
+    },
+    {
+     "from": "them",
+     "time": "오후 4:10",
+     "text": "내일 타이베이 당일치기. 6시 픽업"
+    },
+    {
+     "date": "2026년 8월 10일 월요일"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:41",
+     "text": "형 8~9월 스케줄 깔끔하게 정리된 거 있어? 날짜랑 도시만"
+    },
+    {
+     "from": "them",
+     "time": "오후 9:43",
+     "text": "공유 캘린더에 다 있잖아"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:43",
+     "text": "그거 말고 누구 보내기 좋게 ㅎㅎ"
+    },
+    {
+     "from": "them",
+     "time": "오후 9:58",
+     "text": "8/11 서울 (녹음)\n8/12–13 상하이 (행사)\n8/14 서울 (연습)\n8/15 화보 촬영\n8/16–17 서울\n8/18–20 도쿄\n8/21 유럽 투어 출국 \n8/22 리스본\n8/24 마드리드\n8/26 바르셀로나\n8/28 밀라노\n8/31–9/1 파리\n9/3–4 암스테르담\n9/6 베를린\n9/11 런던"
+    },
+    {
+     "from": "them",
+     "time": "오후 9:58",
+     "text": "누구한테 보내는데"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:59",
+     "text": "고마워 형"
+    },
+    {
+     "date": "2026년 8월 15일 토요일"
+    },
+    {
+     "from": "them",
+     "time": "오전 7:40",
+     "text": "오늘 화보 콜타임 10시. 실내라 비 신경 안 써도 돼"
+    },
+    {
+     "date": "2026년 8월 17일 월요일"
+    },
+    {
+     "from": "them",
+     "time": "오후 3:10",
+     "text": "내일 도쿄 출국. 6시 반 픽업, 9시 50분 비행기"
+    },
+    {
+     "from": "them",
+     "time": "오후 3:10",
+     "text": "짐 미리 싸 둬. 저번처럼 공항에서 충전기 사지 말고"
+    },
+    {
+     "from": "me",
+     "time": "오후 3:24",
+     "text": "OK"
+    },
+    {
+     "from": "them",
+     "time": "오후 3:24",
+     "text": "픽업 어디"
+    },
+    {
+     "from": "them",
+     "time": "오후 3:24",
+     "text": "마곡?"
+    },
+    {
+     "from": "me",
+     "time": "오후 3:26",
+     "text": "응"
+    },
+    {
+     "from": "them",
+     "time": "오후 11:45",
+     "text": "[Web발신] 주문하신 꽃 배송이 완료되었습니다. \n\n받는 분: 주주\n주소: 강서구 마곡동 공항대로 797"
+    },
+    {
+     "from": "them",
+     "time": "오후 11:52",
+     "text": "너 꽃 시켰어?"
+    },
+    {
+     "from": "me",
+     "time": "오후 11:53",
+     "text": "oh… 형 번호로 잘못 넣었나 봐"
+    },
+    {
+     "from": "them",
+     "time": "오후 11:53",
+     "text": "주주?"
+    },
+    {
+     "from": "them",
+     "time": "오후 11:53",
+     "text": "누군데 갑자기 이 밤에 꽃 선물을 보내"
+    },
+    {
+     "from": "me",
+     "time": "오후 11:55",
+     "text": "형 goodnight"
+    },
+    {
+     "from": "them",
+     "time": "오후 11:55",
+     "text": "니콜라스"
+    },
+    {
+     "date": "2026년 8월 18일 화요일"
+    },
+    {
+     "from": "them",
+     "time": "오전 6:31",
+     "text": "내려와"
+    },
+    {
+     "from": "them",
+     "time": "오전 6:31",
+     "text": "5분째 기다리는 중"
+    },
+    {
+     "from": "me",
+     "time": "오전 6:32",
+     "text": "지금 나가 진짜"
+    },
+    {
+     "from": "them",
+     "time": "오전 8:12",
+     "text": "출국장 앞에 기자들 붙었어. 폰 좀 내려놓고 걸어"
+    },
+    {
+     "from": "them",
+     "time": "오전 8:12",
+     "text": "라운지 들어가 있어"
+    },
+    {
+     "from": "them",
+     "time": "오전 9:21",
+     "text": "탑승 시작했어 어디야"
+    },
+    {
+     "from": "them",
+     "time": "오전 9:21",
+     "text": "니콜라스"
+    },
+    {
+     "from": "them",
+     "time": "오전 9:22",
+     "text": "전화 좀 받아"
+    },
+    {
+     "from": "me",
+     "time": "오전 9:23",
+     "text": "47번 게이트 근처"
+    },
+    {
+     "from": "them",
+     "time": "오전 9:23",
+     "text": "우리 122번이야. 탑승동인데 거기서 뭐 해"
+    },
+    {
+     "from": "them",
+     "time": "오전 9:23",
+     "text": "거기 다른 항공사 게이트잖아"
+    },
+    {
+     "from": "them",
+     "time": "오전 9:38",
+     "text": "파이널콜이야"
+    },
+    {
+     "from": "me",
+     "time": "오전 9:38",
+     "text": "뛰ㅏ ㅣ어가.는중\n"
+    },
+    {
+     "date": "2026년 8월 19일 수요일"
+    },
+    {
+     "from": "them",
+     "time": "오전 11:02",
+     "text": "커뮤니티에 너 라운지 사진 돌아"
+    },
+    {
+     "from": "them",
+     "time": "오전 11:02",
+     "text": "폰 보면서 웃는 거"
+    },
+    {
+     "from": "them",
+     "time": "오전 11:03",
+     "text": "회사에서도 봤대. 조심 좀 해"
+    },
+    {
+     "from": "me",
+     "time": "오전 11:10",
+     "text": "그냥 웃은 건데"
+    },
+    {
+     "from": "them",
+     "time": "오전 11:10",
+     "text": "그냥 웃은 게 문제라는 거야"
+    },
+    {
+     "date": "2026년 8월 20일 목요일"
+    },
+    {
+     "from": "me",
+     "time": "오후 12:15",
+     "text": "형 나 잠깐 하네다 다녀올게"
+    },
+    {
+     "from": "them",
+     "time": "오후 12:15",
+     "text": "하네다??"
+    },
+    {
+     "from": "them",
+     "time": "오후 12:15",
+     "text": "하네다를 왜 가 너 내일 유럽 출국인데"
+    },
+    {
+     "from": "me",
+     "time": "오후 12:16",
+     "text": "리허설 전까지 무조건 돌아올게. 진짜로"
+    },
+    {
+     "from": "them",
+     "time": "오후 3:40",
+     "text": "리허설 40분 지났어"
+    },
+    {
+     "from": "them",
+     "time": "오후 3:40",
+     "text": "무조건 돌아온다며"
+    },
+    {
+     "from": "me",
+     "time": "오후 3:41",
+     "text": "미안 형 지금 택시"
+    },
+    {
+     "date": "2026년 8월 21일 금요일"
+    },
+    {
+     "from": "them",
+     "time": "오전 8:40",
+     "text": "오늘 출국이야. 내일부터 투어 시작이니까 정신 차려"
+    },
+    {
+     "from": "them",
+     "time": "오전 8:41",
+     "text": "그리고 어제 공항엔 누구 만나러 간 건데"
+    },
+    {
+     "from": "me",
+     "time": "오전 8:45",
+     "text": "아무도 못 만났어"
+    },
+    {
+     "from": "them",
+     "time": "오전 8:45",
+     "text": "만나려고는 했다는 거네"
+    },
+    {
+     "date": "2026년 9월 1일 화요일"
+    },
+    {
+     "from": "them",
+     "time": "오후 3:20",
+     "text": "어제 앵콜 끝나고 인사할 때 혼자 딴 데 보더라"
+    },
+    {
+     "from": "them",
+     "time": "오후 3:20",
+     "text": "팬캠에 다 찍혔어"
+    },
+    {
+     "from": "me",
+     "time": "오후 3:31",
+     "text": "…봤어. 조심할게"
+    },
+    {
+     "date": "2026년 9월 2일 수요일"
+    },
+    {
+     "from": "them",
+     "time": "오후 2:10",
+     "text": "아까 인터뷰 때 폰 왜 계속 봐"
+    },
+    {
+     "from": "them",
+     "time": "오후 2:10",
+     "text": "기자가 같은 질문 두 번 했어"
+    },
+    {
+     "from": "me",
+     "time": "오후 2:25",
+     "text": "미안 형… 신경 쓸게"
+    },
+    {
+     "from": "them",
+     "time": "오후 2:25",
+     "text": "사과는 됐고 인터뷰 때만이라도 집중해"
+    },
+    {
+     "date": "2026년 9월 3일 목요일"
+    },
+    {
+     "from": "them",
+     "time": "오후 6:40",
+     "text": "리허설 내내 폰 붙잡고 있었다며"
+    },
+    {
+     "from": "them",
+     "time": "오후 6:40",
+     "text": "무대 올라가기 전엔 폰 좀 내려놔"
+    },
+    {
+     "from": "me",
+     "time": "오후 6:52",
+     "text": "응"
+    },
+    {
+     "date": "2026년 9월 4일 금요일"
+    },
+    {
+     "from": "them",
+     "time": "오후 1:30",
+     "text": "어제 무대 끝나고 대기실에서 왜 그래"
+    },
+    {
+     "from": "them",
+     "time": "오후 1:30",
+     "text": "스태프들이 너 진동만 울려도 놀란다고 하더라"
+    },
+    {
+     "from": "me",
+     "time": "오후 1:41",
+     "text": "아무것도 아니야"
+    },
+    {
+     "from": "them",
+     "time": "오후 1:41",
+     "text": "팬들 사이에서도 말 나와. 컨디션 문제면 말해"
+    },
+    {
+     "from": "me",
+     "time": "오후 1:44",
+     "text": "아무것도 아니라고"
+    },
+    {
+     "from": "me",
+     "time": "오후 1:44",
+     "text": "형까지 왜 그래"
+    },
+    {
+     "from": "me",
+     "time": "오후 1:45",
+     "text": "알아서 할게"
+    },
+    {
+     "from": "them",
+     "time": "오후 1:52",
+     "text": "…그래. 알아서 해"
+    },
+    {
+     "date": "2026년 9월 5일 토요일"
+    },
+    {
+     "from": "them",
+     "time": "오전 10:12",
+     "text": "로비콜 10시야"
+    },
+    {
+     "from": "them",
+     "time": "오전 10:12",
+     "text": "어디야"
+    },
+    {
+     "from": "them",
+     "time": "오전 10:14",
+     "call": "보이스톡",
+     "duration": "부재중"
+    },
+    {
+     "from": "them",
+     "time": "오전 10:16",
+     "call": "보이스톡",
+     "duration": "부재중"
+    },
+    {
+     "from": "them",
+     "time": "오전 10:18",
+     "text": "니콜라스"
+    },
+    {
+     "from": "them",
+     "time": "오전 10:19",
+     "text": "나 너 방 간다"
+    },
+    {
+     "from": "me",
+     "time": "오후 1:35",
+     "text": "잠 잘 못 자고 계속 피곤하면 뭐 먹는게 좋아?"
+    },
+    {
+     "from": "me",
+     "time": "오후 1:35",
+     "text": "영양제?"
+    },
+    {
+     "from": "them",
+     "time": "오후 1:50",
+     "text": "너?"
+    },
+    {
+     "from": "them",
+     "time": "오후 1:50",
+     "text": "하긴 요즘 니 얼굴 보면 필요하겠다"
+    },
+    {
+     "from": "them",
+     "time": "오후 1:51",
+     "text": "https://goodsleep-lab.kr/goods/2081"
+    },
+    {
+     "from": "them",
+     "time": "오후 1:51",
+     "link": {
+      "title": "[1+1] 고흡수 킬레이트 마그네슘 240정 | 수면·근육 이완",
+      "desc": "1회 200mg · 하루 2정 · 오늘 출발 무료배송",
+      "domain": "goodsleep-lab.kr",
+      "thumb": "images/supp_thumb.jpg"
+     }
+    },
+    {
+     "from": "me",
+     "time": "오후 1:52",
+     "text": "땡큐 형"
+    },
+    {
+     "from": "them",
+     "time": "오후 2:05",
+     "text": "너 또 번호 내 번호로 잘못 써뒀더라"
+    },
+    {
+     "from": "them",
+     "time": "오후 2:05",
+     "text": "주문 알림 나한테 왔어"
+    },
+    {
+     "from": "them",
+     "time": "오후 2:06",
+     "text": "영양제 너 먹는다며"
+    },
+    {
+     "from": "them",
+     "time": "오후 2:06",
+     "text": "배송지 확인 좀 잘 해"
+    },
+    {
+     "date": "2026년 9월 6일 일요일"
+    },
+    {
+     "from": "them",
+     "time": "오전 10:30",
+     "text": "커뮤니티 또 난리야"
+    },
+    {
+     "from": "them",
+     "time": "오전 10:30",
+     "text": "요즘 너 여친이랑 싸운 얼굴이래"
+    },
+    {
+     "from": "them",
+     "time": "오전 10:31",
+     "text": "헤어졌어?"
+    },
+    {
+     "from": "them",
+     "time": "오전 10:31",
+     "text": "니 사생활까지 간섭은 안 해"
+    },
+    {
+     "from": "them",
+     "time": "오전 10:32",
+     "text": "근데 일에 티 나면 그건 얘기가 달라"
+    },
+    {
+     "from": "them",
+     "time": "오전 10:32",
+     "text": "오늘 베를린이야. 표정 관리 제대로 해"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:44",
+     "text": "그런 거 아니야"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:44",
+     "text": "미안 형. 오늘은 잘할게"
+    },
+    {
+     "from": "them",
+     "time": "오후 10:48",
+     "text": "베를린 공연 수고했어. 내일 오후 이동이니까 푹 자"
+    },
+    {
+     "from": "them",
+     "time": "오후 11:17",
+     "text": "아 맞다 런던 촬영팀에서 콜타임 확인해 달래"
+    },
+    {
+     "from": "them",
+     "time": "오후 11:18",
+     "text": "자?"
+    },
+    {
+     "from": "them",
+     "time": "오후 11:19",
+     "call": "보이스톡",
+     "duration": "부재중"
+    },
+    {
+     "from": "them",
+     "time": "오후 11:20",
+     "text": "통화 중이네"
+    },
+    {
+     "from": "them",
+     "time": "오후 11:20",
+     "text": "이 시간에 누구랑 통화해"
+    },
+    {
+     "date": "2026년 9월 7일 월요일"
+    },
+    {
+     "from": "them",
+     "time": "오전 1:38",
+     "text": "표 잡았어"
+    },
+    {
+     "from": "them",
+     "time": "오전 1:38",
+     "text": "프랑크푸르트 경유해서 인천 8일 밤 열 시 도착"
+    },
+    {
+     "from": "them",
+     "time": "오전 1:38",
+     "text": "런던 촬영팀 콜타임은 일단 미뤄 놨고"
+    },
+    {
+     "from": "them",
+     "time": "오전 1:38",
+     "text": "음반사 미팅은 아직 답 기다리는 중"
+    },
+    {
+     "from": "me",
+     "time": "오전 1:39",
+     "text": "고마워 형"
+    },
+    {
+     "from": "them",
+     "time": "오전 1:39",
+     "text": "고마우면 리허설 전에 와"
+    },
+    {
+     "date": "2026년 9월 8일 화요일"
+    },
+    {
+     "from": "them",
+     "time": "오전 9:47",
+     "text": "라디오 사전녹음 결국 취소했어"
+    },
+    {
+     "from": "them",
+     "time": "오전 9:48",
+     "text": "한 군데 빠지면 거기 물린 일정이 줄줄이 다 바뀐다고 몇 번을 말해"
+    },
+    {
+     "from": "me",
+     "time": "오전 9:52",
+     "text": "미안해 형. 진짜 이번 한 번만"
+    },
+    {
+     "from": "them",
+     "time": "오전 9:52",
+     "text": "그 말도 도쿄에서 했어"
+    },
+    {
+     "from": "them",
+     "time": "오전 9:53",
+     "text": "근데"
+    },
+    {
+     "from": "them",
+     "time": "오전 9:53",
+     "text": "너 진짜 만나는 사람 있어?"
+    },
+    {
+     "from": "me",
+     "time": "오전 9:53",
+     "text": "응"
+    },
+    {
+     "from": "me",
+     "time": "오전 9:53",
+     "text": "있어. 이번엔 진짜 잘하고 싶어서 그래"
+    },
+    {
+     "from": "them",
+     "time": "오전 9:55",
+     "text": "…너 런던에서 얼굴 부어 있기만 해 봐"
+    }
+   ]
+  },
+  {
+   "id": "juju",
+   "name": "JUJU",
+   "avatar": "images/IMG_0285.JPG",
+   "listDate": "9월 7일",
+   "badge": 0,
+   "items": [
+    {
+     "date": "2026년 7월 4일 토요일"
+    },
+    {
+     "from": "them",
+     "time": "오후 8:14",
+     "text": "아까 비행기에서 번호 주셨던 승무원인데요."
+    },
+    {
+     "from": "them",
+     "time": "오후 8:14",
+     "text": "확인 후 연락 주세요."
+    },
+    {
+     "date": "2026년 7월 8일 수요일"
+    },
+    {
+     "from": "them",
+     "time": "오후 10:31",
+     "text": "종일 신경 쓰이게 만들더니, 연락처만 먹고 버리겠다?"
+    },
+    {
+     "from": "them",
+     "time": "오후 10:31",
+     "text": "지금 사람 가지고 놀아요?"
+    },
+    {
+     "date": "2026년 7월 13일 월요일"
+    },
+    {
+     "from": "me",
+     "time": "오후 11:48",
+     "text": "주주, 나 오늘 촬영 끝났어요"
+    },
+    {
+     "from": "me",
+     "time": "오후 11:48",
+     "text": "피곤해 죽을 거 같아 ㅠㅠ"
+    },
+    {
+     "from": "them",
+     "time": "오후 11:57",
+     "text": "피곤하면 자요"
+    },
+    {
+     "date": "2026년 7월 14일 화요일"
+    },
+    {
+     "from": "me",
+     "time": "오후 4:20",
+     "text": "길 가다가 주주 닮은 강아지 봤어요."
+    },
+    {
+     "from": "me",
+     "time": "오후 4:20",
+     "text": "사진 볼래요?"
+    },
+    {
+     "from": "me",
+     "time": "오후 4:20",
+     "photo": "images/스크린샷 2026-12-08 오후 10.14.42.png"
+    },
+    {
+     "from": "them",
+     "time": "오후 4:36",
+     "text": "치와와?"
+    },
+    {
+     "date": "2026년 7월 16일 목요일"
+    },
+    {
+     "from": "me",
+     "time": "오후 12:40",
+     "text": "오늘 비 오는데, 밥은 먹었어요?"
+    },
+    {
+     "from": "them",
+     "time": "오후 1:05",
+     "photo": "images/weverse_20261208220802_1951014274.JPG"
+    },
+    {
+     "from": "them",
+     "time": "오후 1:05",
+     "text": "우동 먹었어요."
+    },
+    {
+     "date": "2026년 7월 18일 토요일"
+    },
+    {
+     "from": "me",
+     "time": "오후 6:12",
+     "text": "주주, 나 오늘 안무 연습하다가 발목 삐끗했는데"
+    },
+    {
+     "from": "me",
+     "time": "오후 6:12",
+     "text": "의주가 와서 호- 해줘야 하는 거 아니야?"
+    },
+    {
+     "from": "me",
+     "time": "오후 6:12",
+     "text": "😭😭"
+    },
+    {
+     "date": "2026년 7월 21일 화요일"
+    },
+    {
+     "from": "me",
+     "time": "오전 11:40",
+     "text": "의주, 뒤에 봐볼래요?"
+    },
+    {
+     "from": "me",
+     "time": "오전 11:40",
+     "text": "👋🏼👋🏼"
+    },
+    {
+     "from": "me",
+     "time": "오전 11:40",
+     "photo": "images/🏠🏰🚦🚦🤙🤙🤙🕵️🕵️🫨🫨😶😶🥰🥰😶😶🧌🧌🤫🤫😵‍💫😵‍💫.jpg"
+    },
+    {
+     "from": "them",
+     "time": "오전 11:43",
+     "text": "뭐예요??"
+    },
+    {
+     "date": "2026년 7월 22일 수요일"
+    },
+    {
+     "from": "them",
+     "time": "오후 2:10",
+     "text": "강서구 마곡동 공항대로 797 NC오피스텔 907호"
+    },
+    {
+     "date": "2026년 7월 25일 토요일"
+    },
+    {
+     "from": "them",
+     "time": "오후 10:04",
+     "call": "페이스톡",
+     "duration": "2:56:00"
+    },
+    {
+     "date": "2026년 7월 29일 수요일"
+    },
+    {
+     "from": "me",
+     "time": "오전 4:52",
+     "text": "주주 나 먼저 나가"
+    },
+    {
+     "from": "me",
+     "time": "오전 4:52",
+     "text": "깨우기 싫어서 조용히 나왔어"
+    },
+    {
+     "from": "me",
+     "time": "오전 4:52",
+     "text": "매니저형이 밑에서 기다려"
+    },
+    {
+     "from": "me",
+     "time": "오전 4:53",
+     "text": "이불 끝까지 덮어놨으니까 차지 마"
+    },
+    {
+     "from": "them",
+     "time": "오전 8:47",
+     "text": "주주 침대 너무 좋아서 출근하기 싫음"
+    },
+    {
+     "from": "them",
+     "time": "오전 8:47",
+     "text": "이게 메모야?"
+    },
+    {
+     "from": "them",
+     "time": "오전 8:48",
+     "text": "그리고 현관문 닫는 소리 다 들렸어"
+    },
+    {
+     "from": "me",
+     "time": "오전 9:03",
+     "text": "깼었어??"
+    },
+    {
+     "from": "me",
+     "time": "오전 9:03",
+     "text": " 그럼 인사하지 😢"
+    },
+    {
+     "from": "them",
+     "time": "오전 9:04",
+     "text": "자는 척했어"
+    },
+    {
+     "from": "them",
+     "time": "오전 9:04",
+     "text": "일어나면 너 또 안 나갈 거잖아"
+    },
+    {
+     "from": "me",
+     "time": "오전 9:05",
+     "text": "ㅠ오늘 주주 뭐 해?"
+    },
+    {
+     "from": "them",
+     "time": "오전 9:07",
+     "text": "후쿠오카 퀵턴"
+    },
+    {
+     "from": "them",
+     "time": "오전 9:07",
+     "text": "저녁에 돌아와"
+    },
+    {
+     "from": "me",
+     "time": "오전 9:07",
+     "text": "그럼 나 퇴근하고 주주 집으로 갈게"
+    },
+    {
+     "from": "them",
+     "time": "오전 9:08",
+     "text": "니 집이야?"
+    },
+    {
+     "from": "me",
+     "time": "오전 9:08",
+     "text": "비밀번호 받았잖아 🙂"
+    },
+    {
+     "date": "2026년 7월 30일 목요일"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:20",
+     "text": "의주 우리 Condom 없어"
+    },
+    {
+     "from": "them",
+     "time": "오후 9:24",
+     "text": "쿠팡으로 시켜뒀어"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:24",
+     "text": "Wow"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:24",
+     "text": "의주 내 사이즈 알아?"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:24",
+     "text": "ㅋㅋ"
+    },
+    {
+     "from": "them",
+     "time": "오후 9:25",
+     "text": "자꾸 이상한 소리 하면 차단할거야"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:25",
+     "text": "😭😭"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:25",
+     "text": "BAD JUJU"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:26",
+     "text": "얼른 와"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:26",
+     "text": "의주 침대에서 기다리는중"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:26",
+     "video": "videos/weverse_20261208233736_1260046014.MP4",
+     "poster": "",
+     "length": "0:15"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:26",
+     "text": "보고싶어"
+    },
+    {
+     "date": "2026년 7월 31일 금요일"
+    },
+    {
+     "from": "them",
+     "time": "오후 7:41",
+     "text": "니콜 나 지금 집 가는 중인데"
+    },
+    {
+     "from": "them",
+     "time": "오후 7:41",
+     "text": "나 침대 옆에 서랍 보면 두번째칸에 지갑 두고갔는지 봐줄 수 있어?"
+    },
+    {
+     "from": "them",
+     "time": "오후 7:41",
+     "text": "그거 말고 다른 서랍은 열지 말고"
+    },
+    {
+     "from": "me",
+     "time": "오후 7:43",
+     "text": "없는데?"
+    },
+    {
+     "from": "me",
+     "time": "오후 7:43",
+     "text": "다른 서랍? 맨 밑에칸 잠겨있어 안 열려"
+    },
+    {
+     "from": "them",
+     "time": "오후 7:44",
+     "text": "어 그거 열지말고 그대로 둬"
+    },
+    {
+     "date": "2026년 8월 3일 월요일"
+    },
+    {
+     "from": "them",
+     "time": "오전 5:12",
+     "text": "나 출근"
+    },
+    {
+     "from": "them",
+     "time": "오전 5:12",
+     "text": "깨우면 또 안 놔줄 것 같아서 그냥 나왔어"
+    },
+    {
+     "from": "them",
+     "time": "오전 5:12",
+     "text": "냉장고에 어제 남은 거 있어 데워 먹어"
+    },
+    {
+     "from": "them",
+     "time": "오전 5:13",
+     "text": "나갈 때 현관 불 끄고 가"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:24",
+     "text": "주주 ㅠㅠ 일어났는데 없어"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:25",
+     "text": "칫솔 컵에 꽂아 놨어. 내 거"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:25",
+     "text": "내 자리 생겼다 🥹"
+    },
+    {
+     "from": "them",
+     "time": "오후 1:40",
+     "text": "착륙"
+    },
+    {
+     "from": "me",
+     "time": "오후 1:45",
+     "text": "형이 오늘 픽업 어디냐고 해서 마곡이라고 했어"
+    },
+    {
+     "from": "them",
+     "time": "오후 1:46",
+     "text": "우리 집이 픽업 장소야?"
+    },
+    {
+     "from": "me",
+     "time": "오후 1:46",
+     "text": "이제 그런 듯?"
+    },
+    {
+     "date": "2026년 8월 8일 토요일"
+    },
+    {
+     "from": "them",
+     "time": "오후 8:31",
+     "text": "니콜 한국 왔어?"
+    },
+    {
+     "from": "me",
+     "time": "오후 8:32",
+     "text": "응"
+    },
+    {
+     "from": "them",
+     "time": "오후 8:32",
+     "text": "앞에 봐봐"
+    },
+    {
+     "from": "them",
+     "time": "오후 8:33",
+     "text": "아!!"
+    },
+    {
+     "from": "them",
+     "time": "오후 8:33",
+     "text": "아ㄴ"
+    },
+    {
+     "from": "them",
+     "time": "오후 8:33",
+     "text": "여기로 오지맟고"
+    },
+    {
+     "from": "them",
+     "time": "오후 8:33",
+     "text": "기자잇잖아ㅠ집에서 만나"
+    },
+    {
+     "date": "2026년 8월 10일 월요일"
+    },
+    {
+     "from": "me",
+     "time": "오후 10:02",
+     "text": "주주 나 이제 스케줄 진짜 많아져 🥲"
+    },
+    {
+     "from": "me",
+     "time": "오후 10:02",
+     "text": "스케줄표 알려줄 수 있어?"
+    },
+    {
+     "from": "me",
+     "time": "오후 10:03",
+     "text": "그래야 주주 비행 아닐 때 연락하지"
+    },
+    {
+     "from": "them",
+     "time": "오후 10:10",
+     "notice": 1
+    },
+    {
+     "from": "me",
+     "time": "오후 10:11",
+     "text": "ATDO가 뭐야?? 암호야?"
+    },
+    {
+     "from": "them",
+     "time": "오후 10:11",
+     "text": "휴무. LO는 체류"
+    },
+    {
+     "from": "me",
+     "time": "오후 10:12",
+     "text": "공지에 댓글로 내 것도 달았어"
+    },
+    {
+     "from": "me",
+     "time": "오후 10:12",
+     "text": "투어 일정까지 다"
+    },
+    {
+     "from": "them",
+     "time": "오후 10:14",
+     "text": "…빡빡하다"
+    },
+    {
+     "from": "me",
+     "time": "오후 10:15",
+     "text": "그래도 주주 OFF인 날은 무조건 연락할 거야"
+    },
+    {
+     "from": "me",
+     "time": "오후 10:15",
+     "text": "다음 달 것도 나오면 바로 보내줘"
+    },
+    {
+     "date": "2026년 8월 11일 화요일"
+    },
+    {
+     "from": "them",
+     "time": "오전 7:42",
+     "photo": "images/🐈🗼🤍🌧️✈️🍊-2.jpg",
+     "label": "오늘은 데드헤딩 / 출근완"
+    },
+    {
+     "from": "them",
+     "time": "오전 7:42",
+     "text": "출근 완"
+    },
+    {
+     "from": "them",
+     "time": "오전 7:42",
+     "text": "오늘은 데드헤딩 ㅎㅎ"
+    },
+    {
+     "from": "me",
+     "time": "오전 8:15",
+     "photo": "images/回家充電完畢～～#homesweethome #SeeYouSoonAlreadyMissYou #WENOOTD #outfitcheck.jpg",
+     "label": "나도 출근 했어 주주 보고싶어"
+    },
+    {
+     "from": "me",
+     "time": "오전 8:15",
+     "text": "나도 출근"
+    },
+    {
+     "from": "me",
+     "time": "오전 8:15",
+     "text": "주주 보고 싶어"
+    },
+    {
+     "from": "me",
+     "time": "오전 8:16",
+     "text": "근데 데드헤딩이 뭐야?"
+    },
+    {
+     "from": "them",
+     "time": "오전 8:21",
+     "text": "승객처럼 앉아서 이동하는 거"
+    },
+    {
+     "from": "them",
+     "time": "오전 8:21",
+     "text": "일은 도착해서 해"
+    },
+    {
+     "from": "me",
+     "time": "오전 8:22",
+     "text": "그럼 지금 주주 그냥 비행기 타고 노는 거네?"
+    },
+    {
+     "from": "them",
+     "time": "오전 8:24",
+     "text": "이동도 근무거든 ㅡㅡ"
+    },
+    {
+     "date": "2026년 8월 12일 수요일"
+    },
+    {
+     "from": "them",
+     "time": "오후 9:18",
+     "photo": "images/SingaporeSingaporePhoto by MAKI🌯🐕쨘냠쨘냠고기..🤤USS🍌🍌🍌너 쫌 귀엽다뒤에 똥강아지🐶나름 엠지.jpg"
+    },
+    {
+     "from": "them",
+     "time": "오후 9:18",
+     "text": "오늘 비행한 동기랑 같이 시내 구경하고 왔어"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:20",
+     "text": "셔츠 단추 잠궈야겠다"
+    },
+    {
+     "from": "them",
+     "time": "오후 9:20",
+     "text": "그런 것밖에 안보여?"
+    },
+    {
+     "from": "them",
+     "time": "오후 9:20",
+     "text": "한 장 더 있어"
+    },
+    {
+     "from": "them",
+     "time": "오후 9:20",
+     "photo": "images/SingaporeSingaporePhoto by MAKI🌯🐕쨘냠쨘냠고기..🤤USS🍌🍌🍌너 쫌 귀엽다뒤에 똥강아지🐶나름 엠지-2.jpg"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:20",
+     "text": "주주 찐짜 바보"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:20",
+     "text": "밤에 선글라스는 왜 써 ㅋㅋㅋㅋ"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:20",
+     "text": "머라이언보다 주주가 더 귀여워"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:21",
+     "text": "밥은?"
+    },
+    {
+     "from": "them",
+     "time": "오후 9:26",
+     "text": "아직 ㅠㅠ"
+    },
+    {
+     "from": "them",
+     "time": "오후 9:26",
+     "text": "사진 찍고 돌아다니느라 까먹었어"
+    },
+    {
+     "from": "them",
+     "time": "오후 9:26",
+     "text": "레이오버 호텔 앞에 편의점밖에 없어"
+    },
+    {
+     "from": "them",
+     "time": "오후 9:26",
+     "text": "니콜 너는?"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:30",
+     "text": "나? 밥 먹었지"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:30",
+     "photo": "images/HK in my camera roll 📷.jpg",
+     "label": "나? 밥 먹었지 근데 미안하네"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:30",
+     "text": "근데 juju sorry … 나만 맛있는 거 먹었네"
+    },
+    {
+     "from": "them",
+     "time": "오후 9:32",
+     "text": "싱가포르에 있는 건 난데 칠리크랩은 왜 너가 먹어"
+    },
+    {
+     "from": "them",
+     "time": "오후 9:32",
+     "text": "그리고 또 미안하대"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:33",
+     "text": "아 맞다 취소"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:33",
+     "text": "하나도 안 미안해 🦀"
+    },
+    {
+     "date": "2026년 8월 13일 목요일"
+    },
+    {
+     "from": "them",
+     "time": "오후 2:05",
+     "photo": "images/weverse_20261208222857_1142025535.JPG",
+     "label": "안녕하세요 귤붕이에요?"
+    },
+    {
+     "from": "them",
+     "time": "오후 2:05",
+     "text": "안녕하세요 귤붕이에요"
+    },
+    {
+     "from": "them",
+     "time": "오후 2:06",
+     "photo": "images/weverse_20261208222859_2405461762.JPG",
+     "label": "한장 더있어 (귤붕이)"
+    },
+    {
+     "from": "them",
+     "time": "오후 2:06",
+     "text": "한 장 더 있어"
+    },
+    {
+     "from": "me",
+     "time": "오후 2:40",
+     "text": "귤붕이가 누구야"
+    },
+    {
+     "from": "me",
+     "time": "오후 2:40",
+     "text": "나보다 먼저 주주랑 couple 사진 찍은 거야?"
+    },
+    {
+     "from": "them",
+     "time": "오후 2:44",
+     "text": "공항에서 데려왔어"
+    },
+    {
+     "from": "them",
+     "time": "오후 2:44",
+     "text": "질투하지 마 귤이야"
+    },
+    {
+     "date": "2026년 8월 14일 금요일"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:12",
+     "text": "주주"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:12",
+     "text": "나 주주 집 칫솔 바꿀 때 된 거 같아"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:12",
+     "text": "솔 다 벌어졌어"
+    },
+    {
+     "from": "them",
+     "time": "오전 10:20",
+     "text": "아직 집이야?"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:21",
+     "text": "웅"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:21",
+     "text": "새로 꺼내둘게"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:21",
+     "text": "주주 것도"
+    },
+    {
+     "from": "them",
+     "time": "오전 10:23",
+     "text": "나 그럼 하늘색 쓸래"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:23",
+     "text": "Of course"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:23",
+     "text": "주주 마음대로 🐰"
+    },
+    {
+     "from": "them",
+     "time": "오후 2:45",
+     "text": "나 오늘 지나가다가 니콜 봤어"
+    },
+    {
+     "from": "them",
+     "time": "오후 2:45",
+     "photo": "images/🐈🗼🤍🌧️✈️🍊.jpg",
+     "label": "니콜 닮았어"
+    },
+    {
+     "from": "them",
+     "time": "오후 2:46",
+     "text": "ㅎㅎ"
+    },
+    {
+     "from": "me",
+     "time": "오후 2:47",
+     "text": "?"
+    },
+    {
+     "from": "them",
+     "time": "오후 2:49",
+     "text": "너 고양이 닮았어"
+    },
+    {
+     "from": "me",
+     "time": "오후 2:50",
+     "text": "oh... 근데 주주 저 고양이는 너무 FAT"
+    },
+    {
+     "date": "2026년 8월 15일 토요일"
+    },
+    {
+     "from": "them",
+     "time": "오전 8:10",
+     "photo": "images/🐈🗼🤍🌧️✈️🍊-3.jpg",
+     "label": "서울 왔는데 비 온다 우산챙겨"
+    },
+    {
+     "from": "them",
+     "time": "오전 8:10",
+     "text": "서울 왔는데 비 온다 우산 챙겨"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:12",
+     "photo": "images/🎥🎥.jpg",
+     "label": "🎥🎥"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:12",
+     "text": "오늘 실내 촬영이라 괜찮아"
+    },
+    {
+     "from": "me",
+     "time": "오후 7:18",
+     "photos": [
+      "images/니코2.jpg",
+      "images/slzh3.jpg"
+     ],
+     "labels": [
+      "",
+      ""
+     ]
+    },
+    {
+     "from": "me",
+     "time": "오후 7:18",
+     "text": "갑자기 야외 촬영으로 바뀌어서 다 젖었어 ....."
+    },
+    {
+     "from": "me",
+     "time": "오후 7:18",
+     "text": "😂😅🥲👿🤦‍♂️"
+    },
+    {
+     "date": "2026년 8월 16일 일요일"
+    },
+    {
+     "from": "them",
+     "time": "오후 6:20",
+     "photo": "images/weverse_20261208220732_1147292748.JPG",
+     "label": "새 옷 샀어"
+    },
+    {
+     "from": "them",
+     "time": "오후 6:20",
+     "text": "새 옷 샀어"
+    },
+    {
+     "from": "me",
+     "time": "오후 6:20",
+     "text": "宝贝"
+    },
+    {
+     "from": "me",
+     "time": "오후 6:21",
+     "text": "빨간색 미쳤다"
+    },
+    {
+     "from": "me",
+     "time": "오후 6:21",
+     "text": "카와이주주"
+    },
+    {
+     "from": "me",
+     "time": "오후 6:42",
+     "photo": "images/Too tired to sail…still dressed for it 🏴‍☠️🏝️#PirateWithTaste #Thetreasurewastheoutfit #outfit.jpg",
+     "label": "의주 생각나서"
+    },
+    {
+     "from": "them",
+     "time": "오후 6:45",
+     "text": "갑자기 꽃?"
+    },
+    {
+     "from": "me",
+     "time": "오후 6:46",
+     "text": "빨간 거 보니까 주주 생각나서"
+    },
+    {
+     "date": "2026년 8월 17일 월요일"
+    },
+    {
+     "from": "me",
+     "time": "오후 11:47",
+     "text": "현관 앞에 뭐 있는지 봐"
+    },
+    {
+     "from": "them",
+     "time": "오후 11:47",
+     "photo": "images/回家充電完畢～～#homesweethome #SeeYouSoonAlreadyMissYou #WENOOTD #outfitcheck-2.jpg",
+     "label": "PRESENT"
+    },
+    {
+     "from": "them",
+     "time": "오후 11:47",
+     "text": "뭐야??"
+    },
+    {
+     "from": "them",
+     "time": "오후 11:52",
+     "text": "근데 집에 꽃병 없는데....."
+    },
+    {
+     "from": "them",
+     "time": "오후 11:52",
+     "text": "고마워 니콜"
+    },
+    {
+     "from": "me",
+     "time": "오후 11:53",
+     "text": "다음에 갈 때 꽃병도 사 갈게"
+    },
+    {
+     "from": "them",
+     "time": "오후 11:58",
+     "photo": "images/weverse_20261209001031_3941112796.JPG",
+     "label": "굿나잇"
+    },
+    {
+     "from": "them",
+     "time": "오후 11:58",
+     "text": "그럼 빨리 와"
+    },
+    {
+     "from": "me",
+     "time": "오후 11:58",
+     "text": "ㅈ;ㅣ근 ㅇ가는ㅠ중,"
+    },
+    {
+     "date": "2026년 8월 18일 화요일"
+    },
+    {
+     "from": "me",
+     "time": "오전 5:47",
+     "text": "의주 오늘 새벽 출근 화이팅"
+    },
+    {
+     "from": "me",
+     "time": "오전 5:47",
+     "photo": "images/weverse_20261208233717_1621808147 2.JPG"
+    },
+    {
+     "from": "me",
+     "time": "오전 5:47",
+     "text": "어제 주주가 나 너무 깨물었어"
+    },
+    {
+     "from": "me",
+     "time": "오전 5:47",
+     "text": "아파 😛😱"
+    },
+    {
+     "from": "them",
+     "time": "오전 5:50",
+     "text": "거실 선반에 연고 있으니까 꺼내 바르던가...."
+    },
+    {
+     "from": "them",
+     "time": "오전 5:52",
+     "text": "나도 너 때문에 허리 아파"
+    },
+    {
+     "from": "them",
+     "time": "오전 5:52",
+     "text": "오늘 퀵턴이라 점심때 들어와"
+    },
+    {
+     "from": "me",
+     "time": "오전 5:52",
+     "text": "Sorry...."
+    },
+    {
+     "from": "me",
+     "time": "오전 5:52",
+     "text": "집 오면 마사지 해줄게"
+    },
+    {
+     "from": "them",
+     "time": "오전 5:52",
+     "text": "됐어 너 또 이상한 짓 할거잖아"
+    },
+    {
+     "from": "me",
+     "time": "오전 5:52",
+     "text": "🥲"
+    },
+    {
+     "from": "them",
+     "time": "오전 6:05",
+     "text": "지각하지 말고"
+    },
+    {
+     "from": "them",
+     "time": "오전 6:05",
+     "text": "오늘도 화이팅"
+    },
+    {
+     "from": "me",
+     "time": "오전 6:24",
+     "text": "침대에서 못 일어나겠어"
+    },
+    {
+     "from": "me",
+     "time": "오전 6:24",
+     "text": "주주 냄새 나서 🫠"
+    },
+    {
+     "from": "me",
+     "time": "오전 9:24",
+     "text": "주주 지금 비행 중??"
+    },
+    {
+     "from": "them",
+     "time": "오후 12:31",
+     "text": "방금 내렸어. 왜?"
+    },
+    {
+     "from": "me",
+     "time": "오후 12:32",
+     "text": "아니 그냥 ㅎㅎ"
+    },
+    {
+     "from": "me",
+     "time": "오후 12:32",
+     "text": "🥲"
+    },
+    {
+     "from": "them",
+     "time": "오후 12:33",
+     "text": "갤리에서 쭈그려 앉아 있다가 선배한테 혼났어"
+    },
+    {
+     "from": "them",
+     "time": "오후 12:33",
+     "text": "너 때문이야"
+    },
+    {
+     "from": "me",
+     "time": "오후 12:34",
+     "text": "아프지 마 주주 😢"
+    },
+    {
+     "from": "me",
+     "time": "오후 12:34",
+     "text": "이번엔 진짜 마사지만 할게"
+    },
+    {
+     "from": "them",
+     "time": "오후 5:40",
+     "text": "저녁 뭐 먹지"
+    },
+    {
+     "from": "me",
+     "time": "오후 5:41",
+     "text": "갈비탕"
+    },
+    {
+     "from": "them",
+     "time": "오후 5:41",
+     "text": "ㄱㄱ"
+    },
+    {
+     "from": "me",
+     "time": "오후 5:44",
+     "text": "주주 집으로 시켰어"
+    },
+    {
+     "from": "me",
+     "time": "오후 5:44",
+     "text": "많이 먹어"
+    },
+    {
+     "from": "me",
+     "time": "오후 7:10",
+     "text": "호텔 도착!!"
+    },
+    {
+     "from": "me",
+     "time": "오후 7:10",
+     "text": "호텔 침대 주주 침대보다 별로야"
+    },
+    {
+     "from": "me",
+     "time": "오후 7:10",
+     "text": "20일 도쿄 일정 끝나면"
+    },
+    {
+     "from": "me",
+     "time": "오후 7:10",
+     "text": "의주 보러 밤에 잠깐 서울 들어갈게"
+    },
+    {
+     "from": "me",
+     "time": "오후 7:10",
+     "text": "근데 다음날 또 나가야 해 나 투어 🥲"
+    },
+    {
+     "from": "them",
+     "time": "오후 7:15",
+     "text": "잘 도착했네"
+    },
+    {
+     "from": "them",
+     "time": "오후 7:15",
+     "text": "밥 꼭 먹어"
+    },
+    {
+     "date": "2026년 8월 19일 수요일"
+    },
+    {
+     "from": "them",
+     "time": "오전 10:20",
+     "text": "나 내일 하네다 퀵턴"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:20",
+     "text": "진짜??????"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:20",
+     "text": "몇 시??"
+    },
+    {
+     "from": "them",
+     "time": "오전 10:22",
+     "text": "왜"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:22",
+     "text": "그냥 궁금해서~~ 😛"
+    },
+    {
+     "from": "them",
+     "time": "오전 10:25",
+     "text": "1시 도착 2시 반 출발"
+    },
+    {
+     "from": "them",
+     "time": "오전 10:25",
+     "text": "퀵턴이라 밖에 못 나가 ㅠㅠ"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:25",
+     "text": "OK"
+    },
+    {
+     "date": "2026년 8월 20일 목요일"
+    },
+    {
+     "from": "me",
+     "time": "오전 9:40",
+     "text": "주주 오늘 하네다 1시지??"
+    },
+    {
+     "from": "me",
+     "time": "오전 9:40",
+     "text": "비행 조심해"
+    },
+    {
+     "from": "them",
+     "time": "오후 1:18",
+     "text": "도착"
+    },
+    {
+     "from": "them",
+     "time": "오후 1:18",
+     "text": "이제 바로 서울 돌아가"
+    },
+    {
+     "from": "me",
+     "time": "오후 1:18",
+     "text": "주주 지금 게이트 어디 쪽이야??"
+    },
+    {
+     "from": "them",
+     "time": "오후 1:36",
+     "text": "왜 자꾸 물어봐"
+    },
+    {
+     "from": "them",
+     "time": "오후 1:36",
+     "text": "어차피 비행기 안에 있어서 못 내려"
+    },
+    {
+     "from": "me",
+     "time": "오후 1:37",
+     "text": "…oh"
+    },
+    {
+     "from": "me",
+     "time": "오후 1:38",
+     "text": "웅"
+    },
+    {
+     "from": "me",
+     "time": "오후 1:38",
+     "text": "조심히 가 주주"
+    },
+    {
+     "from": "them",
+     "time": "오후 4:52",
+     "text": "인천 도착"
+    },
+    {
+     "from": "them",
+     "time": "오후 4:52",
+     "text": "오늘 진짜 정신없었다"
+    },
+    {
+     "from": "me",
+     "time": "오후 4:53",
+     "text": "고생했어 주주 😢"
+    },
+    {
+     "from": "me",
+     "time": "오후 4:53",
+     "text": "나 오늘 주주 집으로 퇴근 ㅎㅎ"
+    },
+    {
+     "from": "them",
+     "time": "오후 4:55",
+     "text": "너 내일 출국이라며"
+    },
+    {
+     "from": "me",
+     "time": "오후 4:55",
+     "text": "그니까 ㅎㅎ"
+    },
+    {
+     "from": "them",
+     "time": "오후 4:56",
+     "text": "늦게 와도 나 자고 있으면 깨워"
+    },
+    {
+     "from": "me",
+     "time": "오후 4:57",
+     "text": "喜欢你"
+    },
+    {
+     "from": "them",
+     "time": "오후 4:58",
+     "text": "?"
+    },
+    {
+     "from": "me",
+     "time": "오후 4:58",
+     "text": "몰라도 돼 ㅎㅎ"
+    },
+    {
+     "date": "2026년 8월 21일 금요일"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:40",
+     "text": "주주 나 탑승 대기 중"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:40",
+     "text": "벌써 보고 싶어 😭😭"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:41",
+     "text": "새벽에 투어 취소하자고 한 거 진심이었는데"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:41",
+     "text": "🥲"
+    },
+    {
+     "from": "them",
+     "time": "오전 10:43",
+     "text": "말이 되는 소리를 해…"
+    },
+    {
+     "from": "them",
+     "time": "오전 10:43",
+     "text": "비행기 추우니까 뭐라도 걸치고 자"
+    },
+    {
+     "from": "them",
+     "time": "오전 10:43",
+     "text": "도착하면 연락하고"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:43",
+     "photo": "images/IMG_4858.JPG"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:43",
+     "text": "후드집업 입고 왔어"
+    },
+    {
+     "from": "them",
+     "time": "오전 10:44",
+     "text": "그거 내 거 아냐?"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:44",
+     "text": "이제 우리 거 ㅎㅎ"
+    },
+    {
+     "from": "them",
+     "time": "오전 10:45",
+     "text": "ㅡㅡ 잃어버리지만 마"
+    },
+    {
+     "from": "them",
+     "time": "오전 10:46",
+     "text": "근데 식탁에 꽃병 뭐야"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:46",
+     "text": "약속했잖아 ㅎㅎ"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:46",
+     "text": "꽃 시들면 또 보낼게 🌷"
+    },
+    {
+     "from": "them",
+     "time": "오전 10:47",
+     "text": "나 물 가는 거 맨날 까먹는데"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:47",
+     "text": "괜찮아 또 사면 돼 ㅎㅎ"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:58",
+     "text": "이제 비행기 모드!!"
+    },
+    {
+     "from": "me",
+     "time": "오전 10:58",
+     "text": "보고 싶을 거야 宝贝"
+    },
+    {
+     "date": "2026년 8월 22일 토요일"
+    },
+    {
+     "from": "me",
+     "time": "오전 11:18",
+     "text": "방금 리허설 끝났어!"
+    },
+    {
+     "from": "me",
+     "time": "오전 11:19",
+     "text": "목에 의주가 남겨둔 자국 때문에 "
+    },
+    {
+     "from": "me",
+     "time": "오전 11:19",
+     "text": "메이크업 누나가 놀라서 컨실러로 겨우 가려줬어 ㅋㅋ"
+    },
+    {
+     "from": "me",
+     "time": "오전 11:19",
+     "text": "의주 은근히 소유욕 있는 타입?"
+    },
+    {
+     "from": "them",
+     "time": "오후 1:02",
+     "text": "ㅡㅡ"
+    },
+    {
+     "from": "them",
+     "time": "오후 1:02",
+     "text": "그런 거 아니거든"
+    },
+    {
+     "date": "2026년 8월 23일 일요일"
+    },
+    {
+     "from": "me",
+     "time": "오후 2:20",
+     "text": "비행 잘 다녀왔어?"
+    },
+    {
+     "from": "me",
+     "time": "오후 2:20",
+     "text": "보고 싶어"
+    },
+    {
+     "from": "me",
+     "time": "오후 2:21",
+     "text": "당장 서울 가는 비행기 타고 날아가고 싶다… 😢"
+    },
+    {
+     "from": "them",
+     "time": "오후 3:48",
+     "text": "나도 보고 싶어 니콜"
+    },
+    {
+     "from": "me",
+     "time": "오후 3:49",
+     "text": "내가 얼른 갈게"
+    },
+    {
+     "date": "2026년 8월 24일 월요일"
+    },
+    {
+     "from": "me",
+     "time": "오전 7:16",
+     "text": "얼른 가서 의주 안고 싶은데 그럴 수가 없네"
+    },
+    {
+     "from": "me",
+     "time": "오전 7:16",
+     "text": "미안해"
+    },
+    {
+     "from": "me",
+     "time": "오전 7:17",
+     "text": "빨리 스케줄 끝내고 갈게"
+    },
+    {
+     "from": "me",
+     "time": "오전 7:17",
+     "text": "진짜 너무 미안해"
+    },
+    {
+     "from": "them",
+     "time": "오전 9:30",
+     "text": "자꾸 미안하다고 안 해도 돼"
+    },
+    {
+     "from": "them",
+     "time": "오전 9:30",
+     "text": "대신 서울 도착하면 제일 먼저 안아 줘"
+    },
+    {
+     "from": "me",
+     "time": "오전 9:31",
+     "text": "Of course"
+    },
+    {
+     "from": "me",
+     "time": "오전 9:31",
+     "text": "의주 만족할 때까지 얼마든지 ㅎㅎ"
+    },
+    {
+     "from": "them",
+     "time": "오전 9:32",
+     "text": "그런 의미로 말한 거 아니거든 ㅡㅡ??"
+    },
+    {
+     "from": "me",
+     "time": "오전 9:32",
+     "text": "🥲"
+    },
+    {
+     "date": "2026년 8월 27일 목요일"
+    },
+    {
+     "from": "me",
+     "time": "오후 11:04",
+     "video": "videos/weverse_20261209001255_2990060859.MP4",
+     "poster": "",
+     "length": "0:09"
+    },
+    {
+     "from": "me",
+     "time": "오후 11:05",
+     "text": "주주, 나 방금 호텔 들어왔어"
+    },
+    {
+     "from": "me",
+     "time": "오후 11:05",
+     "text": "보고 싶어 😢"
+    },
+    {
+     "from": "me",
+     "time": "오후 11:05",
+     "text": "의주는 지금 뭐 하고 있어?"
+    },
+    {
+     "from": "them",
+     "time": "오후 11:40",
+     "text": "고생했네"
+    },
+    {
+     "from": "them",
+     "time": "오후 11:40",
+     "text": "나? 이제 씻고 자야지."
+    },
+    {
+     "from": "them",
+     "time": "오후 11:41",
+     "photo": "images/weverse_20261208220851_357402398.JPG"
+    },
+    {
+     "from": "them",
+     "time": "오후 11:41",
+     "text": "니콜도 굿나잇"
+    },
+    {
+     "from": "me",
+     "time": "오후 11:42",
+     "sticker": "🐶"
+    },
+    {
+     "date": "2026년 8월 28일 금요일"
+    },
+    {
+     "from": "me",
+     "time": "오후 3:10",
+     "text": "주주 오늘 LA 가지?"
+    },
+    {
+     "from": "me",
+     "time": "오후 3:10",
+     "text": "조심히 다녀와"
+    },
+    {
+     "from": "them",
+     "time": "오후 5:20",
+     "text": "응 이제 브리핑 들어가"
+    },
+    {
+     "from": "them",
+     "time": "오후 5:20",
+     "text": "니콜도 공연 잘 해"
+    },
+    {
+     "date": "2026년 8월 29일 토요일"
+    },
+    {
+     "from": "me",
+     "time": "오전 6:30",
+     "text": "주주 LA 도착했어??"
+    },
+    {
+     "from": "me",
+     "time": "오전 6:30",
+     "text": "나 오늘 이동만 하는 날. 주주 없으니까 지루해"
+    },
+    {
+     "from": "them",
+     "time": "오후 2:05",
+     "text": "도착했어. 여기 덥다"
+    },
+    {
+     "from": "me",
+     "time": "오후 2:06",
+     "text": "주주 사진 보내줘"
+    },
+    {
+     "from": "me",
+     "time": "오후 2:06",
+     "text": "보고 싶어 😢"
+    },
+    {
+     "from": "them",
+     "time": "오후 2:30",
+     "text": "나도 보고싶어"
+    },
+    {
+     "from": "them",
+     "time": "오후 2:30",
+     "text": "나 시차 때문에 너무 졸리다 니콜"
+    },
+    {
+     "from": "them",
+     "time": "오후 2:30",
+     "text": "조금만 자고 다시 연락할게"
+    },
+    {
+     "from": "me",
+     "time": "오후 2:31",
+     "text": "응 의주 좋은 꿈 꿔"
+    },
+    {
+     "from": "me",
+     "time": "오후 2:31",
+     "text": "想你"
+    },
+    {
+     "date": "2026년 8월 30일 일요일"
+    },
+    {
+     "from": "me",
+     "time": "오전 11:00",
+     "text": "오늘 돌아오는 날이지?"
+    },
+    {
+     "from": "me",
+     "time": "오전 11:00",
+     "text": "조심히 와"
+    },
+    {
+     "from": "them",
+     "time": "오후 11:10",
+     "text": "도착했어"
+    },
+    {
+     "date": "2026년 8월 31일 월요일"
+    },
+    {
+     "from": "me",
+     "time": "오전 8:02",
+     "text": "주주 good morning ☀️"
+    },
+    {
+     "from": "me",
+     "time": "오전 8:02",
+     "text": "나는 오늘 파리 첫 공연"
+    },
+    {
+     "from": "me",
+     "time": "오전 8:02",
+     "text": "끝나고 전화해도 돼?? 🥺"
+    },
+    {
+     "from": "them",
+     "time": "오후 6:51",
+     "text": "응"
+    },
+    {
+     "from": "me",
+     "time": "오후 11:58",
+     "text": "주주 자?"
+    },
+    {
+     "from": "me",
+     "time": "오후 11:58",
+     "text": "공연 끝났어"
+    },
+    {
+     "from": "me",
+     "time": "오후 11:58",
+     "text": "🐶"
+    },
+    {
+     "date": "2026년 9월 1일 화요일"
+    },
+    {
+     "from": "me",
+     "time": "오전 7:34",
+     "text": "주주 오늘 비행 있어?"
+    },
+    {
+     "from": "them",
+     "time": "오후 9:02",
+     "text": "어제 깜빡 잠들었어"
+    },
+    {
+     "from": "them",
+     "time": "오후 9:02",
+     "text": "응"
+    },
+    {
+     "from": "them",
+     "time": "오후 9:02",
+     "text": "그냥 가까운 데"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:03",
+     "text": "괜찮아"
+    },
+    {
+     "from": "me",
+     "time": "오후 9:03",
+     "text": "주주 요즘 많이 피곤해? 😢"
+    },
+    {
+     "date": "2026년 9월 2일 수요일"
+    },
+    {
+     "from": "me",
+     "time": "오전 9:15",
+     "text": "오늘 밥 챙겨 먹었어?"
+    },
+    {
+     "from": "me",
+     "time": "오전 9:15",
+     "text": "나는 빵 또 빵 🥖🥖🥖"
+    },
+    {
+     "from": "me",
+     "time": "오전 9:15",
+     "text": "근데 사실 아까 만두도 먹었어"
+    },
+    {
+     "from": "me",
+     "time": "오전 9:15",
+     "photo": "images/weverse_20261209025938_3359176161.JPG"
+    },
+    {
+     "from": "me",
+     "time": "오후 1:30",
+     "text": "의주 많이 바빠?"
+    },
+    {
+     "from": "me",
+     "time": "오후 1:30",
+     "text": "어디 아픈 건 아니지?"
+    },
+    {
+     "from": "them",
+     "time": "오후 10:47",
+     "text": "응"
+    },
+    {
+     "from": "them",
+     "time": "오후 10:47",
+     "text": "니콜도"
+    },
+    {
+     "date": "2026년 9월 3일 목요일"
+    },
+    {
+     "from": "me",
+     "time": "오전 8:20",
+     "text": "주주 good morning"
+    },
+    {
+     "from": "me",
+     "time": "오전 8:20",
+     "text": "이번 주는 비행 어디어디 가?"
+    },
+    {
+     "from": "me",
+     "time": "오전 8:20",
+     "text": "요즘 어디 가는지 하나도 모르겠어 🥺"
+    },
+    {
+     "from": "them",
+     "time": "오후 4:12",
+     "text": "아직 잘 몰라"
+    },
+    {
+     "from": "them",
+     "time": "오후 4:12",
+     "text": "바뀔 수도 있어서"
+    },
+    {
+     "from": "me",
+     "time": "오후 4:12",
+     "text": "알겠어"
+    },
+    {
+     "from": "me",
+     "time": "오후 4:12",
+     "text": "정해지면 알려줘"
+    },
+    {
+     "from": "me",
+     "time": "오후 4:12",
+     "text": "의주 쉬는 날 나도 비워둘게"
+    },
+    {
+     "from": "them",
+     "time": "오후 9:40",
+     "text": "응"
+    },
+    {
+     "from": "me",
+     "time": "오후 11:48",
+     "text": "암스테르담 공연 끝"
+    },
+    {
+     "from": "me",
+     "time": "오후 11:48",
+     "text": "주주 자?"
+    },
+    {
+     "from": "me",
+     "time": "오후 11:48",
+     "text": "🐶"
+    },
+    {
+     "date": "2026년 9월 4일 금요일"
+    },
+    {
+     "from": "me",
+     "time": "오전 9:02",
+     "text": "잘 잤어?"
+    },
+    {
+     "from": "me",
+     "time": "오전 9:25",
+     "text": "오늘도 공연이야"
+    },
+    {
+     "from": "me",
+     "time": "오전 9:25",
+     "photos": [
+      "images/🏠🏰🚦🚦🤙🤙🤙🕵️🕵️🫨🫨😶😶🥰🥰😶😶🧌🧌🤫🤫😵_💫😵_💫 (1).jpg",
+      "images/🏠🏰🚦🚦🤙🤙🤙🕵️🕵️🫨🫨😶😶🥰🥰😶😶🧌🧌🤫🤫😵_💫😵_💫.jpg"
+     ]
+    },
+    {
+     "from": "me",
+     "time": "오전 9:25",
+     "text": "오늘 Outfit 의주랑 커플 니트"
+    },
+    {
+     "from": "me",
+     "time": "오후 3:15",
+     "text": "의주는 오늘 비행이야? 아님 off?"
+    },
+    {
+     "from": "me",
+     "time": "오후 7:48",
+     "text": "이제 무대 올라가"
+    },
+    {
+     "from": "me",
+     "time": "오후 11:51",
+     "text": "공연 끝났어"
+    },
+    {
+     "from": "me",
+     "time": "오후 11:52",
+     "text": "너무 피곤하면 답장 안 해도 돼 쉬는 게 먼저야"
+    },
+    {
+     "date": "2026년 9월 5일 토요일"
+    },
+    {
+     "from": "them",
+     "time": "오전 6:48",
+     "text": "어제 정신없어서 못 봤어"
+    },
+    {
+     "from": "them",
+     "time": "오전 6:48",
+     "text": "공연 잘했지?"
+    },
+    {
+     "from": "me",
+     "time": "오전 6:48",
+     "text": "응"
+    },
+    {
+     "from": "me",
+     "time": "오전 6:48",
+     "text": "근데 의주 목소리 듣고 싶어"
+    },
+    {
+     "from": "me",
+     "time": "오전 6:48",
+     "text": "오늘 전화해도 돼??"
+    },
+    {
+     "from": "them",
+     "time": "오후 1:20",
+     "text": "오늘 좀 피곤해"
+    },
+    {
+     "from": "them",
+     "time": "오후 1:20",
+     "text": "다음에"
+    },
+    {
+     "from": "me",
+     "time": "오후 1:20",
+     "text": "알겠어"
+    },
+    {
+     "from": "me",
+     "time": "오후 1:20",
+     "text": "sorry… 내가 너무 귀찮게 했지 🥲"
+    },
+    {
+     "from": "me",
+     "time": "오후 2:04",
+     "text": "주주 집으로 영양제 시켰어"
+    },
+    {
+     "from": "me",
+     "time": "오후 2:04",
+     "text": "피곤할 때랑 잠 안 올 때 먹는 거"
+    },
+    {
+     "from": "me",
+     "time": "오후 2:04",
+     "text": "꼭 챙겨 먹어 🥺"
+    },
+    {
+     "from": "them",
+     "time": "오후 5:02",
+     "text": "괜찮아"
+    },
+    {
+     "from": "me",
+     "time": "오후 10:15",
+     "text": "의주"
+    },
+    {
+     "from": "me",
+     "time": "오후 10:15",
+     "text": "내일 베를린 공연이야"
+    },
+    {
+     "from": "me",
+     "time": "오후 10:15",
+     "text": "끝나고 전화할게"
+    },
+    {
+     "from": "me",
+     "time": "오후 10:15",
+     "text": "무슨 일 있으면 꼭 말해줘"
+    },
+    {
+     "date": "2026년 9월 6일 일요일"
+    },
+    {
+     "from": "me",
+     "time": "오후 11:12",
+     "call": "페이스톡",
+     "duration": "10:06"
+    },
+    {
+     "date": "2026년 9월 7일 월요일"
+    },
+    {
+     "from": "me",
+     "time": "오후 11:40",
+     "call": "페이스톡",
+     "duration": "취소"
+    },
+    {
+     "from": "me",
+     "time": "오후 11:42",
+     "text": "의주",
+     "unread": 1
+    },
+    {
+     "from": "me",
+     "time": "오후 11:42",
+     "text": "나 지금 서울 갈게",
+     "unread": 1
+    },
+    {
+     "from": "me",
+     "time": "오후 11:42",
+     "text": "이거 보면 연락해줘",
+     "unread": 1
+    }
+   ],
+   "notice": {
+    "from": "them",
+    "time": "8월 10일 오후 10:10",
+    "title": "8월 스케줄",
+    "text": "20일은 스탠바이라 아직 몰라",
+    "photo": "images/roster_2026_08.jpg",
+    "comments": [
+     {
+      "from": "me",
+      "time": "8월 10일 오후 10:12",
+      "text": "Nico 😎\n\n8/11 서울 (녹음)\n8/12–13 상하이 (행사)\n8/14 서울 (연습)\n8/15 화보 촬영\n8/16–17 서울\n8/18–20 도쿄\n8/21 유럽 투어 출국 \n8/22 리스본\n8/24 마드리드\n8/26 바르셀로나\n8/28 밀라노\n8/31–9/1 파리\n9/3–4 암스테르담\n9/6 베를린\n9/11 런던"
+     }
+    ]
+   },
+   "meName": "니콜라스"
+  }
+ ],
+ "rev": 61,
+ "fixId": "fix-1210-vase"
+}</script>
+<script id="app">
+/* ===== 편집 모드: true면 입력 기능 켜짐, 완성본 저장 시 자동으로 false ===== */
+const EDIT = false;
+const ONLY = "juju";
+let DATA = JSON.parse(document.getElementById("data").textContent);
+const KEY = "kkt-room-" + (ONLY || "all");
+let OLDWORK = null; const FILEDATA = JSON.parse(JSON.stringify(DATA));
+let ASK_UPDATE = false;
+if (EDIT) { try { const s = localStorage.getItem(KEY); if (s) { DATA = JSON.parse(s); if (FILEDATA.fixId && DATA.fixId !== FILEDATA.fixId) ASK_UPDATE = true; } } catch (e) {} }
+const PREVIEW = {};
+let current = null, insertAt = null, sender = "me", moving = null;
+
+const STATUS = `<span>${DATA.clock}</span><span class="right">
+  <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+  <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.2-1.3C13.3 1.5 10.8.4 8 .4S2.7 1.5.8 3.3L2 4.6c1.6-1.5 3.7-2.4 6-2.4z"/><path d="M8 5.6c1.4 0 2.7.5 3.6 1.4l1.2-1.3C11.6 4.6 9.9 3.9 8 3.9s-3.6.7-4.8 1.8L4.4 7c.9-.9 2.2-1.4 3.6-1.4z"/><path d="M8 8.9c.6 0 1.1.2 1.5.6L8 11.2 6.5 9.5c.4-.4.9-.6 1.5-.6z"/></svg>
+  <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#000" opacity=".35"/><rect x="2" y="2" width="12" height="9" rx="2"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" opacity=".4"/></svg>
+</span>`;
+const DEFAULT_AV = `<svg width="100%" height="100%" viewBox="0 0 40 40"><circle cx="20" cy="16" r="7" fill="#E6EEF5"/><path d="M6 40c1.5-8 7.2-12.5 14-12.5S32.5 32 34 40z" fill="#E6EEF5"/></svg>`;
+const CAL = `<svg width="11" height="11" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="#fff" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`;
+const ICON_VOICE = `<svg width="20" height="20" viewBox="0 0 24 24"><path d="M7 3.8l2.4-.5 1.6 3.9-1.8 1.3a11 11 0 005.3 5.3l1.3-1.8 3.9 1.6-.5 2.4c-.2.9-1 1.5-1.9 1.5C10.9 17.4 6.6 13.1 5.5 6c0-.9.6-1.8 1.5-2.2z" fill="none" stroke="#191919" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const ICON_FACE = `<svg width="20" height="20" viewBox="0 0 24 24"><rect x="2.8" y="6.5" width="12.5" height="11" rx="2.6" fill="none" stroke="#191919" stroke-width="1.6"/><path d="M15.3 10.6l5-2.8v8.4l-5-2.8z" fill="none" stroke="#191919" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const DOW = ["일","월","화","수","목","금","토"];
+const toKT = hm => { if (!hm) return ""; let [h, mi] = hm.split(":").map(Number); const ap = h < 12 ? "오전" : "오후"; h = h % 12 || 12; return `${ap} ${h}:${String(mi).padStart(2, "0")}`; };
+const fromKT = t => { const m = /(오전|오후)\s*(\d{1,2}):(\d{2})/.exec(t || ""); if (!m) return ""; let h = +m[2] % 12; if (m[1] === "오후") h += 12; return String(h).padStart(2, "0") + ":" + m[3]; };
+const toKD = iso => { if (!iso) return ""; const [y, mo, d] = iso.split("-").map(Number); const w = new Date(y, mo - 1, d).getDay(); return `${y}년 ${mo}월 ${d}일 ${DOW[w]}요일`; };
+const fromKD = t => { const m = /(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일/.exec(t || ""); return m ? `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}` : ""; };
+const src = p => PREVIEW[p] || (p ? p.split("/").map(encodeURIComponent).join("/") : p);
+const avatarHTML = r => `<div class="av">${r.avatar ? `<img src="${esc(src(r.avatar))}" alt="">` : DEFAULT_AV}</div>`;
+const lastMsg = r => [...r.items].reverse().find(m => m.from) || {};
+const preview = m => m.notice ? "공지" : m.link ? m.link.title : m.text ?? (m.sticker !== undefined ? "이모티콘" : m.photos ? `사진 ${m.photos.length}장` : m.photo !== undefined ? "사진" : m.video !== undefined ? "동영상" : m.call ? m.call : "");
+
+const linkify = s => s.replace(/(https?:\/\/[^\s<]+)/g, '<span class="u">$1</span>');
+function linkCard(l) {
+  return `<div class="lcard">${l.thumb ? `<img class="lth" src="${esc(src(l.thumb))}" alt="" data-path="${esc(l.thumb)}">` : ""}<div class="lt">${esc(l.title)}</div>${l.desc ? `<div class="ld">${esc(l.desc)}</div>` : ""}<div class="lu">${esc(l.domain)}</div></div>`;
+}
+const MEGA = `<svg width="20" height="20" viewBox="0 0 24 24" style="flex-shrink:0"><path d="M4 10v4c0 .6.4 1 1 1h2l5 4V5L7 9H5c-.6 0-1 .4-1 1z" fill="#FFCD00" stroke="#191919" stroke-width="1.4" stroke-linejoin="round"/><path d="M15.5 9.2a4 4 0 010 5.6M18 7a7 7 0 010 10" fill="none" stroke="#191919" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+const MEGA_S = MEGA.replace(/width="20" height="20"/, 'width="15" height="15"');
+const CHEV = `<svg width="16" height="16" viewBox="0 0 24 24" style="flex-shrink:0"><path d="M6 9l6 6 6-6" fill="none" stroke="#8a8a8a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function noticeCard(r) {
+  const n = r && r.notice;
+  if (!n) return `<div class="bubble">공지</div>`;
+  return `<div class="ncard"><div class="h">${MEGA_S} 공지</div><div class="ti">${esc(n.title)}</div>${n.photo ? `<img src="${esc(src(n.photo))}" alt="" data-path="${esc(n.photo)}">` : ""}<div class="more"><span>자세히 보기</span><span>›</span></div></div>`;
+}
+function renderNotice(r) {
+  const b = document.getElementById("nbar"); if (!b) return;
+  if (!r || !r.notice) { b.classList.remove("on"); b.innerHTML = ""; return; }
+  b.innerHTML = `${MEGA}<div class="tx">${esc(r.notice.title)}</div>${CHEV}`;
+  b.classList.add("on"); b.onclick = () => openNotice(r);
+}
+function openNotice(r) {
+  const n = r && r.notice; if (!n) return;
+  const nm = f => f === "me" ? (r.meName ? r.meName + " (나)" : "나") : r.name;
+  const av = f => f === "me" ? `<div class="av">${r.meAvatar ? `<img src="${esc(src(r.meAvatar))}" alt="">` : DEFAULT_AV}</div>` : avatarHTML(r);
+  const cs = n.comments || [];
+  document.getElementById("nbody").innerHTML = `<div class="npost"><div class="nauthor">${av(n.from)}<div><div class="nm">${esc(nm(n.from))}</div><div class="dt">${esc(n.time)}</div></div></div>
+    <div class="ti">${esc(n.title)}</div>${n.text ? `<div class="body">${esc(n.text)}</div>` : ""}
+    ${n.photo ? `<img src="${esc(src(n.photo))}" alt="" id="nimg"><div class="nhint">사진을 누르면 크게 볼 수 있어요</div>` : ""}</div>
+    <div class="ncount">댓글 ${cs.length}</div>
+    ${cs.map(c => `<div class="ncmt">${av(c.from)}<div style="flex:1;min-width:0"><div class="nm">${esc(nm(c.from))}</div><div class="tx">${esc(c.text)}</div><div class="dt">${esc(c.time)}</div></div></div>`).join("")}`;
+  const im = document.getElementById("nimg");
+  if (im) im.onclick = () => { const z = document.getElementById("zoom"); document.getElementById("zimg").src = im.src; z.classList.remove("big"); z.classList.add("on"); };
+  document.getElementById("nbody").scrollTop = 0;
+  document.getElementById("nview").classList.add("on");
+}
+document.querySelectorAll("[data-status]").forEach(el => el.innerHTML = STATUS);
+
+function renderList() {
+  document.getElementById("rooms").innerHTML = DATA.rooms.map(r => `
+    <div class="room-item" data-id="${r.id}">${avatarHTML(r)}
+      <div class="info">
+        <div class="top"><span class="nm">${esc(r.name)}</span><span class="dt">${esc(r.listDate)}</span></div>
+        <div class="bot"><span class="pv">${esc(preview(lastMsg(r)))}</span>${r.badge ? `<span class="badge">${r.badge}</span>` : ""}</div>
+      </div></div>`).join("");
+  document.querySelectorAll(".room-item").forEach(el => el.onclick = () => { location.hash = el.dataset.id });
+}
+
+function bubbleHTML(m, tail) {
+  const t = tail ? " tail" : "";
+  if (m.notice) return noticeCard(current);
+  if (m.link) return linkCard(m.link);
+  if (m.sticker !== undefined) return `<div class="sticker">${esc(m.sticker)}</div>`;
+  if (m.photos) {
+    const n = m.photos.length, cols = (n === 2 || n === 4) ? 2 : 3;
+    return `<div class="pgrid" style="grid-template-columns:repeat(${cols},1fr)">${m.photos.map((ph, k) =>
+      ph ? `<div class="pcell"><img src="${esc(src(ph))}" alt="" data-path="${esc(ph)}"></div>`
+         : `<div class="pcell empty">${EDIT && m.labels && m.labels[k] ? `<span class="ph-label">${esc(m.labels[k])}</span>` : ""}</div>`).join("")}</div>`;
+  }
+  if (m.photo !== undefined) {
+    return `<div class="photo">${m.photo ? `<img src="${esc(src(m.photo))}" alt="" data-path="${esc(m.photo)}">` :
+      `<div class="ph"><svg width="34" height="34" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="#9AAABB" stroke-width="1.6"/><circle cx="9" cy="10" r="1.6" fill="#9AAABB"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5" fill="none" stroke="#9AAABB" stroke-width="1.6"/></svg>${EDIT && m.label ? `<span class="ph-label">${esc(m.label)}</span>` : ""}</div>`}</div>`;
+  }
+  if (m.video !== undefined) {
+    const thumb = m.poster ? `<img src="${esc(src(m.poster))}" alt="">` : (m.video ? `<video src="${esc(src(m.video))}#t=0.1" muted playsinline preload="metadata"></video>` : "");
+    return `<div class="video" data-src="${esc(src(m.video))}">${thumb}
+      <div class="play"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></div>
+      ${EDIT && !m.video && m.label ? `<span class="ph-label" style="position:absolute;left:10px;right:10px;top:12px;color:#cfd6de">${esc(m.label)}</span>` : ""}
+      <span class="len">${esc(m.length)}</span></div>`;
+  }
+  if (m.call) {
+    return `<div class="bubble call${t}"><div class="ic">${m.call.includes("페이스") ? ICON_FACE : ICON_VOICE}</div>
+      <div><div class="t1">${esc(m.call)}</div><div class="t2">${esc(m.duration)}</div></div></div>`;
+  }
+  return `<div class="bubble${t}">${linkify(esc(m.text))}</div>`;
+}
+
+function renderRoom(r, toBottom) {
+  const keep = document.getElementById("chat").scrollTop;
+  document.getElementById("roomTitle").textContent = r.name;
+  const isMedia = m => m.notice || m.link || m.photo !== undefined || m.photos || m.video !== undefined || m.sticker !== undefined;
+  let html = "";
+  r.items.forEach((m, i) => {
+    const mark = EDIT && insertAt === i ? `<div class="ed ins-mark">↓ 여기 위에 새 메시지가 들어가요 <b data-cancel>취소</b></div>` : "";
+    if (m.date) { html += mark + `<div class="date" data-i="${i}"><span>${CAL} ${esc(m.date)}</span></div>`; return; }
+    const prev = r.items[i - 1], next = r.items[i + 1];
+    const same = (a, b) => a && b && a.from && b.from && a.from === b.from && a.time === b.time;
+    const first = !same(prev, m), last = !same(m, next);
+    const side = m.from === "me" ? "me" : "them";
+    const left = side === "them" ? (first ? avatarHTML(r) : `<div class="av-gap"></div>`) : "";
+    const name = side === "them" && first ? `<div class="name">${esc(r.name)}</div>` : "";
+    const unread = m.unread ? `<span class="unread">${m.unread}</span>` : "";
+    const meta = (last || m.unread) ? `<div class="meta">${unread}${last ? `<span class="time">${esc(m.time)}</span>` : ""}</div>` : "";
+    html += mark + `<div class="row ${side}${first ? " first" : ""}" data-i="${i}">${left}<div class="col">${name}
+      <div class="line">${bubbleHTML(m, first && !isMedia(m))}${meta}</div></div></div>`;
+  });
+  const chat = document.getElementById("chat");
+  chat.innerHTML = html;
+  renderNotice(r);
+  if (!EDIT) chat.querySelectorAll(".ncard").forEach(el => el.onclick = () => openNotice(r));
+  if (EDIT) chat.querySelectorAll("img[data-path]").forEach(im => im.onerror = () => {
+    const box = document.createElement("div"); box.className = "missing";
+    box.innerHTML = `<b>사진 연결 필요</b><span>${esc(im.dataset.path.split("/").pop())}</span>`;
+    im.replaceWith(box); });
+  chat.querySelectorAll(".video").forEach(v => v.onclick = e => {
+    if (EDIT) return;
+    if (!v.dataset.src) return;
+    const pl = document.getElementById("vplayer"); pl.src = v.dataset.src;
+    document.getElementById("viewer").classList.add("on"); pl.play().catch(() => {});
+  });
+  if (EDIT) {
+    chat.querySelectorAll("[data-i]").forEach(el => el.onclick = () => {
+      const j = +el.dataset.i;
+      if (moving !== null) { const from = moving; moving = null; if (j !== from) { const [x] = r.items.splice(from, 1); r.items.splice(j > from ? j - 1 : j, 0, x); } try { localStorage.setItem(KEY, JSON.stringify(DATA)); } catch (e) {} renderRoom(r); return; }
+      openMsgMenu(j); });
+    if (moving !== null) { const el = chat.querySelector(`[data-i="${moving}"]`); if (el) el.classList.add("moving"); }
+    chat.querySelectorAll(".row .av, .row .name").forEach(el => el.onclick = e => { e.stopPropagation(); if (window.__roomSettings) window.__roomSettings(); });
+    const c = chat.querySelector("[data-cancel]"); if (c) c.onclick = e => { e.stopPropagation(); insertAt = null; renderRoom(current); if (window.__syncTime) window.__syncTime(); };
+  }
+  if (toBottom) requestAnimationFrame(() => { chat.scrollTop = chat.scrollHeight }); else chat.scrollTop = keep;
+}
+
+function route() {
+  const id = ONLY || location.hash.slice(1);
+  const r = DATA.rooms.find(x => x.id === id);
+  const phone = document.getElementById("phone");
+  current = r || null; insertAt = null;
+  if (r) { renderRoom(r, true); phone.classList.add("in-room"); document.title = r.name; }
+  else if (!ONLY) { phone.classList.remove("in-room"); document.title = "채팅"; renderList(); }
+}
+document.getElementById("back").onclick = () => { if (!ONLY) location.hash = ""; };
+document.getElementById("vclose").onclick = () => { const pl = document.getElementById("vplayer"); pl.pause(); document.getElementById("viewer").classList.remove("on") };
+document.getElementById("nback").onclick = () => document.getElementById("nview").classList.remove("on");
+document.getElementById("zclose").onclick = () => document.getElementById("zoom").classList.remove("on");
+document.getElementById("zimg").onclick = () => document.getElementById("zoom").classList.toggle("big");
+window.addEventListener("hashchange", route);
+renderList(); route();
+
+/* ===================== 편집 기능 ===================== */
+if (EDIT) {
+  document.body.classList.add("editing");
+  let canStore = false; try { localStorage.setItem("kkt-test", "1"); localStorage.removeItem("kkt-test"); canStore = true; } catch (e) {}
+  if (!canStore) { const w = document.createElement("div"); w.className = "ed ed-warn";
+    w.textContent = "⚠ 이 화면에서는 입력한 내용이 저장되지 않아요. 파일을 내려받아 크롬으로 직접 열어 주세요.";
+    document.getElementById("room").prepend(w); }
+  const $ = id => document.getElementById(id);
+  const save = (pin) => { try {
+      const js = JSON.stringify(DATA); localStorage.setItem(KEY, js);
+      let h = []; try { h = JSON.parse(localStorage.getItem(KEY + "-hist") || "[]"); } catch (e) {}
+      const now = Date.now(); if (!h.length || pin || h[h.length - 1].pin || now - h[h.length - 1].t > 60000) h.push(pin ? { t: now, d: js, pin: 1 } : { t: now, d: js }); else h[h.length - 1] = { t: now, d: js };
+      while (h.length > 20) h.shift(); localStorage.setItem(KEY + "-hist", JSON.stringify(h));
+    } catch (e) { toast("브라우저 저장 공간이 부족해요") } };
+  const refresh = (toBottom) => { save(); if (current) renderRoom(current, toBottom === true); renderList(); if (window.__syncTime) window.__syncTime(); if (typeof updateBanner === "function") updateBanner(); };
+  const toast = t => { const el = $("edToast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 1800); };
+  const timeBefore = idx => { if (!current) return "오후 12:00"; const arr = current.items.slice(0, idx === null ? undefined : idx); const m = [...arr].reverse().find(x => x.time); return m ? m.time : "오후 12:00"; };
+  const lastTime = () => timeBefore(insertAt);
+  const syncTime = () => { $("edTime").value = fromKT(lastTime()); };
+  syncTime(); window.__syncTime = syncTime;
+
+  function setSender(s) { sender = s; const b = $("edWho"); b.textContent = s === "me" ? "나" : (current ? current.name : "상대"); b.className = "ed-who " + s; }
+  $("edWho").onclick = () => setSender(sender === "me" ? "them" : "me");
+  setSender("me");
+
+  function add(msg) {
+    if (!current) return;
+    if (!msg.date) msg = Object.assign({ from: sender, time: toKT($("edTime").value) || lastTime() }, msg);
+    const atEnd = insertAt === null;
+    if (atEnd) current.items.push(msg);
+    else { current.items.splice(insertAt, 0, msg); insertAt++; }
+    refresh(atEnd);
+  }
+  const txt = $("edText");
+  function send() { const v = txt.value.replace(/\s+$/, ""); if (!v) return; add({ text: v }); txt.value = ""; txt.style.height = ""; txt.focus(); }
+  $("edSend").onclick = send;
+  txt.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
+  txt.addEventListener("input", () => { txt.style.height = "auto"; txt.style.height = Math.min(txt.scrollHeight, 110) + "px"; });
+
+  /* 시트 / 폼 */
+  function sheet(title, actions) {
+    $("edSheetTitle").textContent = title;
+    $("edSheetBody").innerHTML = actions.map((a, i) => `<button data-k="${i}" class="${a.danger ? "danger" : ""}">${a.label}</button>`).join("") + `<button data-k="x" class="cancel">닫기</button>`;
+    $("edSheet").classList.add("on");
+    $("edSheetBody").querySelectorAll("button").forEach(b => b.onclick = () => { $("edSheet").classList.remove("on"); if (b.dataset.k !== "x") actions[+b.dataset.k].run(); });
+  }
+  function form(title, fields, onOk) {
+    $("edFormTitle").textContent = title;
+    $("edFormBody").innerHTML = fields.map((f, i) => f.type === "textarea"
+      ? `<label>${f.label}<textarea data-f="${i}" rows="3">${esc(f.value)}</textarea></label>`
+      : f.type === "file"
+      ? `<label>${f.label}<input type="file" data-f="${i}" accept="${f.accept}"${f.multiple ? " multiple" : ""}><small>${f.hint || ""}</small></label>`
+      : f.type === "choice"
+      ? `<div class="choice" data-f="${i}">${f.label}<div>${f.options.map((o, k) => `<label><input type="radio" name="c${i}" value="${o}"${k === 0 ? " checked" : ""}> ${o}</label>`).join("")}</div></div>`
+      : f.type === "time"
+      ? `<label>${f.label}<input type="time" data-f="${i}" value="${fromKT(f.value)}"></label>`
+      : f.type === "date"
+      ? `<label>${f.label}<input type="date" data-f="${i}" value="${fromKD(f.value)}"></label>`
+      : `<label>${f.label}<input data-f="${i}" value="${esc(f.value)}" placeholder="${esc(f.ph || "")}"></label>`).join("");
+    $("edForm").classList.add("on");
+    $("edFormOk").onclick = () => {
+      const vals = fields.map((f, i) => { const el = $("edFormBody").querySelector(`[data-f="${i}"]`); return f.type === "file" ? (f.multiple ? [...el.files] : (el.files[0] || null)) : f.type === "choice" ? el.querySelector("input:checked").value : f.type === "time" ? (toKT(el.value) || f.value) : f.type === "date" ? (toKD(el.value) || f.value) : el.value; });
+      $("edForm").classList.remove("on"); onOk(vals);
+    };
+    $("edFormCancel").onclick = () => $("edForm").classList.remove("on");
+  }
+  /* ---- 사진·영상 파일을 브라우저에 보관 (새 버전 파일을 열어도 유지) ---- */
+  const NFC = x => (x || "").normalize("NFC");
+  const idb = new Promise(res => { try { const q = indexedDB.open("kkt-media", 1); q.onupgradeneeded = () => q.result.createObjectStore("files"); q.onsuccess = () => res(q.result); q.onerror = () => res(null); } catch (e) { res(null); } });
+  const idbPut = (k, v) => idb.then(db => db && new Promise(r => { const t = db.transaction("files", "readwrite"); t.objectStore("files").put(v, NFC(k)); t.oncomplete = r; t.onerror = r; }));
+  const idbAll = () => idb.then(db => db ? new Promise(r => { const out = {}; const c = db.transaction("files").objectStore("files").openCursor(); c.onsuccess = () => { const x = c.result; if (x) { out[x.key] = x.value; x.continue(); } else r(out); }; c.onerror = () => r(out); }) : {});
+  let STORE = {};
+  function fileToPath(file, folder) { const p = folder + "/" + file.name.normalize("NFC"); PREVIEW[p] = URL.createObjectURL(file); STORE[NFC(p)] = file; idbPut(p, file); return p; }
+  function allPaths() { const out = []; DATA.rooms.filter(r => !ONLY || r.id === ONLY).forEach(r => { if (r.avatar) out.push(r.avatar); if (r.notice && r.notice.photo) out.push(r.notice.photo); r.items.forEach(m => { if (m.link && m.link.thumb) out.push(m.link.thumb); if (m.photo) out.push(m.photo); (m.photos || []).forEach(x => x && out.push(x)); if (m.video) out.push(m.video); if (m.poster) out.push(m.poster); }); }); return [...new Set(out)]; }
+  function missingPaths() { return allPaths().filter(p => !PREVIEW[p]); }
+  function updateBanner() {
+    let bn = $("edBanner"); const miss = missingPaths();
+    if (!miss.length) { if (bn) bn.remove(); return; }
+    if (!bn) { bn = document.createElement("div"); bn.id = "edBanner"; bn.className = "ed ed-banner"; document.getElementById("room").insertBefore(bn, document.getElementById("chat")); }
+    bn.innerHTML = `사진·영상 ${miss.length}개가 연결되지 않았어요 <button id="edLinkBtn">파일 한 번에 연결</button>`;
+    $("edLinkBtn").onclick = linkFiles;
+  }
+  function linkFiles() {
+    const inp = document.createElement("input"); inp.type = "file"; inp.multiple = true; inp.accept = "image/*,video/*";
+    inp.onchange = () => {
+      const byName = {}; [...inp.files].forEach(f => byName[NFC(f.name)] = f);
+      let ok = 0; allPaths().forEach(p => { const f = byName[NFC(p.split("/").pop())]; if (f) { PREVIEW[p] = URL.createObjectURL(f); STORE[NFC(p)] = f; idbPut(p, f); ok++; } });
+      const left = missingPaths().length;
+      renderRoom(current); updateBanner();
+      toast(left ? `${ok}개 연결, ${left}개는 같은 이름 파일을 못 찾았어요` : `${ok}개 모두 연결했어요`);
+    };
+    inp.click();
+  }
+  if (ASK_UPDATE) setTimeout(() => sheet("이 파일에는 Claude가 반영한 새 수정본이 들어 있어요. 불러올까요? 지금 브라우저에 있던 작업은 '예전 저장 시점'에 보관돼요.", [
+    { label: "새 수정본 불러오기", run: () => { save(true); DATA = JSON.parse(JSON.stringify(FILEDATA)); current = DATA.rooms.find(r => r.id === (ONLY || location.hash.slice(1))); refresh(); toast("새 수정본을 불러왔어요"); } },
+    { label: "지금 작업 그대로 쓰기", run: () => { DATA.fixId = FILEDATA.fixId; save(); } }]), 300);
+  idbAll().then(all => {
+    allPaths().forEach(p => { const b = all[NFC(p)]; if (b) { PREVIEW[p] = URL.createObjectURL(b); STORE[NFC(p)] = b; } });
+    if (current) renderRoom(current); updateBanner();
+  });
+
+
+  $("edPlus").onclick = () => sheet("추가하기", [
+    { label: "사진", run: () => form("사진 보내기", [
+        { type: "file", multiple: true, label: "사진 파일 (여러 장 선택 가능)", accept: "image/*", hint: "파일은 이 HTML 옆 images 폴더에 같은 이름으로 넣어 두세요" },
+        { type: "choice", label: "여러 장일 때", options: ["묶어 보내기", "개별 보내기"] }], ([fs, how]) => {
+        if (!fs.length) { add({ photo: "" }); return; }
+        const paths = fs.map(f => fileToPath(f, "images"));
+        if (paths.length === 1) add({ photo: paths[0] });
+        else if (how === "묶어 보내기") add({ photos: paths });
+        else paths.forEach(pth => add({ photo: pth }));
+      }) },
+    { label: "동영상", run: () => form("동영상 보내기", [
+        { type: "file", label: "동영상 파일", accept: "video/*", hint: "videos 폴더에 같은 이름으로 넣어 두세요" },
+        { label: "재생 시간", value: "0:15", ph: "0:15" }], ([f, len]) => {
+        const msg = { video: f ? fileToPath(f, "videos") : "", poster: "", length: len };
+        if (f) { const v = document.createElement("video"); v.preload = "metadata"; v.src = PREVIEW[msg.video];
+          v.onloadedmetadata = () => { if (!len || len === "0:15") { const s = Math.round(v.duration); msg.length = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); refresh(); } }; }
+        add(msg); }) },
+    { label: "이모티콘", run: () => form("이모티콘", [{ label: "이모티콘 (이모지 하나)", value: "🐶" }], ([e]) => e && add({ sticker: e })) },
+    { label: "페이스톡 (통화함)", run: () => form("페이스톡", [{ label: "통화 시간", value: "12:34", ph: "12:34" }], ([d]) => add({ call: "페이스톡", duration: d })) },
+    { label: "페이스톡 (취소)", run: () => add({ call: "페이스톡", duration: "취소" }) },
+    { label: "페이스톡 (부재중)", run: () => add({ call: "페이스톡", duration: "부재중" }) },
+    { label: "링크 미리보기 카드", run: () => form("링크 카드", [{ label: "제목", value: "" }, { type: "textarea", label: "설명", value: "" }, { label: "사이트 주소 (표시만 됨)", value: "" }, { type: "file", label: "썸네일 사진 (선택)", accept: "image/*" }], ([t, ds, dm, f]) => add({ link: { title: t, desc: ds, domain: dm, thumb: f ? fileToPath(f, "images") : "" } })) },
+    { label: "공지 카드 (공지 올렸다는 표시)", run: () => { add({ notice: 1 }); if (!current.notice) editNotice(current); } },
+    { label: "공지 글·사진·댓글 수정", run: () => editNotice(current) },
+    { label: "날짜선", run: () => addDateLine() },
+    { label: "상대 프로필 사진·이름 바꾸기", run: roomSettings },
+    { label: "사진·영상 파일 한 번에 연결", run: linkFiles },
+    { label: "예전 저장 시점으로 되돌리기", run: () => {
+        let h = []; try { h = JSON.parse(localStorage.getItem(KEY + "-hist") || "[]"); } catch (e) {}
+        if (!h.length) { toast("보관된 시점이 아직 없어요"); return; }
+        const fmt = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`; };
+        sheet("어느 시점으로 되돌릴까요? (지금 상태도 기록에 남아요)", h.slice().reverse().map(x => ({ label: fmt(x.t) + " 저장본", run: () => { DATA = JSON.parse(x.d); current = DATA.rooms.find(r => r.id === (ONLY || location.hash.slice(1))); refresh(); toast(fmt(x.t) + " 시점으로 되돌렸어요"); } })));
+      } },
+    { label: "백업 파일(.json) 불러오기", run: () => { const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".json,application/json";
+        inp.onchange = async () => { try { DATA = JSON.parse(await inp.files[0].text()); current = DATA.rooms.find(r => r.id === (ONLY || location.hash.slice(1))); refresh(); toast("백업을 불러왔어요"); } catch (e) { toast("백업 파일을 읽지 못했어요"); } }; inp.click(); } },
+    { label: "완성본 html에서 내용 불러오기", run: () => { const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".html,text/html";
+        inp.onchange = async () => { try { const t = await inp.files[0].text(); const d = new DOMParser().parseFromString(t, "text/html").getElementById("data"); DATA = JSON.parse(d.textContent); current = DATA.rooms.find(r => r.id === (ONLY || location.hash.slice(1))); refresh(); toast("완성본에서 내용을 불러왔어요"); } catch (e) { toast("그 파일에서 내용을 찾지 못했어요"); } }; inp.click(); } },
+  ]);
+
+  function guessDate() { const arr = current.items.slice(0, insertAt === null ? undefined : insertAt); const d = [...arr].reverse().find(x => x.date); return d ? d.date : "2026년 8월 1일 토요일"; }
+  function addDateLine() { form("날짜선", [{ type: "date", label: "날짜 (달력에서 선택)", value: guessDate() }], ([d]) => { if (d) add({ date: d }); }); }
+  function sortByTime() {
+    const it = current.items, secs = []; let cur = { head: null, msgs: [] };
+    it.forEach(m => { if (m.date) { secs.push(cur); cur = { head: m, msgs: [] }; } else cur.msgs.push(m); });
+    secs.push(cur);
+    const mins = m => { const t = fromKT(m.time); return t ? (+t.slice(0, 2)) * 60 + (+t.slice(3)) : -1; };
+    secs.forEach(sc => sc.msgs = sc.msgs.map((m, k) => [m, k]).sort((a, b) => (mins(a[0]) - mins(b[0])) || (a[1] - b[1])).map(x => x[0]));
+    const head = secs.shift();
+    secs.sort((a, b) => fromKD(a.head.date).localeCompare(fromKD(b.head.date)));
+    current.items = [...head.msgs, ...secs.flatMap(sc => [sc.head, ...sc.msgs])];
+    refresh(); toast("날짜·시간 순서로 정리했어요");
+  }
+  $("edSort").onclick = () => sheet("날짜선 순서대로, 같은 날 안에서는 시간 순서대로 정리할까요?", [{ label: "정리하기", run: sortByTime }]);
+
+  window.__roomSettings = () => roomSettings();
+  $("roomTitle").onclick = () => roomSettings();
+  function roomSettings() {
+    const r = current;
+    form("상대 프로필·이름 바꾸기", [
+      { label: "이름 (대화방 제목·이름표)", value: r.name },
+      { type: "file", label: "프로필 사진 (바꿀 때만)", accept: "image/*", hint: "images 폴더에 같은 이름으로 넣어 두세요" },
+      { label: "채팅 목록 날짜", value: r.listDate },
+      { label: "상단 시계", value: DATA.clock },
+    ], ([name, f, ld, clock]) => {
+      r.name = name || r.name; if (f) r.avatar = fileToPath(f, "images"); r.listDate = ld; DATA.clock = clock || DATA.clock;
+      document.querySelectorAll("[data-status] span:first-child").forEach(s => s.textContent = DATA.clock);
+      setSender(sender); refresh();
+    });
+  }
+
+  function editNotice(r) {
+    const n = r.notice || (r.notice = { from: "them", time: "", title: "공지", text: "", photo: "", comments: [] });
+    const cs = n.comments || (n.comments = []);
+    const fields = [
+      { label: "제목", value: n.title },
+      { label: "올린 시각 (예: 8월 10일 오후 10:10)", value: n.time },
+      { type: "choice", label: "올린 사람", options: n.from === "me" ? ["나", "상대"] : ["상대", "나"] },
+      { type: "file", label: "사진 (바꿀 때만)", accept: "image/*", hint: "images 폴더에 같은 이름으로 넣어 두세요" },
+      { type: "textarea", label: "본문 (선택)", value: n.text || "" },
+    ];
+    cs.forEach((c, k) => { fields.push({ type: "textarea", label: `댓글 ${k + 1} (${c.from === "me" ? "나" : "상대"}) · 비우면 삭제`, value: c.text }); fields.push({ label: `댓글 ${k + 1} 시각`, value: c.time }); });
+    fields.push({ type: "textarea", label: "새 댓글 추가 (선택 · 내가 쓴 댓글)", value: "" });
+    form("공지 수정", fields, v => {
+      n.title = v[0] || n.title; n.time = v[1]; n.from = v[2] === "나" ? "me" : "them";
+      if (v[3]) n.photo = fileToPath(v[3], "images"); n.text = v[4];
+      const nc = []; cs.forEach((c, k) => { const t = v[5 + k * 2]; if (t && t.trim()) nc.push({ from: c.from, time: v[6 + k * 2], text: t }); });
+      const extra = v[5 + cs.length * 2]; if (extra && extra.trim()) nc.push({ from: "me", time: n.time, text: extra });
+      n.comments = nc; refresh();
+    });
+  }
+  function openMsgMenu(i) {
+    const r = current, m = r.items[i];
+    const acts = [];
+    if (m.date) acts.push({ label: "날짜 수정", run: () => form("날짜선", [{ type: "date", label: "날짜", value: m.date }], ([d]) => { m.date = d; refresh(); }) });
+    else {
+      if (m.link) { acts.push({ label: "링크 카드 수정", run: () => form("링크 카드", [{ label: "제목", value: m.link.title }, { type: "textarea", label: "설명", value: m.link.desc || "" }, { label: "사이트 주소 (표시만 됨)", value: m.link.domain }, { type: "file", label: "썸네일 사진 (바꿀 때만)", accept: "image/*" }, { type: "time", label: "시간", value: m.time }], ([t, ds, dm, f, tm]) => { m.link.title = t; m.link.desc = ds; m.link.domain = dm; if (f) m.link.thumb = fileToPath(f, "images"); m.time = tm; refresh(); }) }); }
+      else if (m.notice) { acts.push({ label: "공지 보기", run: () => openNotice(r) }); acts.push({ label: "공지 글·사진·댓글 수정", run: () => editNotice(r) }); }
+      else if (m.text !== undefined) acts.push({ label: "내용·시간 수정", run: () => form("메시지 수정", [{ type: "textarea", label: "내용", value: m.text }, { type: "time", label: "시간", value: m.time }], ([t, tm]) => { m.text = t; m.time = tm; refresh(); }) });
+      else if (m.call) acts.push({ label: "통화·시간 수정", run: () => form("페이스톡 수정", [{ label: "통화 시간 (또는 취소/부재중)", value: m.duration }, { type: "time", label: "시간", value: m.time }], ([d, tm]) => { m.duration = d; m.time = tm; refresh(); }) });
+      else if (m.photo !== undefined) acts.push({ label: "사진·시간 바꾸기", run: () => form("사진", [{ type: "file", label: "사진 파일 (바꿀 때만)", accept: "image/*" }, { type: "time", label: "시간", value: m.time }], ([f, tm]) => { if (f) m.photo = fileToPath(f, "images"); m.time = tm; refresh(); }) });
+      else if (m.sticker !== undefined) acts.push({ label: "이모티콘·시간 수정", run: () => form("이모티콘", [{ label: "이모티콘", value: m.sticker }, { type: "time", label: "시간", value: m.time }], ([e, tm]) => { m.sticker = e; m.time = tm; refresh(); }) });
+      else if (m.photos) {
+        acts.push({ label: "묶음 사진·시간 바꾸기", run: () => form("묶음 사진", [{ type: "file", multiple: true, label: "사진 파일들 (바꿀 때만, 순서대로 선택)", accept: "image/*" }, { type: "time", label: "시간", value: m.time }], ([fs, tm]) => { if (fs.length) { m.photos = fs.map(f => fileToPath(f, "images")); delete m.labels; } m.time = tm; refresh(); }) });
+        acts.push({ label: "개별 사진으로 풀기", run: () => { const parts = m.photos.map((ph, k) => { const o = { from: m.from, time: m.time, photo: ph }; if (m.labels && m.labels[k]) o.label = m.labels[k]; return o; }); r.items.splice(i, 1, ...parts); refresh(); } });
+      }
+      else if (m.video !== undefined) acts.push({ label: "동영상·시간 바꾸기", run: () => form("동영상", [{ type: "file", label: "동영상 파일 (바꿀 때만)", accept: "video/*" }, { type: "file", label: "썸네일 사진 (선택)", accept: "image/*" }, { label: "재생 시간", value: m.length }, { type: "time", label: "시간", value: m.time }], ([f, pf, len, tm]) => { if (f) m.video = fileToPath(f, "videos"); if (pf) m.poster = fileToPath(pf, "images"); m.length = len; m.time = tm; refresh(); }) });
+      const nx = r.items[i + 1];
+      if ((m.photo !== undefined || m.photos) && nx && nx.from === m.from && (nx.photo !== undefined || nx.photos))
+        acts.push({ label: "바로 아래 사진과 묶기", run: () => {
+          const ph = x => x.photos ? x.photos : [x.photo], lb = x => x.photos ? (x.labels || x.photos.map(() => "")) : [x.label || ""];
+          const g = { from: m.from, time: m.time, photos: [...ph(m), ...ph(nx)], labels: [...lb(m), ...lb(nx)] };
+          if (m.unread) g.unread = m.unread;
+          r.items.splice(i, 2, g); refresh(); } });
+      acts.push({ label: m.from === "me" ? "상대가 보낸 걸로 바꾸기" : "내가 보낸 걸로 바꾸기", run: () => { m.from = m.from === "me" ? "them" : "me"; refresh(); } });
+      if (m.from === "me") acts.push({ label: m.unread ? "안 읽음 '1' 끄기" : "안 읽음 '1' 켜기", run: () => { if (m.unread) delete m.unread; else m.unread = 1; refresh(); } });
+    }
+    acts.push({ label: "이 위에 새로 끼워 넣기", run: () => { insertAt = i; renderRoom(r); syncTime(); toast("입력하면 표시한 자리에 들어가요"); } });
+    acts.push({ label: "이 위에 날짜선 넣기", run: () => { insertAt = i; addDateLine(); } });
+    acts.push({ label: "다른 위치로 옮기기", run: () => { moving = i; renderRoom(r); toast("옮길 자리 바로 아래 말풍선(또는 날짜선)을 누르세요"); } });
+    acts.push({ label: "위로 옮기기", run: () => { if (i > 0) { [r.items[i - 1], r.items[i]] = [r.items[i], r.items[i - 1]]; refresh(); } } });
+    acts.push({ label: "아래로 옮기기", run: () => { if (i < r.items.length - 1) { [r.items[i + 1], r.items[i]] = [r.items[i], r.items[i + 1]]; refresh(); } } });
+    acts.push({ label: "삭제", danger: true, run: () => { r.items.splice(i, 1); refresh(); } });
+    sheet(m.date ? "날짜선" : (m.text ? m.text.slice(0, 24) : "메시지"), acts);
+  }
+
+  $("edExport").onclick = () => {
+    const clone = document.documentElement.cloneNode(true);
+    clone.querySelectorAll(".ed").forEach(e => e.remove());
+    clone.querySelector("body").classList.remove("editing");
+    clone.querySelector("#phone").classList.remove("in-room");
+    clone.querySelector("#chat").innerHTML = ""; clone.querySelector("#rooms").innerHTML = "";
+    clone.querySelector("#nview").classList.remove("on"); clone.querySelector("#nbody").innerHTML = ""; clone.querySelector("#zoom").classList.remove("on", "big"); clone.querySelector("#nbar").innerHTML = ""; clone.querySelector("#nbar").classList.remove("on");
+    clone.querySelectorAll("[data-status]").forEach(e => e.innerHTML = "");
+    clone.querySelector("#data").textContent = JSON.stringify(DATA, null, 1).replace(/</g, "\\u003c");
+    const app = clone.querySelector("#app"); app.textContent = app.textContent.replace("const EDIT = true;", "const EDIT = false;");
+    const html = "<!DOCTYPE html>\n" + clone.outerHTML;
+    const dl = (blob, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); };
+    const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
+    s.onload = async () => {
+      const zip = new JSZip(); zip.file("index.html", html);
+      allPaths().forEach(p => { const f = STORE[NFC(p)]; if (f) zip.file(p, f); });
+      dl(await zip.generateAsync({ type: "blob" }), (ONLY || "chat") + "-완성본.zip");
+      const miss = missingPaths().length;
+      toast(miss ? `완성본 zip을 받았어요 (연결 안 된 파일 ${miss}개는 빠졌어요)` : "index.html과 사진 폴더가 든 zip을 받았어요");
+    };
+    s.onerror = () => { dl(new Blob([html], { type: "text/html" }), "index.html"); toast("zip을 못 만들어 index.html만 받았어요. images 폴더는 따로 넣어 주세요"); };
+    document.head.appendChild(s);
+  };
+  $("edBackup").onclick = () => {
+    const blob = new Blob([JSON.stringify(DATA, null, 1)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "chat-backup-" + (ONLY || "all") + ".json"; a.click();
+  };
+  $("edReset").onclick = () => sheet("처음 상태로 되돌릴까요? 이 브라우저에서 입력한 내용이 지워져요", [
+    { label: "되돌리기", danger: true, run: () => { try { localStorage.removeItem(KEY) } catch (e) {} location.reload(); } }]);
+}
+</script>
+
+
+</body></html>

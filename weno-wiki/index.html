@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>웨노</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* VOICE: 팬들이 공들여 쓴 위키 인물 문서 — 건조한 백과사전 말투, 각주에서만 농담
+   IDEA: 모바일 위키 문서. 분홍 프로필 표, 목차 상자, 화살표 달린 번호 문단과 [편집], 떠 있는 이동 버튼
+   PICTURE: 첫 화면은 제목, 분류, 안내 틀, 프로필 표
+   COLOUR and TYPE: 흰 바탕, 링크 파랑, 프로필 표만 분홍, Pretendard
+   LAYOUT: 한 단 문서, 최대 900px */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1d20);--ink:light-dark(#212529,#e4e4e4);--mut:light-dark(#777,#9a9a9a);--ln:light-dark(#ccc,#3b3f44);--ln2:light-dark(#e5e5e5,#2e3236);--a:light-dark(#0275d8,#5eb0ff);--pk:light-dark(#43464b,#34373c);--pk2:light-dark(#eceef0,#26292d);--q:light-dark(#f5f5f5,#25282c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip}
+a{color:var(--a);text-decoration:none}a:hover{text-decoration:underline}
+html{scroll-padding-top:16px;scroll-behavior:smooth}
+.ib .hd,.cvh,.cv th,.cv td.yr{color:#fff}.ib .hd span{opacity:.75}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.wrap{max-width:900px;margin:0 auto;padding:12px 16px 96px}
+</style>
+<script id="photo-data" type="application/json">{"profile": "images/profile.jpg?v=4e17f594", "v1": "images/visual-1.jpg?v=11ac3eb9", "v2": "images/visual-2.jpg?v=8b85099b", "p1": "images/pictorial-1.jpg?v=c280bf9e", "p2": "images/pictorial-2.jpg?v=28b22cfd", "p3": "images/pictorial-3.jpg?v=0b4b224d", "sign": "images/sign.webp?v=04082283", "hw1": "images/hartwell-1.jpg?v=4b169890", "hw2": "images/hartwell-2.jpg?v=714d3490"}</script>
+<style>.slot{position:relative;background:center/cover no-repeat;overflow:hidden}.slot.has{border-style:solid}.ib .ph.slot.has,.ph2.slot.has{aspect-ratio:auto;border:0;background:none}.slot>img{display:block;width:100%;height:auto}.pics .ph2.slot,.pics .ph2.slot.has{aspect-ratio:var(--r,3/4)}.pics .slot>img{height:100%;object-fit:cover;object-position:center top}.pics3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:680px;margin:6px auto 10px}.pics3 .ph2.slot,.pics3 .ph2.slot.has{aspect-ratio:3/4}.pics3 .slot>img{width:100%;height:100%;object-fit:cover;object-position:center top}.pics3 .slot .up{font-size:12px;padding:5px 9px;bottom:6px}.slot.has>span{display:none}.sgslot{max-width:140px;overflow:visible}.sgslot>img{width:auto!important;max-width:100%;max-height:44px}.sgslot .up{position:static;transform:none;display:block;margin-top:4px;min-height:28px;padding:3px 10px;font-size:12px}.slot .up{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);min-height:36px;padding:6px 12px;border:0;border-radius:18px;background:rgba(0,0,0,.6);color:#fff;font:600 13px Pretendard,sans-serif;cursor:pointer;white-space:nowrap}.slot .up:focus-visible{outline:2px solid #fff;outline-offset:2px}.ibed{display:flex;justify-content:center;gap:8px;margin:0 0 8px}.ibed button{min-height:40px;padding:6px 16px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink);font:600 14px Pretendard,sans-serif;cursor:pointer}.ibed button.pri{background:#43464b;border-color:#43464b;color:#fff}.ib td[contenteditable=true]{outline:2px dashed #43464b;outline-offset:-3px;background:var(--q)}</style>
+</head>
+<body>
+<style>
+.wn{font-size:13px;color:var(--mut);padding:6px 0 10px;border-bottom:1px solid var(--ln2)}
+h1{font-size:clamp(28px,7vw,38px);line-height:1.2;margin:14px 0 4px;font-weight:700;letter-spacing:-.5px}
+.meta{font-size:13px;color:var(--mut)}
+.cat{border:1px solid var(--ln);font-size:14px;padding:6px 10px;margin:12px 0}
+.cat b{margin-right:4px}
+.notice{border:1px solid var(--ln);padding:7px 12px;margin:6px 0;font-size:14.5px;display:flex;gap:12px;align-items:flex-start}
+.notice .ic{flex:none;width:28px;height:28px;border-radius:50%;background:var(--pk);display:grid;place-items:center;font-weight:800;color:#fff}
+.ib{width:100%;max-width:520px;border:3px solid var(--pk);border-collapse:collapse;margin:10px auto 6px;font-size:14.5px}
+.ib th,.ib td{border:1px solid var(--pk2);padding:5px 10px;text-align:left;vertical-align:middle}
+.ib .hd{background:var(--pk);text-align:center;padding:14px 10px}
+.ib .hd b{display:block;font-size:22px;line-height:1.2}.ib .hd span{font-size:14px;opacity:.8}
+.ib th{background:var(--pk2);width:34%;font-weight:700;text-align:center;white-space:nowrap}
+.ib .blank{color:var(--mut);font-size:14px}
+.ib .ph{width:min(100%,300px);aspect-ratio:3/4;margin:0 auto 10px;border:2px dashed rgba(255,255,255,.55);display:grid;place-items:center;font-size:13px;color:#fff;opacity:.8}
+.ib .sg{width:96px;height:auto;color:var(--ink);display:block}
+.ib .sig{font-family:"Brush Script MT","Segoe Script",cursive;font-size:30px;line-height:1;color:var(--mut)}
+</style>
+<div class="wrap">
+<div class="wn">닉쭈위키</div>
+<h1>웨노</h1>
+<div class="meta">최근 수정 시각: 2027-01-02 01:17:47</div>
+<div class="cat"><b>분류:</b> <a href="#">원나잇 신드롬/등장인물</a> | <a href="#">대만 출신 인물</a> | <a href="#">래퍼</a> | <a href="#">싱어송라이터</a></div>
+<div class="notice"><span class="ic">!</span><div>이 문서에 「원나잇 신드롬」의 <b>결말</b>에 대한 내용이 포함되어 있습니다.</div></div>
+<div class="notice"><span class="ic">!</span><div>이 문서에는 <b>비연예인</b>과 관련된 내용이 포함되어 있습니다. 비연예인의 실명, 사진, 직장 등 개인정보를 기재하지 마십시오.</div></div>
+
+<table class="ib">
+<tr><td class="hd" colspan="2"><div class="ph slot" data-slot="profile"><span>프로필 사진</span></div><b>웨노</b><span>WENO</span></td></tr>
+<tr><th>본명</th><td>王奕翔 (왕이샹, Wang I-hsiang)</td></tr>
+<tr><th>영문명</th><td>Nicholas Wang (니콜라스 왕)</td></tr>
+<tr><th>출생</th><td>2002년 7월 9일 (24세)</td></tr>
+<tr><th>국적</th><td>🇹🇼 대만</td></tr>
+<tr><th>신체</th><td>179cm｜70kg｜O형｜280mm</td></tr>
+<tr><th>학력</th><td>리린초등학교(麗林國小) (졸업)<br>린커우중학교(林口國中) (졸업)<br>린커우고등학교(林口高級中) (전학)<br>서울 소재 고등학교 (졸업 · 학교명 비공개)</td></tr>
+<tr><th>가족</th><td>부모님, 누나</td></tr>
+<tr><th>소속사</th><td>HIDEOUT RECORDS</td></tr>
+<tr><th>데뷔</th><td>2020년 힙합 서바이벌 「16 BARS」</td></tr>
+<tr><th>MBTI</th><td>ESFP</td></tr>
+<tr><th>서명</th><td><div class="slot sgslot" data-slot="sign"><span><svg class="sg" viewBox="0 0 220 80" aria-label="웨노 서명"><path d="M8 30c6 22 10 34 16 34 7 0 10-26 14-26 5 0 6 24 13 24 8 0 14-30 22-44M78 46c10 2 22-6 20-12-2-5-12-2-14 8-3 12 6 18 18 10M112 58c4-10 8-18 12-18 4 0 2 14 6 14 5 0 9-16 16-16 9 0 10 18 2 20-8 2-10-8-3-14M150 62c20-4 40-12 62-30" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></td></tr>
+</table>
+
+<style>
+.toc{border:1px solid var(--ln);padding:10px 18px 12px;margin:14px 0;display:inline-block;min-width:min(100%,320px);max-width:100%}
+.toc>summary{list-style:none;cursor:pointer;font-size:22px;display:flex;justify-content:space-between;align-items:center;gap:40px}
+.toc>summary::-webkit-details-marker{display:none}
+.chev{width:18px;height:18px;flex:none;transition:transform .15s}
+details:not([open])>summary .chev{transform:rotate(-90deg)}
+.toc ol{list-style:none;margin:6px 0 0;padding:0;font-size:15.5px;line-height:1.75}.toc ol ol{padding-left:22px;margin-top:0}
+.toc .no{color:var(--a)}
+details.h>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--ln);padding:12px 0 5px;margin-bottom:6px}
+details.h>summary::-webkit-details-marker{display:none}
+details.h>summary .tt{font-weight:700;line-height:1.3}
+details.h>summary .no{color:var(--a)}
+details.h>summary .ed{margin-left:auto;font-size:14px;font-weight:600;align-self:flex-start;padding-top:4px;white-space:nowrap}
+.l1>summary .tt{font-size:clamp(24px,6vw,30px)}.l2>summary .tt{font-size:clamp(20px,5vw,24px)}.l3>summary .tt{font-size:clamp(18px,4.4vw,20px)}
+.l3>summary{border-bottom-color:var(--ln2)}
+.bd p{margin:4px 0}
+.cv{margin:6px 0 10px;overflow-x:auto}.cvh{background:var(--pk);text-align:center;font-weight:700;font-size:16px;padding:5px;margin-bottom:0;border:3px solid var(--pk);border-bottom:0}
+.cv table{width:100%;min-width:300px;border-collapse:collapse;border:3px solid var(--pk);font-size:14px;text-align:center;line-height:1.4}
+.cv th{background:var(--pk);padding:4px 5px;border:1px solid var(--pk2)}.cv td{border:1px solid var(--pk2);padding:5px 5px;vertical-align:middle}
+.cv tbody td:first-child{white-space:nowrap}.cv td.yr{background:var(--pk);font-weight:700;font-size:14.5px;padding:3px}.cv td.ref{font-weight:600;font-size:13px;padding:3px}
+.cv .mg{display:flex;align-items:center;justify-content:center;gap:6px;text-align:left}.cv .mg b{display:block;font-size:14.5px;line-height:1.2}.cv .mg small{display:block;font-size:12px;color:var(--mut)}.cv .fl{font-size:17px}
+.cv .hm{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:6px;background:#4caf7d}.cv .hm svg{width:20px;height:20px}
+
+.wt{overflow-x:auto;margin:8px 0}.wt table{border-collapse:collapse;min-width:100%;font-size:14.5px}.wt th,.wt td{border:1px solid var(--ln);padding:7px 10px;text-align:left;vertical-align:top}.wt th{background:var(--q);white-space:nowrap}.wt td.d{white-space:nowrap}
+.pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:680px;margin:6px auto 12px}.pics figure{margin:0;text-align:center}.ph2{aspect-ratio:3/4;border:1px solid var(--ln);background:var(--q);display:grid;place-items:center;color:var(--mut);font-size:14px}.pics figcaption{font-size:13px;color:var(--mut);margin-top:4px}.bd ul{margin:4px 0;padding-left:20px}.bd li{margin:3px 0}
+.bd del{color:var(--mut);text-decoration-thickness:1px}
+.bd li::marker{color:var(--ink)}
+.ly{border:1px dashed var(--ln);border-left:5px solid var(--ln);background:var(--q);padding:8px 12px;margin:6px 0;line-height:1.65}
+.ly .s{font-size:13px;color:var(--mut);margin-bottom:4px}
+.ly .tr{margin-top:8px;padding-top:8px;border-top:1px solid var(--ln2);font-size:14.5px;color:var(--mut)}
+sup.fn{font-size:12px}
+.fns{font-size:14px;border-top:1px solid var(--ln);margin-top:28px;padding-top:12px}
+.fns p{margin:4px 0}
+.fnpop{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--bg);border:1px solid var(--ln);box-shadow:0 6px 24px rgba(0,0,0,.2);padding:12px 40px 12px 14px;font-size:14.5px;z-index:10;display:none}
+.fnpop{max-height:70vh;overflow-y:auto}.wdoc{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:20}.wdoc[hidden]{display:none}.wback{min-height:40px;margin:8px 0 0;padding:6px 14px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--a);font:600 14px Pretendard,sans-serif;cursor:pointer}.fnpop.on{display:block}.bd a.wl{border-bottom:1px dotted currentColor}.fnpop button{position:absolute;right:6px;top:6px;width:32px;height:32px;border:0;background:none;color:var(--ink);font-size:18px;cursor:pointer}
+.fab{position:fixed;right:max(14px,calc(50vw - 470px));bottom:22px;display:flex;flex-direction:column;gap:10px;z-index:9}
+.fab a,.fab .pair{background:var(--bg);border:1px solid var(--ln2);border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.fab a{width:48px;height:48px;display:grid;place-items:center;color:var(--mut)}
+.fab .pair{display:flex;flex-direction:column;overflow:hidden}.fab .pair a{border:0;box-shadow:none;border-radius:0}.fab .pair a+a{border-top:1px solid var(--ln2)}
+.fab svg{width:22px;height:22px}
+.rv{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin-top:22px;cursor:pointer;user-select:none}
+.rv input{width:18px;height:18px}
+.rvk{display:none;font-size:12px;font-weight:700;border:1.5px dashed #b45309;border-radius:4px;padding:1px 6px;margin-left:8px;color:#b45309;vertical-align:middle;white-space:nowrap}
+body.review .rvk{display:inline-block}
+</style>
+<details class="toc" open id="toc"><summary>목차<svg class="chev" viewBox="0 0 20 20"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div id="tocl"></div></details>
+<div id="doc"></div>
+</div>
+<nav class="fab" aria-label="문서 이동"><a href="#toc" aria-label="목차"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="4.5" cy="6" r="1.5" fill="currentColor"/><circle cx="4.5" cy="12" r="1.5" fill="currentColor"/><circle cx="4.5" cy="18" r="1.5" fill="currentColor"/></svg></a><span class="pair"><a href="#" id="up" aria-label="맨 위로"><svg viewBox="0 0 24 24"><path d="M12 20V5M5 11l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></a><a href="#" id="dn" aria-label="맨 아래로"><svg viewBox="0 0 24 24"><path d="M12 4v15M5 13l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></a></span></nav>
+<div class="wdoc" id="wdoc" hidden><div class="wrap"><button type="button" class="wback" id="wback">← 웨노 문서로 돌아가기</button><div id="wdocb"></div></div></div>
+<div class="fnpop" id="pop" role="dialog"><button aria-label="닫기" id="popx">✕</button><div id="poptx"></div></div>
+<script>
+{
+const FN=[];
+const f=t=>{FN.push(t);return `<sup class="fn"><a href="#fn${FN.length}" data-n="${FN.length}">[${FN.length}]</a></sup>`};
+const ly=(s,l,tr)=>`<div class="ly"><div class="s">${s}</div>${l.join('<br>')}${tr?`<div class="tr">${tr.join('<br>')}</div>`:''}</div>`;
+const WCH='<svg class="chev" viewBox="0 0 20 20"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+const WSEC=(lv,no,t,b)=>`<details class="h l${lv}" open><summary>${WCH}<span class="tt"><span class="no">${no}</span> ${t}</span><a class="ed" href="#" onclick="return false">[편집]</a></summary>${b}</details>`;
+const DOCS={
+anon:`<div class="wn">닉쭈위키</div>
+<h1>웨노/열애설 상대</h1>
+<div class="notice"><span class="ic">!</span><div><b>삭제된 문서입니다.</b><br>이 문서는 비연예인의 개인정보 보호를 위한 권리 침해 신고에 따라 삭제되었습니다.</div></div>
+<div class="wt"><table><thead><tr><th>시각</th><th>내역</th></tr></thead><tbody><tr><td class="d">2026-09-12 02:17</td><td>문서 생성</td></tr><tr><td class="d">2026-09-12 02:58</td><td>편집 (+3,412)</td></tr><tr><td class="d">2026-09-12 03:31</td><td>편집 (+1,087)</td></tr><tr><td class="d">2026-09-12 04:06</td><td><b>삭제</b> (권리 침해 신고 처리)</td></tr><tr><td class="d">2026-09-12 04:06</td><td>문서 생성 잠금</td></tr></tbody></table></div>
+<p class="meta">이 문서는 다시 만들 수 없도록 잠겨 있습니다. <a href="#" class="wb">웨노</a> 문서로 돌아가기</p>`,
+sayo:`<div class="wn">닉쭈위키</div>
+<h1>히다카 사요</h1>
+<div class="meta">최근 수정 시각: 2026-12-19 22:40:31</div>
+<div class="cat"><b>분류:</b> <a href="#" onclick="return false">일본의 배우</a> | <a href="#" onclick="return false">일본의 싱어송라이터</a></div>
+<table class="ib"><tr><td class="hd" colspan="2"><b>히다카 사요</b><span>日高 紗代</span></td></tr>
+<tr><th>출생</th><td>2002년</td></tr>
+<tr><th>국적</th><td>🇯🇵 일본</td></tr>
+<tr><th>직업</th><td>배우, 싱어송라이터</td></tr>
+<tr><th>데뷔</th><td>2019년 영화 「透明な夏」</td></tr>
+<tr><th>별명</th><td>스즈란(すずらん, 은방울꽃)</td></tr></table>
+${WSEC(1,'1.','개요','<div class="bd"><p>일본의 배우 겸 싱어송라이터. 고개를 살짝 숙이고 웃는 모습이 은방울꽃을 닮았다고 해서 "스즈란(すずらん)"이라는 별명으로 불린다. 데뷔작 개봉 당시 일본 팬들이 붙인 별명으로, 은방울꽃의 꽃말인 "다시 찾아온 행복"과 함께 지금은 사요를 소개할 때 빠지지 않는다.</p></div>')}
+${WSEC(1,'2.','활동','<div class="bd"><p>2019년 영화 「透明な夏(투명한 여름)」으로 데뷔했다. 2021년 직접 쓴 곡으로 채운 첫 앨범을 내며 가수 활동을 병행하기 시작했다. 2024년부터 지상파 드라마 주연을 연달아 맡고 음료와 화장품 광고를 휩쓸면서, 2025년 당시 일본에서 가장 바쁜 배우 중 한 명으로 꼽혔다.</p></div>')}
+${WSEC(1,'3.','이미지','<div class="bd"><p>동그란 얼굴에 맑은 눈매, 꾸미지 않은 스타일로 일본 여배우 하면 떠오르는 투명한 이미지의 대표 격이다. 노래 역시 어쿠스틱 기타 위주의 잔잔한 곡이 많다.</p></div>')}
+${WSEC(1,'4.','웨노와의 관계',WSEC(2,'4.1.','열애 오보 (2025년 여름)','<div class="bd"><p>도쿄의 한 빌딩 엘리베이터에서 <a href="#" class="wb">웨노</a>와 함께 찍힌 사진이 일본 주간지에 실리며 열애설이 났다. 같은 작곡가와의 미팅이었던 것으로 밝혀졌고, 양측은 같은 날 열애설을 부인했다.</p><p>동그란 얼굴에 맑은 인상이라 웨노의 이상형에 가장 가깝다는 말이 많았던 터라, 한국과 대만 팬들 사이에서는 오보로 밝혀지자 오히려 아쉬워하는 반응이 많았다.</p></div>')+WSEC(2,'4.2.','협업곡 「Upstairs」','<div class="bd"><p>같은 해 가을 두 사람이 함께 부른 「Upstairs」를 발표했다. 엘리베이터 오보를 비튼 제목 때문에 발표 직후부터 화제가 되었다. 모르는 사람과는 피처링을 잘 하지 않는 웨노로서는 드문 경우로, 두 사람 모두 "오보 덕분에 친해졌다"고 말했다.</p></div>')+WSEC(2,'4.3.','짝사랑설','<div class="bd"><p>사요가 웨노를 짝사랑했던 게 아니냐는 루머. 근거로는 2026년 봄 발표한 자작곡 「練習(연습)」의 가사가 꼽힌다.</p>'+ly('「練習」(연습) — 2절',['あなたが一番 素直になれる言葉で','言いたいことがあったのに','覚えたての発音は','もう使い道がないみたい'],['네가 가장 솔직해질 수 있는 언어로','하고 싶은 말이 있었는데','이제 막 익힌 발음은','이제 쓸 데가 없나 봐'])+'<p>사요의 다른 곡들처럼 잔잔한 어쿠스틱 곡이라 발표 당시에는 조용히 지나갔다. 2026년 가을 웨노의 열애설 이후 "네가 가장 솔직해질 수 있는 언어"가 웨노가 속마음을 담을 때만 쓰는 중국어가 아니냐는 해석이 나오면서 일본 스트리밍 차트에 다시 올랐다. 곡에 대해 묻자 사요는 "외국어 공부하다가 쓴 노래예요"라고만 답했다. 웨노는 이 곡에 대해 언급한 적이 없다.</p></div>'))}
+${WSEC(1,'5.','여담','<div class="bd"><ul><li>2026년 가을 일본 토크쇼에서 웨노의 열애설에 대한 질문을 받자 "축하한다는 말은 본인한테 직접 할게요"라며 웃고 넘겨 화제가 되었다.</li><li>한국 커뮤니티에서는 지금도 웨노 열애설 글이 올라오면 "사요였으면 좋았을 텐데"라는 댓글이 빠지지 않는다.</li></ul></div>')}`,komi:`<div class="wn">닉쭈위키</div>
+<h1>오 트리플 코미 포레스트</h1>
+<div class="meta">최근 수정 시각: 2026-12-28 03:12:09</div>
+<div class="cat"><b>분류:</b> <a href="#" onclick="return false">향수</a> | <a href="#" onclick="return false">오피신 유니버셀 불리</a></div>
+<table class="ib"><tr><td class="hd" colspan="2"><b>오 트리플 코미 포레스트</b><span>Eau Triple Komi Forest</span></td></tr>
+<tr><th>브랜드</th><td>오피신 유니버셀 불리<br>Officine Universelle Buly</td></tr>
+<tr><th>라인</th><td>오 트리플 (Eau Triple)</td></tr>
+<tr><th>계열</th><td>그린 · 우디</td></tr>
+<tr><th>주요 노트</th><td>세이지, 바질, 카다멈<br>라벤더, 바이올렛</td></tr>
+<tr><th>제형</th><td>수성 (무알코올)</td></tr></table>
+${WSEC(1,'1.','개요','<div class="bd"><p>프랑스 브랜드 오피신 유니버셀 불리의 수성 향수 라인 \'오 트리플\' 중 하나. 비 온 뒤 소나무 숲을 모티브로 한 그린·우디 계열 향수다.</p></div>')}
+${WSEC(1,'2.','향','<div class="bd"><p>브랜드는 이 향을 큰 나무 그늘 아래를 걷다가 세이지, 바질, 카다멈 같은 차분한 허브와 라벤더, 바이올렛을 만나는 상상의 산책으로 소개한다. 비에 젖은 소나무 숲의 이끼와 미네랄한 느낌이 바탕에 깔린다.</p></div>')}
+${WSEC(1,'3.','특징','<div class="bd"><p>오 트리플 라인은 알코올과 에탄올 없이 물을 베이스로 만든다. 뿌린 직후에도 향이 확 퍼지지 않고 피부 가까이 머무는 편이며, 피부와 머리카락에 모두 쓸 수 있다.</p></div>')}
+${WSEC(1,'4.','웨노','<div class="bd"><p><a href="#" class="wb">웨노</a>가 오래 쓰는 향수로 알려지면서 국내에서 이름이 알려졌다. 웨노 본인은 "예전에 선물 받은 것"이라고만 밝혔다.</p></div>'+WSEC(2,'4.1.','팬덤의 해석','<div class="bd"><p>팬덤에서는 이 향이 웨노와 잘 어울리는 이유를 두고 여러 해석이 나와 있다.</p><ul><li>브랜드가 소개하는 \'큰 나무 그늘\' 이미지가 웨노와 닮았다는 해석이 가장 많이 인용된다. 연락이 잦고 꽃을 자주 보낸다는 연애 스타일 소문, 촬영장 스태프 이름까지 외운다는 미담 등이 근거로 거론된다.</li><li>물 베이스라 가까이 가야 향이 난다는 점을 두고, 연인을 남들과 나누지 않으려는 연애 방식과 겹친다는 해석이 있다.</li><li>시트러스 노트와 스모키한 노트가 모두 없어 감귤류 알레르기가 있고 담배 냄새를 싫어하는 웨노에게 맞는 향이다. 이 때문에 "본인을 잘 아는 사람이 골라 준 향"이라는 말이 나왔고, 선물설의 근거로도 쓰인다.</li></ul></div>'))}`};
+DOCS.madison=`<div class="wn">닉쭈위키</div>
+<h1>매디슨 하트웰</h1>
+<div class="meta">최근 수정 시각: 2026-10-14 08:51:44</div>
+<div class="cat"><b>분류:</b> <a href="#" onclick="return false">미국의 사진작가</a> | <a href="#" onclick="return false">미국의 모델</a> | <a href="#" onclick="return false">LA 출신 인물</a></div>
+<table class="ib"><tr><td class="hd" colspan="2"><b>매디슨 하트웰</b><span>Madison Hartwell</span></td></tr>
+<tr><th>출생</th><td>1999년</td></tr>
+<tr><th>국적</th><td>🇺🇸 미국</td></tr>
+<tr><th>직업</th><td>포토그래퍼<br>크리에이티브 디렉터</td></tr>
+<tr><th>활동 지역</th><td>LA · 뉴욕</td></tr></table>
+${WSEC(1,'1.','개요','<div class="bd"><p>미국의 포토그래퍼 겸 크리에이티브 디렉터. 모델로 먼저 이름을 알린 뒤 카메라 뒤로 자리를 옮겼다. 큰 키와 레드와인색 긴 생머리, 레드카펫마다 화제가 되는 패션, 할 말은 하면서도 사람을 편하게 만드는 웃음으로 "카메라 뒤에 서기엔 아까운 사람"이라는 말을 듣는다.</p></div>')}
+${WSEC(1,'2.','활동',WSEC(2,'2.1.','모델 시절','<div class="bd"><p>10대 후반 LA 길거리에서 캐스팅되어 모델로 데뷔했다. 런웨이보다 백스테이지에서 카메라를 든 모습이 더 자주 찍혔고, 이때 찍은 동료 모델들의 사진이 업계에서 먼저 알려졌다.</p></div>')+WSEC(2,'2.2.','포토그래퍼','<div class="bd"><p>2020년 패션위크 백스테이지 사진을 모은 첫 사진집 『Behind the Clothes』로 주목받았다. 2023~2024년에는 패션지 커버를 연달아 찍고 브랜드 캠페인의 크리에이티브 디렉터를 맡으며 업계에서 가장 바쁜 포토그래퍼로 꼽혔다. 디지털 시대에도 필름 카메라를 고집하는 것으로 유명하다.</p></div>'))}
+${WSEC(1,'3.','인물','<div class="bd"><ul><li><b>당찬 발언.</b> 과도한 보정을 요구하는 클라이언트와는 일하지 않는다고 공개적으로 밝혔다. 인터뷰에서 남긴 "보정은 사람을 지우는 일"이라는 말이 업계에서 자주 인용된다.</li><li><b>현장의 감독.</b> 톱스타 앞에서도 지시가 짧고 분명하기로 유명하다. 함께 일한 모델들은 "무섭지만 결과물을 보면 다시 찾게 된다"고 평한다.</li><li><b>사람을 편하게 만드는 사람.</b> 촬영 전 모델과 한참 수다를 떨며 긴장을 풀어 주는 것으로 유명하다. 함께 작업한 사람들은 "카메라가 아니라 사람이 나를 보고 있는 느낌"이라고 말하고, 신인 모델들에게는 "업계에서 제일 다정한 사람"으로 통한다.</li><li><b>패션.</b> 스타일리스트 없이 직접 입고 나간 레드카펫 의상으로 베스트드레서 목록에 단골로 오른다.</li></ul></div>')}
+${WSEC(1,'4.','웨노와의 관계',WSEC(2,'4.1.','첫 만남','<div class="bd"><p><a href="#" class="wb">웨노</a>와 처음 만난 계기는 정확히 알려지지 않았다. 2023년 뉴욕 패션위크의 한 애프터 파티에서 만났다는 관계자발 찌라시가 가장 널리 퍼져 있지만, 두 사람 모두 언급한 적은 없다.</p></div>')+WSEC(2,'4.2.','교제 (2023~2024년)','<div class="bd"><p>이후 웨노의 화보 크레딧에 하트웰의 이름이 자주 오르기 시작했다. 웨노는 화보 결과물을 꼼꼼히 확인하기로 유명한데, 하트웰과의 촬영에서만큼은 최종 컷 선정을 전부 맡기고 모니터를 한 번도 보지 않았다는 스태프발 이야기가 있다. 당시 인터뷰에서는 "그 사람이 찍은 제가 제일 저 같아요"라고 말하기도 했다. 두 사람의 SNS에 같은 창문 구도의 사진이 연달아 올라온 "같은 창문 사건"과, LA 공항 도착장에서 웨노가 꽃다발을 들고 한 시간 넘게 기다리던 사진으로 열애가 알려졌다.</p><div class="pics"><figure><div class="ph2 slot" data-slot="hw1"><span>사진 1</span></div></figure><figure><div class="ph2 slot" data-slot="hw2"><span>사진 2</span></div></figure></div><p class="meta" style="text-align:center;margin-top:-6px">하트웰이 찍은 것으로 알려진 웨노의 사진</p></div>')+WSEC(2,'4.3.','결별 (2024년)','<div class="bd"><p>결별 사유는 알려지지 않았다. 하트웰이 SNS에서 웨노와 관련된 사진을 모두 내리면서 결별이 기정사실화되었다. 둘 다 일에 바빠 같은 도시에 있는 날이 거의 없었다는 점이 이유로 추측된다.</p></div>')+WSEC(2,'4.4.','재결합설 (2025년 초)','<div class="bd"><p>결별 후 짧은 연애를 여러 번 이어 가며 작업 슬럼프를 겪던 하트웰이 먼저 웨노에게 연락했다. 결별 약 반년 뒤 LA의 한 식당에서 두 사람이 함께 있는 사진이 찍혔고, 하트웰의 SNS에 꽃다발 사진이 올라왔다. 같은 시기 웨노의 자택에 침입한 사생팬의 사진 속 필름 카메라가 하트웰의 것과 같은 모델이라는 지적까지 나오면서 재결합설에 힘이 실렸다. 불과 몇 주 뒤 하트웰이 다시 사진을 내리면서 흐지부지 끝났다.</p></div>'))}
+${WSEC(1,'5.','여담','<div class="bd"><ul><li>웨노의 지난 연인 중 유일하게 "동글동글"과 거리가 먼 상대라, 팬덤에서는 "이상형 따로, 연애 따로"의 사례로 꼽힌다.</li><li>2026년 가을 한 미국 매체 인터뷰에서 웨노에 대한 질문을 받자 "노코멘트. 그래도 잘됐네요(No comment, but good for him)"라고만 답했다.</li></ul></div>')}`;
+DOCS.reunion=`<div class="wn">닉쭈위키</div>
+<h1>웨노·매디슨 하트웰 재결합설</h1>
+<div class="meta">최근 수정 시각: 2026-11-02 14:27:53</div>
+<div class="cat"><b>분류:</b> <a href="#" onclick="return false">웨노</a> | <a href="#" onclick="return false">매디슨 하트웰</a> | <a href="#" onclick="return false">2025년 연예계 사건</a></div>
+<table class="ib"><tr><td class="hd" colspan="2"><b>웨노·매디슨 하트웰 재결합설</b><span>2025년</span></td></tr>
+<tr><th>기간</th><td>2025년 1월 ~ 3월</td></tr>
+<tr><th>장소</th><td>LA · 서울</td></tr>
+<tr><th>관련 인물</th><td>웨노, 매디슨 하트웰</td></tr>
+<tr><th>결과</th><td>재결별 추정</td></tr></table>
+${WSEC(1,'1.','개요','<div class="bd"><p>2024년 결별한 <a href="#" class="wb">웨노</a>와 매디슨 하트웰이 다시 만난다는 설이 돌았던 일. 두 달여 만에 끝났는데, 먼저 연락한 쪽이 하트웰이었다는 사실이 뒤늦게 알려지면서 다시 회자되었다. 누가 먼저 끝내자고 했는지는 양측 모두 밝히지 않았다. 웨노가 한 번은 다시 받아 준 데에는, 교제 당시 하트웰을 일로도 사람으로도 깊이 신뢰하고 존중했던 게 컸다는 게 팬들의 해석이다.</p></div>')}
+${WSEC(1,'2.','배경','<div class="bd"><p>2024년 결별 이후 하트웰은 짧은 기간 동안 여러 사람과 잇달아 열애설이 났다. 같은 시기 작업량도 눈에 띄게 줄었는데, 2024년 하반기 한 인터뷰에서 "요즘은 셔터를 눌러도 아무것도 안 찍히는 기분"이라고 말한 것이 슬럼프 고백으로 받아들여졌다.</p></div>')}
+${WSEC(1,'3.','경과',WSEC(2,'3.1.','LA 식당 사진 (2025.01)','<div class="bd"><p>결별 약 반년 뒤 LA의 한 식당에서 두 사람이 마주 앉아 있는 사진이 찍혔다. 며칠 뒤 하트웰의 SNS에 꽃다발 사진이 올라오면서 재결합설이 본격적으로 돌기 시작했다.</p></div>')+WSEC(2,'3.2.','서울 체류 (2025.01~02)','<div class="bd"><p>하트웰이 뉴욕 대형 브랜드 캠페인을 고사하고 한 달 가까이 서울에 머문 사실이 알려졌다. 이 기간 하트웰의 SNS에는 서울의 카페와 한강 풍경을 필름으로 찍은 사진이 연달아 올라왔다. 일밖에 모르는 사람으로 유명한 하트웰이 일을 내려놓고 온 것이라 업계에서도 화제가 되었다.</p></div>')+WSEC(2,'3.3.','사생팬 사진 (2025.02)','<div class="bd"><p>웨노의 자택에 침입한 사생팬이 집 안에서 찍은 사진을 SNS에 올렸다. 거실 선반의 필름 카메라가 하트웰의 것과 같은 모델이라는 지적이 나오면서 재결합설은 사실상 기정사실처럼 퍼졌다. 사진은 소속사 신고로 곧 삭제되었다.</p></div>')+WSEC(2,'3.4.','결말 (2025.03)','<div class="bd"><p>하트웰이 LA로 돌아간 직후 서울에서 찍은 사진을 모두 내렸다. 양측 모두 어떤 입장도 내지 않았고, 재결합설은 재결별 추정으로 정리되었다.</p></div>'))}
+${WSEC(1,'4.','이후','<div class="bd"><p>2025년 말 하트웰은 한 미국 팟캐스트에서 이름을 밝히지 않은 채 이 일을 언급했다. "다시 연락한 건 나였다. 일도 사람도 다 잘 안 되던, 많이 외로운 시기였다"며, "그 사람은 처음엔 정말 반가워해 줬다. 그런데 나보다 먼저 알아차렸던 것 같다. 내가 그 사람이 그리웠던 게 아니라, 그냥 외로웠다는 걸"이라고 말했다. 누가 먼저 끝내자고 했는지는 끝내 말하지 않았지만, 이 발언 이후 웨노 쪽이라는 게 팬들 사이의 중론이 되었다. 웨노는 이 발언에 대해 언급한 적이 없다. 다만 같은 해 가을 한 인터뷰에서 연애할 때 가장 중요한 게 뭐냐는 질문에 "제가 먼저 연락하고 싶은지요"라고 짧게 답했다. 먼저 연락한 쪽이 하트웰이었다는 발언과 겹쳐, 팬들은 두 이야기를 묶어 읽는다.</p></div>')}
+${WSEC(1,'5.','여담','<div class="bd"><ul><li>같은 해 웨노의 "생일 0시 라이브 종료" 때 하트웰의 생일이라는 추측이 나왔으나 확인되지 않았다.</li><li>2026년 런던 공연 이후, 팬들 사이에서는 "하트웰이 한 달 머물러도 안 됐던 걸 누군가는 해냈다"는 말이 나왔다.</li></ul></div>')}`;
+DOCS.lin=`<div class="wn">닉쭈위키</div>
+<h1>린이칭</h1>
+<div class="meta">최근 수정 시각: 2026-11-30 19:05:12</div>
+<div class="cat"><b>분류:</b> <a href="#" onclick="return false">대만의 배우</a> | <a href="#" onclick="return false">타이베이 출신 인물</a></div>
+<table class="ib"><tr><td class="hd" colspan="2"><b>린이칭</b><span>林以晴 · Lin Yi-ching</span></td></tr>
+<tr><th>출생</th><td>2001년, 타이베이</td></tr>
+<tr><th>국적</th><td>🇹🇼 대만</td></tr>
+<tr><th>직업</th><td>배우</td></tr>
+<tr><th>데뷔</th><td>2018년 드라마 조연</td></tr>
+<tr><th>대표작</th><td>「晴天預報」(2021)</td></tr>
+<tr><th>별명</th><td>찹쌀떡(麻糬)</td></tr></table>
+${WSEC(1,'1.','개요','<div class="bd"><p>대만의 배우. 볼살 있는 동그란 얼굴과 웃음 많은 털털한 성격으로 "찹쌀떡"이라는 별명으로 불린다. 2021년 드라마 「晴天預報(맑음 예보)」로 단숨에 주연급에 올랐고, 2022년 당시 대만에서 가장 주가가 높은 20대 배우로 꼽혔다.</p></div>')}
+${WSEC(1,'2.','활동',WSEC(2,'2.1.','데뷔','<div class="bd"><p>고등학교 재학 중 친구를 따라 오디션을 보러 갔다가 캐스팅되어 2018년 드라마 조연으로 데뷔했다. 데뷔 초에는 주인공의 친구나 동생 역할을 주로 맡았다.</p></div>')+WSEC(2,'2.2.','「晴天預報」','<div class="bd"><p>2021년 첫 주연을 맡은 청춘 로맨스 드라마. 비만 오면 일이 꼬이는 기상캐스터 지망생을 연기했다. 대만 방영 당시 동시간대 시청률 1위를 지켰고, 금종장 신인상 후보에도 올랐다. 이 작품으로 "찹쌀떡"이라는 별명이 널리 퍼졌다.</p></div>')+WSEC(2,'2.3.','이후','<div class="bd"><p>2022년부터 드라마와 영화 주연을 연달아 맡았고, 음료와 편의점 광고의 얼굴이 되었다. 대만 예능에서도 웃음소리가 크고 잘 먹는 모습으로 인기를 끌었다.</p></div>'))}
+${WSEC(1,'3.','인물','<div class="bd"><ul><li><b>털털하다.</b> 화장기 없이 야시장을 돌아다니는 모습이 자주 목격된다. 인터뷰에서도 꾸미지 않은 말투로 유명하다.</li><li><b>자기 속도가 중요한 사람.</b> 연애관을 물으면 "같이 있어도 혼자 있는 시간이 필요하다"고 말해 왔다.</li></ul></div>')}
+${WSEC(1,'4.','웨노와의 관계',WSEC(2,'4.1.','만남 (2022년)','<div class="bd"><p>출연 드라마의 OST를 <a href="#" class="wb">웨노</a>가 피처링하면서 녹음실에서 처음 만났다. 데뷔 3년 차인 웨노가 오랜만에 대만 작업을 한 때였다.</p></div>')+WSEC(2,'4.2.','열애설','<div class="bd"><p>드라마 촬영장에 웨노 이름으로 커피차와 도시락 차가 연달아 도착했는데, 현수막에는 "林以晴 加油" 한 줄만 적혀 있었다. 이어 타이베이 야시장에서 같은 모자를 쓴 두 사람의 사진이 대만 언론에 실렸다. 양측은 "친한 친구"라고만 했고, 웨노는 대만 매체 인터뷰에서 관계를 거듭 묻자 "그건 저만 알고 싶어요"라고만 답했다. 교제 기간 린이칭의 인스타그램에는 출처 모를 꽃다발 사진이 두 번 올라왔다.</p></div>')+WSEC(2,'4.3.','결별 (2023년)','<div class="bd"><p>웨노의 고향인 신베이 린커우에서 두 사람이 길거리에서 말다툼하는 모습이 현지 주민에게 목격되었다. 린이칭이 "너는 나한테 너무 부담돼"라고 말하는 걸 들었다는 증언이 대만 커뮤니티에 올라왔고, 얼마 뒤 두 사람의 SNS에서 서로의 흔적이 사라졌다. 웨노의 본가가 있는 동네라, 가족에게 인사시키려다 다툼 것 아니냐는 추측이 있다. 매일 연락하고 시차까지 맞춰 알람을 맞추는 웨노의 연애 방식을 생각하면 "부담"이 무엇을 가리키는지 알 것 같다는 반응이 많았다.</p></div>')+WSEC(2,'4.4.','이후','<div class="bd"><p>결별 1년 뒤 대만 예능에서 웨노에 대해 "좋은 사람이었다. 다만 나한테는 조금 넘쳤다"고 말했다. 같은 방송에서 "손잡는 데만 석 달 걸린 사람"이라고 덧붙인 장면이 한국에까지 퍼져 웨노의 연애 스타일 소문의 출처가 되었다. 서두르지는 않는데 마음은 너무 큰 사람이었다는 뜻으로 받아들여졌다.</p></div>'))}
+${WSEC(1,'5.','여담','<div class="bd"><ul><li>2025년부터 동료 배우와 공개 열애 중이다. 주말마다 한 번씩 만난다는 연애 방식이 알려져 웨노와는 반대라는 말이 나왔다.</li><li>2026년 가을 대만 매체가 웨노의 열애설에 대해 묻자 "행복하면 됐죠"라고 짧게 답했다.</li></ul></div>')}`;
+const S=[
+{t:'개요',b:`<p>대만 출신으로 한국을 기반으로 활동하는 래퍼 겸 싱어송라이터. 본명은 왕이샹(王奕翔). 한국어와 영어를 넘나들고 중국어를 한두 줄 섞는 몽환적인 가사와 무표정한 무대 매너로 이름을 알렸고, 2026년 첫 월드 투어를 열었다.</p>
+<p>같은 해 여름 공항 목격담에서 시작된 열애설이 투어 내내 이어지다가, 런던 공연 마지막 날 객석에서 찍힌 영상으로 정점을 찍었다. 소속사와 본인은 지금까지 <b>열애를 인정하지도 부인하지도 않았지만</b>, 이후 소속사의 대응 때문에 대중 사이에서는 사실상 기정사실로 받아들여진다. 상대로 지목된 인물은 비연예인이다.${f('웨노의 열애설 상대가 비연예인으로 지목된 것은 이번이 처음이다. 문단 "열애설 이력" 참고.')}</p>`},
+
+{t:'캐릭터',subs:[
+{t:'비주얼',b:`<div class="pics"><figure><div class="ph2 slot" data-slot="v1"><span>사진 1</span></div><figcaption></figcaption></figure><figure><div class="ph2 slot" data-slot="v2"><span>사진 2</span></div><figcaption></figcaption></figure></div>
+<ul>
+<li>날카로운 턱선과 얇은 콧대, 특히 <b>삼백안</b>이 인상적인 샤프한 인상의 미남이다. 시원하게 트인 눈과 도톰한 입술이 매력 포인트. 스타일링과 눈빛에 따라 인상이 바뀌는 편으로, 웃을 때는 청초한 분위기를, 정색할 때는 섹시한 분위기를 낸다.</li>
+<li>전형적인 고양이상으로, 가끔 늑대상${f('주로 무대 위에서 정색하고 랩을 할 때의 모습을 두고 하는 말이다.')} 또는 여우상이라고 불릴 때도 있다.</li>
+<li>다소 사나운 인상 때문에 무표정일 때 화가 난 것 같다는 오해를 많이 받는다고 한다. 이를 신경 쓰는지 자신이 착하다는 점을 끊임없이 어필하며, 팬들 앞에서는 유독 해사한 미소를 짓는다. 팬들 사이에서는 이를 <b>"승무원 미소"</b>라고 부르기도 한다.${f('원래는 팬들 앞에서 짓는 깍듯하고 친절한 미소가 기내 승무원의 서비스 미소 같다는 뜻으로 붙은 별명이다. 2026년 열애설 상대가 승무원이라는 추측이 퍼진 뒤로는 "승무원을 보고 짓는 미소"로 해석이 바뀌었다. 문단 "열애설 이력" 참고.')}</li>
+<li>웃을 때 선명하게 드러나는 <b>팔자주름</b>이 대표적인 매력 포인트 중 하나다. 환하게 웃을수록 더욱 뚜렷해져 특유의 싱그러운 분위기를 완성한다. 웃을 때 생기는 팔자주름이 가장 섹시한 남자라고 해도 과언이 아니다.</li>
+<li>뼈대가 균형 잡혀 있어 <b>어깨 라인</b>이 예쁘다. 전반적으로 근육이 고르게 붙어 있으며, 특히 이두근에서 광배근과 전거근으로 넘어가는 부분이 탄탄하고 돋보인다.</li>
+</ul>`},
+{t:'성격',x:1,b:`<ul>
+<li><b>무던하다.</b> 새로운 환경에 금방 적응하는 데 자신이 있다고 한다. 대만에서 자라 미국을 거쳐 한국에서 데뷔하기까지 언어와 나라를 몇 번이나 바꾼 데 대해 묻자 "그냥 아무거나 괜찮아요" 하는 성격이라 기회가 왔을 때 해 보다 보니 이렇게 됐다고 답했다. 다른 나라에서 활동하는 것도, 새 언어를 배우는 것도 재밌을 것 같았다고. 물론 막상 시작하고 나서는 걱정이 됐다고 덧붙였다.</li>
+<li><b>사랑에 진지하다.</b> 대중에게 가장 널리 알려진 면으로, 일만큼이나 사랑을 삶에서 중요하게 여기는 사람이라는 평이 많다. 지난 열애설마다 상대를 아끼는 모습이 알려진 덕분에 "연애해 보고 싶은 연예인"을 묻는 설문에 단골로 이름이 오른다. 자세한 내용은 문단 "연애 스타일" 참고.</li>
+<li><b>긴장을 즐긴다.</b> 리스크가 없으면 에너지도 떨어지고 욕심도 없어지는 것 같다며, 어느 정도 긴장이 있어야 더 좋은 모습이 나온다고 말했다. 페스티벌 인이어 사고 때 무반주로 끝까지 무대를 마친 일이 이 성격을 보여 주는 예로 자주 꼽힌다.</li>
+<li><b>회복이 빠르다.</b> 긍정적인 편이라 우울한 날이 있어도 맛있는 걸 먹거나 한숨 자고 일어나면 다음 날은 괜찮아진다고 한다. 그래서 일주일 내내 컨디션 난조가 이어진 2026년 9월의 "암흑기"가 더 이례적인 일로 받아들여졌다.</li>
+<li><b>반전 캐릭터.</b> 새깅 바지와 겹겹이 한 액세서리까지 더해져 "무섭게 생겼다"는 평이 따라다니지만, 정작 문신은 없고 담배도 피우지 않는다. 인터뷰에서는 말이 짧고 단정한 편이다. 아침잠이 많기로 유명하다.</li>
+<li><b>공항을 싫어한다.</b> 해외 일정이 잦아 "제일 싫은 데가 공항"이라는 말을 인터뷰에서 여러 번 했다. 출국 직전까지 차에서 내리지 않는 것으로 유명했으나, 2026년 여름부터는 출국 몇 시간 전에 공항에 도착해 탑승동을 돌아다니는 모습이 자주 목격되었다.</li>
+</ul>`},
+{t:'취향',subs:[
+{t:'패션',b:`<p>스트리트웨어를 기본으로, 수트나 스커트처럼 상반된 스타일을 한 착장에 섞는 걸 좋아한다.</p>
+<ul>
+<li><b>리폼.</b> 잘 입지 않는 옷은 직접 자르고 줄여 다시 입는다. 공항 패션에 처음 보는 옷이 나오면 팬들이 "또 잘랐다"부터 확인할 정도다.${f('2026년 8월 유럽 투어 출국길의 작은 후드집업도 처음에는 소매를 잘라 낸 리폼 옷으로 여겨졌다. 잘린 게 아니라 원래 작은 옷이었다는 지적이 나온 건 한참 뒤다. 문단 "후드집업 공항 패션" 참고.')}</li>
+<li><b>브랜드와 액세서리.</b> 옷은 <b>발렌시아가</b>와 <b>메종 마르지엘라</b>, 실버 반지와 체인은 대부분 <b>크롬하츠</b>, 시계는 오데마 피게. 반지와 체인을 겹겹이 하고 다녀 "걸어 다니는 철물점"이라는 별명이 있다.</li>
+<li><b>키링.</b> 가방에는 늘 동글동글한 캐릭터 키링이 달려 있다. 로에베가 「하울의 움직이는 성」과 협업했을 때 나온 <b>캘시퍼 모양 가죽 참</b>은 고정이고, 나머지는 자주 바뀐다. 검은 옷에 실버 액세서리를 잔뜩 한 착장에 동그란 캐릭터만 달랑거려서 공항 사진마다 눈에 띈다. 2026년 가을부터는 공항 기념품 숍에서 파는 작은 <b>귤 인형</b> 키링이 하나 더 붙었다.${f('감귤류 알레르기가 있는 사람이 귤을 달고 다닌다는 점이 화제가 되었다. 문단 "라이브 방송 속 손" 참고.')}</li>
+</ul>`},
+{t:'음식',x:1,b:`<ul>
+<li><b>딸기</b>를 가장 좋아한다. 쓴 걸 싫어해 커피를 못 마시는 탓에, 촬영장에 커피차가 오면 혼자 딸기라떼를 들고 있다.</li>
+<li>고기를 좋아한다. 대만에 가면 루러우판(滷肉飯)부터 먹는다.</li>
+<li>보기보다 많이 먹는다. 문단 "완코소바 155그릇 논란" 참고.</li>
+<li><b>감귤류 알레르기가 있다.</b> 귤이나 오렌지를 먹으면 입술이 붓는다. 문단 "예능 촬영 귤 젤리 사건" 참고. 그런데 2026년 가을부터 라이브 방송에서 귤을 먹는 모습이 여러 번 포착되었고, 이유를 묻자 "요즘 귤이 맛있어서"라고 답했다. 문단 "라이브 방송 속 손" 참고.</li>
+</ul>`},
+{t:'향수',x:1,b:`<ul>
+<li>향수는 <b>불리</b>의 <a href="#" class="wl" data-k="komi">「오 트리플 코미 포레스트」</a>를 오래 쓰고 있다. 알코올 없이 물로 만든 향수라 은은하게 피부에 머무는 편이고, 바디 제품을 겹쳐 쓰지는 않는다고 한다.</li>
+<li>팬사인회나 하이터치에서 가까이 가 본 팬들 사이에서는 "숲 냄새가 난다"는 후기가 많다.</li>
+<li>담배 냄새를 가장 싫어하고, 감귤류 알레르기 때문에 시트러스 계열 향수는 쓰지 않는다.</li>
+</ul>`}
+]}
+]},
+
+{t:'데뷔 전',x:1,b:`<ul>
+<li><b>대만.</b> 2002년 대만 신베이시 린커우에서 태어났다. 아버지는 대만 육군 장교이고, 두 살 위 누나가 있다. 누나와는 유독 가까워서 인터뷰에서 "연애 상담은 누나한테 한다"고 밝힐 정도다.${f('런던 공연 이후 한 인터뷰에서 "그럼 누나는 다 알고 있겠네요"라는 질문을 받자 웃기만 했다.')}</li>
+<li><b>미국.</b> 초등학교 시절 어머니가 아이들의 영어 교육을 위해 누나와 웨노를 데리고 LA로 건너가 몇 년을 지냈다. 아버지는 군 복무 때문에 대만에 남았다. 동네 형들이 공원에서 하던 프리스타일 랩을 구경하다 힙합에 빠졌고, 영어도 이때 익혔다. 같이 어울리던 형들 중에 한국계가 많아 한국 힙합을 처음 접한 것도 이 시기다.${f('한국 활동 초기에는 영어 발음 때문에 교포로 오해받는 일이 잦았다.')}</li>
+<li><b>믹스테이프.</b> 대만으로 돌아와 열다섯 살이던 2017년, 영어로만 만든 믹스테이프 「We Know Nothing」을 음원 공유 플랫폼에 올렸는데, 한 곡이 미국 서부 쪽에서 먼저 입소문을 탔다. 이 곡을 들은 한국 힙합 레이블 쪽에서 연락이 왔고, 활동명 웨노(WENO)도 이 믹스테이프 제목에서 따왔는데, 본인 말로는 "Why not?"을 빨리 말하면 웨노처럼 들린다는 점도 마음에 들었다고 한다.${f('"뭐든 일단 해 보자"는 뜻이라 본인 성격과 딱 맞는 이름이라는 평이 많다. 실제로 한국행도 서바이벌 출연도 같은 이유로 결정했다고 밝혔다.')}</li>
+<li><b>서울.</b> 2018년, 고등학교 1학년을 마치고 혼자 서울로 건너왔다. 나머지 고등학교 과정은 한국에서 마쳤다. 한국어는 거의 못 하는 상태였지만 "그냥 해 보다가"라는 성격대로 일단 왔다고 한다. 레이블 연습실에서 지내며 한국어를 배웠고, 처음 쓴 한국어 가사는 맞춤법이 다 틀려 선배들이 빨간 펜으로 고쳐 줬다. 홍대 일대 클럽 공연에 오르며 국내 힙합 신에 얼굴을 알렸다. 한국으로 떠나기 전 아버지에게 들은 말은 이후 수상 소감을 통해 알려졌다. 문단 "신인상 수상 소감" 참고.</li>
+<li><b>데뷔.</b> 서울에 온 지 2년 만인 2020년, 레이블 권유로 국내 힙합 서바이벌 프로그램 「16 BARS」에 출연해 대중에게 이름을 알렸다. 이후 한국을 활동 기반으로 삼았지만, 지금도 고향 대만을 "집"이라고 부르며 대만 일정을 꾸준히 챙긴다.</li>
+</ul>`},
+
+{t:'활동',x:1,b:`<ul>
+<li><b>국내 활동.</b> 서바이벌 종영 직후 낸 싱글이 차트 상위권에 오르며 단숨에 주목받았고, 2021년 첫 정규 앨범으로 국내 음원 차트 1위를 기록했다. 이후 국내에서는 모르는 사람이 드문 래퍼가 되었고, 공항과 시내 전광판에 광고가 걸리는 게 익숙한 얼굴이 되었다.</li>
+<li><b>해외 인기.</b> 중국어 가사 덕분에 대만, 홍콩, 싱가포르 등 중화권 팬층이 두텁고, 미국 시절 인맥으로 현지 프로듀서와의 작업이 많다. 2023년 아시아 투어와 2024년 도쿄 공연으로 중화권과 일본에서는 일찍이 자리를 잡았지만, 영미권과 유럽에서는 아는 사람만 아는 이름이었다. 2025년 해외 페스티벌 무대 영상이 퍼지면서 영미권 매체에서 "라이징"으로 불리기 시작했고, 아시아를 넘어 유럽까지 도는 2026년 첫 월드 투어로 이어졌다.</li>
+<li><b>광고.</b> 2026년 기준 서울 시내 전광판과 런던 버스 정류장 광고가 동시에 걸릴 만큼 브랜드 광고가 많다. 콘셉트 회의에 직접 들어와 의견을 많이 내는 편이라는 말도 있다.</li>
+<li><b>2026 월드 투어.</b> 첫 월드 투어 「NO FIXED ADDRESS」. 8월 21일 출국해 리스본, 마드리드, 바르셀로나, 밀라노, 파리, 암스테르담, 베를린을 거쳐 9월 런던에서 유럽 일정을 마쳤다. 투어 기간에 일어난 일은 문단 "사건 사고" 참고.</li>
+</ul>`,subs:[
+{t:'방송',x:1,b:`<p>국내에서는 라디오 위주로, 해외에서는 대만 TTV와 일본 NHK 출연이 잦은 편이다. 아래는 주요 출연작만 정리한 것이다.</p><div class="cv"><div class="cvh">방송</div><table><thead><tr><th>방영</th><th>방송사</th><th>프로그램</th></tr></thead><tbody><tr><td colspan="3" class="yr">2020년</td></tr><tr><td>-</td><td><div class="mg"><span class="fl">🇰🇷</span><span><b>케이블</b></span></div></td><td>「16 BARS」<br><small>힙합 서바이벌</small></td></tr><tr><td colspan="3" class="yr">2021년</td></tr><tr><td>2021~</td><td><div class="mg"><span class="fl">🇰🇷</span><span><b>라디오</b></span></div></td><td>「새벽 세 시의 플레이리스트」</td></tr><tr><td colspan="3" class="yr">2023년</td></tr><tr><td>-</td><td><div class="mg"><span class="fl">🇹🇼</span><span><b>TTV</b><small>台視</small></span></div></td><td>「吃飽了沒？」<br><small>밥은 먹었어?</small></td></tr><tr><td colspan="3" class="yr">2025년</td></tr><tr><td>-</td><td><div class="mg"><span class="fl">🇯🇵</span><span><b>NHK</b></span></div></td><td>「午前零時のスタジオ」<br><small>자정의 스튜디오</small></td></tr><tr><td colspan="3" class="yr">2026년</td></tr><tr><td>6월</td><td><div class="mg"><span class="fl">🇯🇵</span><span><b>NHK</b></span></div></td><td>「ふらり、ひとり旅」 이와테 편<br><small>훌쩍, 혼자 여행</small></td></tr></tbody></table></div>`},
+{t:'웹 콘텐츠',x:1,b:`<div class="cv"><div class="cvh">웹 콘텐츠</div><table><thead><tr><th>공개</th><th>채널</th><th>콘텐츠</th></tr></thead><tbody><tr><td colspan="3" class="yr">2021년</td></tr><tr><td>-</td><td><div class="mg"><span class="fl">▶️</span><span><b>라이브 클립 채널</b></span></div></td><td>「ONE TAKE ROOM」</td></tr><tr><td colspan="3" class="yr">2022년</td></tr><tr><td>2022~</td><td><div class="mg"><span class="fl">▶️</span><span><b>공식 채널</b></span></div></td><td>「WENO TAKES」</td></tr><tr><td colspan="3" class="yr">2026년</td></tr><tr><td>2026~</td><td><div class="mg"><span class="fl">📱</span><span><b>개인 라이브</b></span></div></td><td>비정기 라이브 방송</td></tr></tbody></table></div>`},
+{t:'화보',x:1,b:`<p>국내 패션지 커버로 시작해 대만, 일본, 영미권 매체로 넓어졌다. 대표 화보로는 ELLE Taiwan 커버가 꼽힌다. 아래는 주요 커버만 정리한 것이다.</p><div class="pics3"><div class="ph2 slot" data-slot="p1"><span>화보 1</span></div><div class="ph2 slot" data-slot="p2"><span>화보 2</span></div><div class="ph2 slot" data-slot="p3"><span>화보 3</span></div></div><div class="cv"><div class="cvh">Cover</div><table><thead><tr><th>발행호</th><th>잡지명</th></tr></thead><tbody><tr><td colspan="2" class="yr">2021년</td></tr><tr><td>9월호</td><td><div class="mg"><span class="fl">🇰🇷</span><span><b>W KOREA</b><small>더블유 코리아</small></span></div></td></tr><tr><td colspan="2" class="ref">[ 참고 자료 ]</td></tr><tr><td colspan="2" class="yr">2023년</td></tr><tr><td>3월호</td><td><div class="mg"><span class="fl">🇹🇼</span><span><b>GQ Taiwan</b><small>지큐 타이완</small></span></div></td></tr><tr><td colspan="2" class="ref">[ 참고 자료 ]</td></tr><tr><td colspan="2" class="yr">2024년</td></tr><tr><td>11월호</td><td><div class="mg"><span class="fl">🇹🇼</span><span><b>ELLE</b><small>엘르 타이완</small></span></div></td></tr><tr><td colspan="2" class="ref">[ 참고 자료 ]</td></tr><tr><td colspan="2" class="yr">2025년</td></tr><tr><td>9월호</td><td><div class="mg"><span class="fl">🇺🇸</span><span><b>PAPER</b><small>페이퍼</small></span></div></td></tr><tr><td colspan="2" class="ref">[ 참고 자료 ]</td></tr><tr><td colspan="2" class="yr">2026년</td></tr><tr><td>10월호</td><td><div class="mg"><span class="fl">🇹🇼</span><span><b>ELLE</b><small>엘르 타이완</small></span></div></td></tr><tr><td colspan="2" class="ref">[ 참고 자료 ]</td></tr></tbody></table></div>`},
+{t:'행사',x:1,b:`<div class="cv"><div class="cvh">행사</div><table><thead><tr><th>일자</th><th>지역</th><th>행사명</th></tr></thead><tbody><tr><td colspan="3" class="yr">2021년</td></tr><tr><td>12월</td><td><div class="mg"><span class="fl">🇰🇷</span><span><b>서울</b></span></div></td><td>MAMA AWARDS<br><small>베스트 뉴 아티스트</small></td></tr><tr><td colspan="3" class="yr">2023년</td></tr><tr><td>4월</td><td><div class="mg"><span class="fl">🇹🇼</span><span><b>타이베이</b></span></div></td><td>台北新聲音節<br><small>타이베이 뉴 사운드 페스티벌</small></td></tr><tr><td colspan="3" class="yr">2025년</td></tr><tr><td>-</td><td><div class="mg"><span class="fl">🌐</span><span><b>해외</b></span></div></td><td>SUNDOWN SESSIONS<br><small>인이어 사고 무대</small></td></tr><tr><td colspan="3" class="yr">2026년</td></tr><tr><td>6월</td><td><div class="mg"><span class="fl">🇯🇵</span><span><b>도쿄</b></span></div></td><td>WENO JAPAN SHOWCASE<br><small>첫 일본 쇼케이스</small></td></tr><tr><td>7월</td><td><div class="mg"><span class="fl">🇨🇳</span><span><b>상하이</b></span></div></td><td>Audemars Piguet<br><small>오데마 피게 브랜드 이벤트</small></td></tr><tr><td>8월</td><td><div class="mg"><span class="fl">🇯🇵</span><span><b>도쿄</b></span></div></td><td>MIDSUMMER TOKYO<br><small>여름 음악 페스티벌</small></td></tr><tr><td>12월</td><td><div class="mg"><span class="fl">🇰🇷</span><span><b>서울</b></span></div></td><td>MAMA AWARDS<br><small>베스트 랩&amp;힙합 퍼포먼스</small></td></tr></tbody></table></div>`},
+{t:'공연',x:1,b:`<div class="cv"><div class="cvh">공연</div><table><thead><tr><th>일자</th><th>지역</th><th>공연명</th></tr></thead><tbody><tr><td colspan="3" class="yr">2022년</td></tr><tr><td>6월</td><td><div class="mg"><span class="fl">🇰🇷</span><span><b>서울</b></span></div></td><td>WE KNOW NOTHING LIVE</td></tr><tr><td colspan="3" class="yr">2023년</td></tr><tr><td>11~12월</td><td>타이베이 · 홍콩 · 싱가포르</td><td>THE LONG WAY HOME ASIA TOUR</td></tr><tr><td colspan="3" class="yr">2024년</td></tr><tr><td>5월 · 12월</td><td>도쿄 · 서울</td><td>MIDNIGHT STATIC</td></tr><tr><td colspan="3" class="yr">2026년</td></tr><tr><td>8~9월</td><td>유럽 8개 도시</td><td>NO FIXED ADDRESS WORLD TOUR</td></tr><tr><td>12월</td><td>타이베이 · 서울</td><td>NO FIXED ADDRESS: ENCORE</td></tr></tbody></table></div>`}
+]},
+
+{t:'음악',subs:[
+{t:'작업 방식',x:1,b:`<ul>
+<li><b>작사.</b> 발표곡 대부분의 작사에 참여했다. 한국어와 영어 가사가 중심이고 중국어가 한두 줄 들어간다.</li>
+<li><b>아침에 약하다.</b> 오전 스케줄에서 눈을 거의 못 뜨는 것으로 유명하다. 작업은 주로 새벽에 한다.</li>
+<li><b>피처링은 친분 우선.</b> 모르는 사람과는 피처링을 잘 하지 않는다. 히다카 사요와의 협업곡 「Upstairs」는 열애 오보가 계기가 된 예외적인 경우.</li>
+</ul>`},
+{t:'음악적 영향',x:1,b:`<ul>
+<li><b>미국.</b> LA 시절 동네 형들이 틀던 켄드릭 라마로 힙합을 처음 접했다. 가장 큰 영향을 받은 아티스트로는 <b>타일러, 더 크리에이터</b>를 꼽는데, 스커트를 거리낌 없이 입는 패션도 그에게서 배웠다고 한다.${f('가장 좋아하는 앨범으로 타일러의 「Flower Boy」를 꼽은 탓에, 꽃을 자주 보낸다는 연애 스타일 소문과 묶이기도 한다.')}</li>
+<li><b>한국.</b> 서울에 온 뒤 DPR IAN과 폴 블랑코의 음악을 들으며 한국어 가사 쓰는 법을 익혔다. DPR IAN의 「So Beautiful」은 2026년 하반기 라이브 방송에서 유독 자주 틀어, 팬들 사이에서 "요즘 웨노 테마곡"으로 불렸다.</li>
+<li><b>대만.</b> 가장 좋아하는 가수는 대만 밴드 <b>831</b>. 대만 공연에서는 중국어 곡을 밴드 편성으로 부르는 경우가 많다.</li>
+</ul>`},
+{t:'가사 해석 논란',b:`<p>웨노의 가사는 영어와 한국어가 섞이고 중국어가 한두 줄 들어간다. 제목과 후렴에 두 가지 뜻으로 읽히는 말장난을 심고, 익숙한 관용구를 한 단어만 비틀며, 칫솔이나 메신저 숫자 같은 사소한 생활 소품 하나로 곡 전체를 끌고 가는 게 특징이다. 앞뒤가 맞지 않는 듯한 이미지가 툭툭 끊겨 나오기 때문에 발표 때마다 해석 논쟁이 붙는다. 런던 이후에는 그 이미지들이 전부 한 사람을 가리킨다는 해석이 쏟아졌다. 본인은 "투어 하면서 혼자 생각할 시간이 늘어 상상이 늘었다"는 입장이지만 믿는 사람은 없다.</p>`,subs:[
+{t:'Carry On',w:'2026.08 발매',b:`${ly('Carry On — 훅',['I pack my calm in a carry-on','under the seat — out of sight, out of my mind','웃지 마, 웃지 마','너 웃으면 my face forgets its lines','둘이서만, just us and the engine hum'],['침착함은 기내용 가방에 싸 넣어','좌석 밑에, 안 보이면… 정신이 나가','웃지 마, 웃지 마','너 웃으면 내 얼굴이 대사를 까먹어','둘이서만, 엔진 소리랑 우리 둘만'])}
+<p>제목은 '기내 수하물'과 '계속 가다'를 겹친 말장난이다. 열애설의 원문이 된 HOT 게시물에서 "겉은 쿨해 보여도 속은 난리고, 단둘이 있고 싶다는 가사"로 처음 지목된 곡. 당시에는 "작사가가 썼겠지"라는 반박이 우세했으나 크레딧상 작사는 웨노 단독이다.</p>
+<p>"out of sight, out of mind(안 보이면 잊힌다)"를 "out of my mind(정신이 나간다)"로 비튼 줄이 대표 구절로 꼽힌다. 안 보이면 오히려 미친다는 뜻이라, 런던 이후에는 장거리 연애 이야기로 읽힌다.</p>`},
+{t:'Final Call',w:'투어 신곡 → 2026.11 정식 발매',x:1,b:`${ly('Final Call — 후렴',['the clock\'s got a mouth and it keeps saying my name','gate\'s closing like an eyelid','나 아직 여기','I\'d rather be late','than miss you'],['시계한테 입이 있어서 자꾸 내 이름을 불러','게이트가 눈꺼풀처럼 감겨','나 아직 여기','늦는 게 차라리 나아','너를 놓치느니 / 너를 그리워하느니'])}
+<p>런던 마지막 공연 객석 사건 당시 흐르던 곡. "miss you"가 '놓치다'와 '그리워하다' 두 뜻으로 읽히도록 쓴 줄로, 다른 항공사 게이트 앞 목격담과 그대로 겹친다는 해석이 지배적이다. 정식 음원에는 라이브에 없던 브리지 "<i>now boarding, now boarding / 근데 난 still waiting</i>"이 추가되면서 해석 논쟁이 사실상 끝났다.</p>`},
+{t:'Window Seat',w:'2026.11 수록곡',x:1,b:`${ly('Window Seat — 1절',['you were the window, I was the weather','so close I could fog the glass','넌 몰랐겠지','ninety minutes of the same blue sky','then the sky took you back'],['넌 창문, 난 날씨','유리에 김이 서릴 만큼 가까이','넌 몰랐겠지','아흔 분 동안 같은 파란 하늘','그리고 하늘이 널 도로 데려갔어'])}
+<p>8월 하네다 공항 목격담과 연결 짓는 해석이 많다. "아흔 분"이 도착에서 출발까지의 시간이라는 설이 유력하다. "넌 몰랐겠지" 때문에 "연인도 모르는 이야기"라는 설이 있고, 웨노 가사에 반복해서 나오는 '몰라도 된다'는 모티프의 시작으로 본다.</p>`},
+{t:'Airplane Mode',w:'2026.11 수록곡',x:1,b:`${ly('Airplane Mode — 1절',['the little 1 won\'t leave','it\'s a moon that won\'t set','I send a dog to guard it','자?','자는구나','I\'ll keep the porch light on in my chest'],['작은 1이 안 사라져','지지 않는 달처럼','강아지 한 마리를 보내 지키게 해','자?','자는구나','가슴속 현관 불은 켜 둘게'])}
+<p>제목은 '비행기 모드'와 '연락이 끊긴 상태'를 겹친 말이다. "little 1"은 메신저의 읽지 않음 숫자를 가리키는데, 이걸 지지 않는 달에 빗댄 줄이 이 곡의 핵심으로 꼽힌다. 답이 오지 않는 메시지 끝에 보내는 "강아지 한 마리"가 이모티콘인지 다른 무엇인지는 아직 밝혀지지 않았다.</p>`},
+{t:'Occupied',w:'2026.11 수록곡 · 연주곡',x:1,b:`<p>가사도 멜로디도 없이 <b>샤워기 물소리만 3분 47초 동안</b> 이어지는 트랙. 앨범에서 「Layover」 바로 앞에 실려 있다. 제목은 비행기 화장실 문에 뜨는 '사용 중' 표시에서 따왔다.</p>
+<p>공개 직후 "녹음 파일 잘못 올린 것 아니냐"는 반응이 나왔으나 소속사가 의도된 트랙이라고 확인했다. 해석은 끝내 하나로 모이지 않았다. 다음 곡 「Layover」의 "물을 틀어 둔다"는 가사와 이어지는 도입부라는 설, 비 오는 날 화보 촬영을 기념한 곡이라는 설, 그냥 작업실 샤워 소리라는 설이 공존한다. 끝부분에 물이 잠기는 소리 뒤로 아주 작게 문 두드리는 소리가 두 번 들린다는 주장도 있지만, 들리는 사람과 안 들리는 사람이 반반이다.</p>
+<p>의미를 묻는 질문에는 매번 대답 없이 웃기만 한다.${f('한 라디오에서 DJ가 "샤워 소리 맞죠?"라고 묻자 한참 웃다가 다음 곡 소개로 넘어갔다.')} 아이러니하게도 앨범 수록곡 중 스트리밍 사이트 수면용 플레이리스트에 가장 많이 담긴 곡이 되었다.</p>`},
+{t:'Layover',w:'2026.11 수록곡 · 19세 미만 청취 불가',x:1,b:`${ly('Layover — 1절',['the sign\'s still on, we never listen','water running so the walls won\'t learn your name','이름 반만 불러','the other half I keep','your waist is a secret my hands won\'t tell','layover, lay over','stay till the morning\'s late'],['표시등은 아직 켜져 있어, 우린 안 지켜','벽이 네 이름을 못 배우게 물을 틀어 둬','이름 반만 불러','나머지 반은 내가 가질게','네 허리는 내 손이 말하지 않을 비밀','레이오버, 누워 있어','아침이 늦어질 때까지 있어'])}
+<p>발매 직후 가사 수위로 <b>19세 미만 청취 불가</b> 판정을 받았다. 앨범에서 유일한 19금 곡이다.${f('본인은 "비행기 타 본 사람이면 다 아는 얘기"라고 했다가 라디오 DJ에게 "다는 모릅니다"라는 말을 들었다.')}</p>
+<p>제목은 항공 용어 '레이오버(체류)'와 '눕다(lay over)'를 겹친 것이다. 표시등과 "물을 틀어 둔다"는 대목이 기내 어딘가를 가리킨다는 해석이 쏟아졌다. "이름 반만 불러"를 두고는 연인을 이름 한 글자만 따서 부르는 애칭이 있다는 추측까지 나왔으나, 비연예인 신상 추측이라는 이유로 커뮤니티 대부분에서 금지어가 되었다. 공연에서는 이 곡을 부를 때만 조명을 거의 꺼 둔다.</p>`},
+{t:'Ju t\'aime',w:'2026.11 수록곡 · 히든 트랙',x:1,b:`${ly('Ju t\'aime — 전문',['drafts full of you, none of them sent','임시저장 서른 개, 다 너야','말 아끼는 건 아까워서','some words sound better when they stay in','你睡著了, 我小聲說','ju t\'aime'],['너로 가득한 임시저장함, 하나도 안 보냈어','임시저장 서른 개, 다 너야','말 아끼는 건 아까워서','어떤 말은 안에 둘 때 더 예쁘게 들려','네가 잠들면, 작게 말할게','주, 사랑해'])}
+<p>앨범 마지막 트랙이 끝난 뒤 수십 초의 공백을 지나 나오는 1분 12초짜리 히든 트랙. 트랙 목록에는 없고, 피지컬 앨범 속지 맨 뒷장에만 제목이 작게 적혀 있다. 작사, 작곡, 편곡 모두 웨노 단독이며 가사는 위가 전부다.</p>
+<p>휴대폰 메시지 임시저장함 하나로 곡 전체를 끌고 간다. 보내지 못한 메시지가 서른 개라는 줄과, '아끼다'와 '아깝다'를 겹친 "말 아끼는 건 아까워서"가 대표 구절로 꼽힌다. 피아노 한 대에 재즈 코드를 얹은 사운드 때문에 DPR IAN의 「So Beautiful」을 떠올리게 한다는 평이 많았다. 문단 "음악적 영향" 참고.</p>
+<p>제목이자 마지막 가사인 "ju t'aime"는 프랑스어 je t'aime(사랑해)의 je를 ju로 바꾼 말장난이다. 프랑스어권 팬들이 "철자가 틀렸다"고 지적하자 웨노는 "틀린 거 아니에요"라고만 답했다. 앨범 크레딧의 녹음 장소에 파리가 적혀 있어 "암흑기" 무렵 파리 호텔에서 쓴 곡이라는 추측이 있는데, 라이브 중에도 휴대폰만 내려다보던 그 시기와 "보내지 못한 임시저장 서른 개"가 겹친다는 점이 근거다.</p>
+<p>팬들은 제목의 Ju가 연인을 부르는 애칭이라고 본다. 다만 이 해석은 비연예인 신상 추측이라는 이유로 대부분의 커뮤니티에서 금지되어 있다.</p>
+<p>제목의 뜻을 묻는 질문에 본인은 "제목 그대로예요"라고만 답했다. 앨범 수록곡 중 유일하게 공연에서 한 번도 부르지 않은 곡이다.</p>`},
+{t:'Sky Blue',w:'2026.12 디지털 싱글',x:1,b:`${ly('Sky Blue — 훅',['one cup, two brushes','하나는 하늘색, 내 건 아냐','꽃병 없다길래 꽃부터 샀지','now you need a vase, and a reason to stay','喜歡你, 小聲一點','몰라도 돼'],['컵 하나, 칫솔 둘','하나는 하늘색, 내 건 아냐','꽃병 없다길래 꽃부터 샀지','이제 넌 꽃병이 필요하고, 있을 이유도 생겼지','좋아해, 조금 작게','몰라도 돼'])}
+<p>컵 하나에 꽂힌 하늘색 칫솔이라는 생활 소품 하나로 곡 전체를 끌고 간다. 꽃병이 없다는 말에 꽃부터 사서, 꽃병을 사야 할 이유와 머물 이유를 한 번에 만든다는 두 줄이 대표 구절이다. 꽃 선물을 좋아한다는 연애 스타일 소문과 묶여 가장 먼저 해석이 끝난 대목이기도 하다. 칫솔이 무슨 뜻이냐는 질문에 본인은 "그냥 칫솔이에요"라고 했고, 꽃병에 대해서는 "이제 있어요"라고만 답했다.</p>`},
+{t:'Sixty-Five',w:'미발매 · 연말 콘서트에서 첫 공개',x:1,b:`${ly('Sixty-Five — 벌스',['sixty-five hours, forty in the sky','time flies, so did I','남은 건 하룻밤','등에 남은 초승달 열 개','그게 내 영수증','worth it, worth it'],['65시간, 그중 40시간은 하늘 위','시간은 날아가고, 나도 날아갔지','남은 건 하룻밤','등에 남은 초승달 열 개','그게 내 영수증','그럴 가치가 있었어, 그럴 가치가'])}
+<p>제목 그대로 베를린–런던 사이 65시간 행방불명과 연결된다. "time flies(시간은 빨리 간다)"에 "so did I(나도 날아갔다)"를 붙인 줄 때문에 콘서트 직후 "본인 입으로 서울 다녀온 거 인정한 곡"으로 불린다.</p>
+<p>"등에 남은 초승달 열 개"가 무엇인지를 두고 해석이 갈렸는데, 손톱 자국이라는 해석이 압도적이다. 이 구절에서 객석 비명이 가장 컸다는 후기가 많고, 음원으로 나오면 「Layover」에 이어 두 번째 19금 곡이 될 거라는 예측이 있다.</p>`},
+{t:'等你降落',w:'2026.12 타이베이 공연에서 첫 공개',x:1,b:`${ly('等你降落 (네가 내려앉을 때까지) — 후렴',['等你降落','我就在這裡','不管多遠','我都會去'],['네가 내려앉을 때까지','난 여기 있을게','얼마나 멀든','내가 갈게'])}
+<p>연말 타이베이 공연 앵콜에서 밴드 편성으로 처음 부른 중국어 곡. 평소의 몽환적인 곡들과 달리 기타가 앞에 나서는 밴드 록이라, 어릴 때부터 좋아했다고 밝힌 대만 밴드 831의 영향이 뚜렷하다는 평을 받았다. 대만 팬들 사이에서는 "웨노가 처음으로 돌려 말하지 않은 곡"으로 불린다.</p>`}
+]}
+]},
+
+{t:'연애사',subs:[
+{t:'연애 스타일',x:1,b:`<ul>
+<li><b>연락이 많다.</b> 전 연인 측근발로 가장 자주 나오는 이야기. 연애를 시작하면 스케줄 사이 쉬는 시간마다 연락하고, 상대가 해외에 있으면 시차를 계산해 상대 기상 시간에 맞춰 알람을 맞춰 둔다는 말이 있다. 상대에 따라서는 이게 부담이 되기도 한다는 게 지난 열애설들에서 나온 교훈이라는 평도 있다.</li>
+<li><b>연인은 혼자 보고 싶어 한다.</b> 본인은 밖에 나가 노는 걸 좋아하는 편이지만, 연애할 때만큼은 데이트를 집이나 작업실에서 하는 경우가 많다고 알려져 있다. 연인을 숨기려는 게 아니라 남들과 나누고 싶지 않아서라는 게 중론이다. 지난 열애설 상대들이 모두 본인 뜻과 상관없이 "알려져 버린" 경우였고, 그때마다 평소 잘 웃던 웨노가 드물게 불쾌한 기색을 드러냈다는 점이 근거로 꼽힌다.${f('2022년 대만 매체 인터뷰에서 린이칭과의 관계를 거듭 묻자 "그건 저만 알고 싶어요"라고만 답하고 더 이상 대답하지 않았다. 2024년에는 라이브 방송 중 댓글에 하트웰의 이름이 계속 올라오자 굳은 얼굴로 말없이 방송을 껐다. 2026년 전까지 웨노가 공개적으로 언짢은 티를 낸 건 이 두 번뿐이다. 문단 "라이브 방송 열애 질문" 참고.')}</li>
+<li><b>스킨십에 보수적이다.</b> 대만 배우 린이칭이 결별 후 대만 예능에서 "손잡는 데만 석 달 걸린 사람"이라고 말한 장면이 퍼지며 생긴 소문. 외모와 정반대라 반응이 컸다.${f('이 클립의 한국어 자막 영상 제목은 「손잡는 데 석 달 걸린 래퍼」.')}</li>
+<li><b>꽃을 자주 보낸다.</b> 연인에게 꽃을 보내는 걸 좋아한다고 알려져 있다. 지난 열애설 상대들의 인스타그램에 연애 시기마다 출처 모를 꽃다발 사진이 한두 번씩 올라왔고, 팬들은 이걸 열애 시기를 가늠하는 근거로 써 왔다. 서울 시내 꽃집 몇 곳의 단골이라는 목격담도 있다.</li>
+<li><b>이상형은 동글동글한 쪽.</b> 캘시퍼, 포뇨처럼 동글동글한 캐릭터를 좋아한다고 여러 번 말했고, 휴대폰 케이스와 가방 키링도 그쪽이라 "웨노 연애 취향은 가방만 보면 안다"는 말이 있다. 지난 연인들도 대체로 동그란 인상이었다는 게 팬덤의 중론이다. 다만 중간에 본인처럼 센 이미지의 상대를 만난 적도 있어 "이상형 따로, 연애 따로"라는 말도 있었다. 자신과 닮은 사람과 반대인 사람 중에서는 <b>반대인 사람</b>에게 끌린다고 말했다. 2026년 이후 이상형 답변이 갑자기 구체적으로 바뀌었다. 문단 "이상형 인터뷰" 참고.</li>
+<li><del><b>연애 이야기는 가사에 쓰지 않는다.</b> 데뷔 이후 연인을 떠올리게 하는 가사를 거의 쓰지 않았고, 이별 후에도 전 연인을 연상시키는 가사나 디스를 한 번도 쓰지 않았다. 힙합 신에서는 드문 편이라 "의리 있다"는 평과 "재미없다"는 평이 공존한다.</del><br><b>[수정]</b> 2026년 여름 이후로는 정반대가 되었다. 칫솔, 메신저의 읽지 않음 숫자, 샤워기 물소리처럼 <b>도대체 무슨 뜻인지 알 수 없는 가사</b>를 반년 사이에 정규 앨범, 디지털 싱글, 공연 신곡까지 합쳐 스무 곡 가까이 쏟아냈다. 데뷔 후 6년 동안 쓴 사랑 노래를 다 합친 것보다 많다는 집계까지 나왔고, 음악 매체 리뷰에는 "웨노답지 않은 가사"라는 표현이 단골로 등장했다. 이 무렵 인터뷰에서는 매체마다 가사가 왜 이렇게 달라졌느냐는 질문이 빠지지 않았는데, 답은 늘 "투어 하면서 혼자 생각할 시간이 늘어서요. 상상이 좀 늘었어요"였다. 투어 내내 휴대폰만 붙잡고 있던 사람이 혼자 생각할 시간이 어디 있었냐는 반응이 따랐다.${f('한 매체가 "그 상상 속에 특정한 사람이 있냐"고 되묻자 "상상이니까요"라고만 답하고 웃어 기사 제목이 되었다.')} 팬들이 이상하게 여긴 건 따로 있었다. 연애할 때마다 상대에게 헌신적이었어도 그 이야기를 가사에는 한 줄도 남기지 않던 사람이, 이번에는 누가 봐도 한 사람을 정해 두고 쓴 듯한 가사를 쏟아내고 있다는 점이었다. 해석하라고 쓴 건지 해석하지 말라고 쓴 건지조차 알 수 없다는 게 중론이다. 다만 전 연인 이야기는 여전히 하지 않는다.${f('이 항목은 2026년 11월 앨범 발매 이후 편집 분쟁이 여러 차례 있었고, 기존 서술을 취소선으로 남겨 두는 것으로 합의되었다.')}</li>
+<li><b>질투가 많다.</b> 근거는 빈약하지만 2026년 런던 공연 이후 거의 정설처럼 굳었다.</li>
+</ul>`},
+{t:'열애설 이력',x:1,b:`<p>본인이 연애를 공개하거나 인정한 적은 한 번도 없다. 아래는 사진이나 목격담으로 <b>알려져 버린</b> 경우만 모은 것이며, 짧게 스친 관계보다는 길게 만난 쪽이 대부분이라는 게 팬덤의 평이다.</p>
+<ul>
+<li><b><a href="#" class="wl" data-k="lin">린이칭(林以晴)</a></b> (2022~2023년) — 대만 배우. 당시 대만에서 가장 주가가 높던 20대 배우였다. 대만 드라마 OST 피처링으로 인연을 맺었다. 타이베이 야시장에서 같은 모자를 쓴 두 사람의 사진이 대만 언론에 실리면서 알려졌다. 볼살 있는 동그란 얼굴로 대만에서 "찹쌀떡"이라는 별명이 있다. 연애 시기 본인 인스타그램에 꽃다발 사진을 두 번 올렸다. 당시 양측은 "친한 친구"라고 했다.<br>결별은 웨노의 고향인 신베이 <b>린커우</b>에서 알려졌다. 두 사람이 길거리에서 말다툼하는 모습이 현지 주민에게 목격되었는데, 린이칭이 "너는 나한테 너무 부담돼"라고 말하는 걸 들었다는 증언이 대만 커뮤니티에 올라왔다. 얼마 뒤 두 사람의 SNS에서 서로의 흔적이 사라졌다. 웨노의 연애 방식을 생각하면 무슨 뜻인지 알 것 같다는 반응이 많았다.${f('결별 1년 뒤 린이칭은 대만 예능에서 "좋은 사람이었다. 다만 나한테는 조금 넘쳤다"고 말했다.')}</li>
+<li><b><a href="#" class="wl" data-k="madison">매디슨 하트웰</a></b> (2023~2024년) — 미국 포토그래퍼. 패션지 커버를 연달아 찍으며 업계에서 가장 바쁜 포토그래퍼로 꼽히던 시기였다. 모델 출신다운 큰 키와 레드와인색 긴 생머리, 할 말은 하는 당찬 태도로 웨노 옆에 서도 밀리지 않는 존재감이라는 평을 들었고, 지난 연인 중 유일하게 동글동글과 거리가 먼 상대다. 뉴욕 패션위크 애프터 파티에서 처음 만났다는 찌라시가 있고, 웨노 화보 크레딧에 이름이 자주 올랐다. 두 사람의 SNS에 같은 창문 구도의 사진이 연달아 올라와 일명 "같은 창문 사건"으로 불렸다. 소속사는 "사생활이라 확인이 어렵다"는 입장이었고, 결별 후 하트웰이 관련 사진을 모두 내렸다.</li>
+<li><b><a href="#" class="wl" data-k="madison">매디슨 하트웰</a></b> (2025년 초, <b><a href="#" class="wl" data-k="reunion">재결합설</a></b>) — 결별 약 반년 뒤 LA의 한 식당에서 두 사람이 함께 있는 사진이 다시 찍혔고, 하트웰의 SNS에 꽃다발 사진이 올라오면서 재결합설이 돌았다. 같은 시기 웨노의 집에 침입한 사생팬이 올린 사진에 하트웰의 것으로 보이는 필름 카메라가 찍혀 있어 설에 힘이 실렸다. 불과 몇 주 뒤 하트웰이 해당 사진을 내리면서 흐지부지 끝났다. 양측 모두 언급하지 않았다.</li>
+<li><b><a href="#" class="wl" data-k="sayo">히다카 사요</a></b> (2025년 여름, <b>오보</b>) — 일본 배우 겸 싱어송라이터. 고개를 살짝 숙이고 웃는 모습이 은방울꽃을 닮았다고 해서 "스즈란(すずらん)"으로 불렸고, 당시 드라마와 광고를 휩쓸던 시기였다. 도쿄의 한 빌딩 엘리베이터에서 함께 찍힌 사진으로 열애설이 났으나, 같은 작곡가와의 미팅이었던 것으로 밝혀졌고 양측이 같은 날 부인했다. 동그란 얼굴에 맑은 인상이라 웨노의 이상형에 가장 가깝다는 말이 많았던 터라, 오보로 밝혀지자 오히려 아쉬워하는 반응이 많았다. 이후 두 사람이 협업곡을 내면서 해프닝으로 정리되었다.</li>
+<li><b><a href="#" class="wl" data-k="anon">비연예인</a></b> (2026년~ ) — 2026년 9월 런던 공연 객석 영상으로 불거졌다.<br>대중 사이에서는 상대가 <b>승무원</b>이라는 추측이 정설처럼 퍼져 있다. 출발점은 8월 HOT 게시물에 지상직을 자처한 이용자가 남긴 게이트 목격담과, 런던 공연 뒤 같은 이용자가 "기다리던 상대가 승무원이었다"고 단 댓글이다. 여기에 8월 인천공항 입국장 경로 이탈 영상에 함께 잡힌 승무원 일행, 런던행 비행기에서 승무원에게 입 모양으로 무언가 말했다는 탑승객 후기, 「Layover」처럼 항공 용어가 들어간 신곡 가사가 근거로 더해졌다. 지난 상대들이 모두 화려한 직업이었던 만큼 "비연예인이라도 승무원이면 그림이 맞는다"는 반응도 많았다.${f('추측의 출발점이 된 이용자가 실제로 지상직인지, 상대를 직접 본 것인지는 확인되지 않았다. 소속사도 상대의 직업을 확인한 적이 없다.')}<br><del>비연예인 여성으로 알려져 있다.</del><br><b>[수정]</b> 상대의 성별은 확인된 바 없다. 대중에게는 여자 친구로 알려져 있으나 일부에서는 남성이라는 주장이 있다. 본인과 소속사 모두 상대에 대해 언급한 적이 없다. 문단 "동성 연인설" 참고.</li>
+</ul>
+<p>지난 상대들이 모두 당시 각자 분야에서 가장 잘나가던 사람이었던 탓에, 2026년 8월 열애설이 돌았을 때도 팬들은 상대가 해외 연예인일 것이라고 짐작했다. 결과는 모두의 예상을 벗어났다.</p>`}
+]},
+
+{t:'사건 사고',b:`<p>대부분 2026년 여름 유럽 투어를 전후해 일어났다. 처음에는 <b>공항에서 이상하게 오래 머문다</b>는 목격담 정도였으나, 8월 18일 익명 커뮤니티의 라운지 목격담이 HOT 게시물에 오르면서 열애설로 번졌다. 이후 팬덤은 이 시기 기행 대부분이 연인 한 사람 때문이었다는 데 합의했다.</p>`,subs:[
+{t:'2020년',subs:[
+{t:'서바이벌 프로그램 태도 논란',w:'2020',x:1,b:`<p>힙합 서바이벌 프로그램 첫 출연 당시, 무표정과 짧은 대답 위주로 편집된 장면 때문에 "건방지다"는 비판을 받았다. 이후 공개된 미방송분에서 심사위원과 스태프에게 일일이 허리 숙여 인사하는 장면이 나오면서 악마의 편집 논란으로 정리되었다. 이 일 이후 "무섭게 생긴 착한 애"라는 이미지가 굳었다.</p>`}
+]},
+
+{t:'2021년',subs:[
+{t:'샘플링 크레딧 누락',w:'2021',x:1,b:`<p>차트 1위를 한 첫 정규 앨범 수록곡에 쓰인 샘플의 원작자 표기가 빠져 있다는 지적이 나왔다. 소속사는 음원 등록 과정의 실수라며 사과하고 크레딧을 수정했으며, 원작자 측과 수익 배분에 합의했다. 웨노는 개인 SNS에 직접 사과문을 올렸다.</p>`},
+{t:'신인상 수상 소감',w:'2021.12',x:1,b:`<p>연말 시상식에서 신인상을 받고 한국어로 준비한 소감을 읽다가 중간에 말이 막히자, 잠깐 멈춘 뒤 나머지를 중국어와 영어로 마무리했다. 객석이 웃음과 박수로 받아 줬고, 마지막에 다시 한국어로 "열심히 배울게요"라고 덧붙인 장면이 화제가 되었다. 데뷔 2년 차 외국인 래퍼의 소감으로 지금도 자주 회자된다.</p>
+<p>중국어 부분에서 한국에 오기 전 아버지에게 들은 말이라며 "自己選的路，跪著也要走完(스스로 정한 길은 무릎으로 기어서라도 끝까지 가라)"를 언급했다.</p>`}
+]},
+
+{t:'2022년',subs:[
+{t:'첫 단독 콘서트 티켓팅 서버 다운',w:'2022.05',x:1,b:`<p>첫 단독 콘서트 「WE KNOW NOTHING LIVE」 티켓 오픈과 동시에 예매 사이트 서버가 멈췄다. 복구 후 2분 만에 전석이 매진되었고, 소속사는 회차를 하루 추가했다. 국내에서 웨노의 인기를 실감하게 한 사건으로 꼽힌다.</p>`},
+{t:'대만 드라마 촬영장 커피차',w:'2022',x:1,b:`<p>린이칭이 출연하던 대만 드라마 촬영장에 웨노 이름으로 커피차와 도시락 차가 연달아 도착했다. 웨노는 OST만 불렀을 뿐 드라마에 출연하지 않았기 때문에 현장 스태프들이 의아해했다고 한다. 커피차 현수막에 적힌 문구는 "林以晴 加油" 한 줄뿐이었다. 이 사진이 대만 커뮤니티에 올라오면서 두 사람의 열애설이 처음 불거졌다.</p>`}
+]},
+
+{t:'2023년',subs:[
+{t:'LA 공항 직접 마중',w:'2023',x:1,b:`<p>미국 일정 중 LA 공항 도착장에서 웨노가 혼자 꽃다발을 들고 한 시간 넘게 기다리는 모습이 현지 파파라치에게 찍혔다. 기다리던 상대는 사진에 나오지 않았지만, 같은 날 매디슨 하트웰이 SNS에 "도착"이라는 글과 함께 꽃다발 사진을 올리면서 연결되었다. 공항을 싫어하기로 유명한 사람이 공항에서 한 시간을 기다렸다는 점이 당시에도 화제였다.${f('이 사진은 2026년 여름 공항 목격담들이 나올 때 "웨노는 원래 연애하면 공항에 간다"는 근거로 다시 소환되었다.')}</p>`},
+
+]},
+
+{t:'2024년',subs:[
+{t:'예능 촬영 귤 젤리 사건',w:'2024',x:1,b:`<p>예능 촬영 중 대기 시간에 옆자리 출연자가 "요즘 제일 좋아하는 간식"이라며 젤리를 하나 까서 건넸고, 웨노는 포장도 확인하지 않고 받아먹었다. 귤 맛이었다. 몇 분 뒤 입술이 붓기 시작해 촬영이 30분가량 중단되었다. 데뷔 초 라디오에서 감귤류 알레르기가 있다고 말한 적이 있었는데, 알면서 왜 먹었냐는 질문에 "주시는데 어떻게 안 먹어요"라고 답했다. 이 일 이후 팬덤에서 감귤류 선물은 금기가 되었다.${f('젤리를 건넨 출연자가 미안해하자 웨노가 "제가 먹은 거예요"라며 오히려 사과했다는 이야기가 방송 비하인드로 공개되었다.')}</p>`}
+]},
+
+{t:'2025년',subs:[
+{t:'사생팬 자택 침입',w:'2025.02',x:1,b:`<p>사생팬이 웨노의 자택 현관 비밀번호를 알아내 무단으로 들어갔다가 귀가한 웨노에게 발견된 사건. 소속사는 해당 인물을 주거침입 혐의로 고소했다.</p>
+<p>이 인물이 집 안에서 찍은 사진 몇 장을 SNS에 올리면서 일이 커졌다. 그중 거실 선반에 놓인 필름 카메라가 매디슨 하트웰이 화보 촬영 때 쓰던 것과 같은 모델이라는 지적이 나오면서, 막 돌기 시작한 재결합설에 불이 붙었다. 사진은 소속사 신고로 곧 삭제되었다.${f('같은 모델의 카메라는 흔하다는 반론도 많았다. 재결합설은 몇 주 만에 흐지부지되었다. 문단 "열애설 이력" 참고.')}</p>
+<p>웨노는 얼마 뒤 한남동의 고급 주거 단지로 이사했고, 이 일에 대해 공개적으로 언급한 적은 없다.</p>`},
+{t:'생일 0시 라이브 종료',w:'2025',x:1,b:`<p>밤늦게 켠 라이브 방송을 자정 2분 전에 "약속이 있어서"라며 급히 끝냈다. 다음 날이 소속 아티스트 중 누구의 생일도 아니었던 탓에 팬들이 날짜를 이리저리 맞춰 보는 소동이 벌어졌다. 당시 재결합설이 돌던 매디슨 하트웰의 생일이라는 추측이 나왔지만 확인되지는 않았다.</p>`},
+{t:'페스티벌 인이어 사고',w:'2025',x:1,b:`<p>해외 음악 페스티벌 공연 도중 인이어와 반주가 동시에 끊기는 사고가 났다. 웨노는 무대를 멈추지 않고 무반주로 남은 곡을 끝까지 소화했고, 관객 떼창이 반주를 대신했다. 이 영상이 퍼지면서 해외 인지도가 크게 올랐고, 이른바 "라이징"의 계기로 꼽힌다.</p>`}
+]},
+
+{t:'2026년 (유럽 투어 이전)',subs:[
+{t:'완코소바 155그릇 논란',w:'2026.06',x:1,b:`<p>일본 프로모션 활동 중 출연한 현지 예능 촬영차 이와테현 모리오카를 찾아 완코소바에 도전했고, 155그릇을 먹은 장면이 그대로 방송되었다. 완코소바는 작은 그릇에 한 입 분량의 소바를 계속 넣어 주는 방식이지만 성인 남성 평균이 50~60그릇 정도라 "편집으로 늘린 것 아니냐", "사람이 어떻게 그렇게 먹냐"는 의심이 쏟아졌다. 그렇게 먹는 사람치고는 몸이 너무 멀쩡하다는 점도 의심을 키웠다.</p>
+<p>이후 웨노가 가게에서 100그릇 이상 먹은 손님에게 주는 기록 명패를 인증하면서 분위기가 바뀌었다. 이어 라이브 방송에서 사이제리야 메뉴 여섯 개를 혼자 다 먹거나, 작은 사이즈 컵라면 열 개를 연달아 먹는 모습이 공개되면서 조작이 아니었던 것으로 판명되었다.</p>
+<p>왜 그렇게 많이 먹었냐는 질문에 웨노가 한 대답 <b>"실수로 너무 많이 먹었어요"</b>는 팬덤의 명언이 되었다.${f('이후 웨노 팬덤에서는 과식한 날을 "실수한 날"이라고 부른다.')}</p>`},
+{t:'뉴욕 딤섬집 휴대폰 도난 사건',w:'2026.07',b:`<p>뉴욕 일정 중 브루클린 브리지 파크 앞의 한 딤섬집에서 식사하다가 <b>휴대폰을 소매치기당했다.</b> 본인은 딤섬을 먹는 데 정신이 팔려 휴대폰이 없어진 줄도 몰랐다고 한다. 새 휴대폰을 마련하기 전까지 한동안 연락이 끊겼고, 귀국 후 라이브 방송에서 "딤섬이 너무 맛있어서"라고 해명해 "딤섬 때문에"가 한동안 팬덤 유행어가 되었다.${f('휴대폰 뒤에 꽂아 둔 명함 몇 장도 함께 사라졌다고 한다. 누구의 명함이었는지는 말하지 않았다.')}</p>
+<p>같은 날 저녁 공원 강변에서 찍힌 팬 사진도 함께 화제가 되었다. 웨노가 누군가에게 <b>등짝을 세게 맞고</b> 인상을 쓰며 돌아보는 장면이었는데, 당시에는 친한 스태프와 장난치는 모습 정도로 여겨졌다. 사진 속 상대는 뒷모습과 옆얼굴만 흐릿하게 찍혀 있었다.</p>
+<p>2026년 9월 런던 공연 이후 이 사진이 다시 돌기 시작했다. 일부 팬들은 키와 체형을 근거로 사진 속 인물이 지금의 연인이라고 보며, 이 사건을 두 사람 이야기의 "첫 번째 복선"으로 꼽는다. 다만 상대가 비연예인인 만큼 이 문서는 사진 속 인물이 누구인지 확인하지 않는다.</p>`},
+{t:'대만 촬영 조기 종료와 지워진 목격담',w:'2026.07',x:1,b:`<p>대만에서 광고 촬영 중이던 웨노가 예정보다 하루 일찍 일정을 마치고 일본행 비행기에 탔다는 목격담이 올라왔다. 해외 공항에서 스태프 없이 혼자 휴대폰을 들고 누군가를 기다리듯 서성였다는 내용이었는데, 글이 금방 삭제되어 원문이 남아 있지 않다. 이후 HOT 게시물 댓글에서 "지워진 그 목격담"으로 다시 소환된다.</p>`},
+{t:'인천공항 입국장 경로 이탈',w:'2026.08.08',x:1,b:`<p>대만 당일치기 일정을 마치고 인천공항으로 입국하던 웨노가, 입국장을 나서자마자 예정된 출구 반대편으로 <b>갑자기 방향을 틀어</b> 걸어갔다. 경호원과 매니저가 뒤늦게 따라붙었고, 출구 앞에 모여 있던 팬과 기자들이 한꺼번에 반대편으로 몰리면서 입국장이 순식간에 아수라장이 되었다. 웨노는 몇 걸음 가다 말고 멈춰 서더니 다시 원래 출구로 돌아와 차에 올랐다.</p>
+<p>당시 영상에는 그가 향하던 쪽에 마침 도착한 승무원 일행이 지나가는 모습이 잡혀 있었지만, 그때는 아무도 그 점에 주목하지 않았다. 소속사는 "동선 착오"라고 설명했다. 이 영상은 런던 이후 가장 많이 다시 올라온 영상 중 하나다.</p>`},
+{t:'라운지 목격담 HOT 게시물',w:'2026.08.18',b:`<p>도쿄 출국 당일 오후, 익명 커뮤니티 HOT 게시판에 "웨노 요즘 연애하냐"는 제목의 라운지 목격담이 올라왔다. 조회수 8만에 댓글 550개를 넘기며 이번 열애설의 <b>원문</b>이 되었다.</p>
+<p>글쓴이는 아침잠 많기로 유명한 웨노가 라운지에서 아침부터 휴대폰을 놓지 않고 누군가와 연락하며 웃고 있었고, 스태프가 이제 가야 한다고 말을 걸어도 들리지 않는 표정이었다고 적었다. 평소 공항에서 무표정으로 유명했던 터라 이 대목이 가장 많이 퍼졌다.</p>
+<p>댓글 반응은 크게 갈렸다. 출국 영상에서도 기자들 앞에서 계속 휴대폰을 확인했다며 연락하는 상대가 있다고 확신하는 쪽과, 같은 날 마중 나온 팬들에게는 다정하게 웃어 줬다며 주작이라고 반박하는 쪽이 맞섰다. 이 과정에서 예전 해외 공항에서 혼자 누군가를 기다리듯 서성였다는 목격담이 올라왔다가 곧바로 지워졌다는 증언이 나왔고,${f('원문은 남아 있지 않다. 문단 "대만 촬영 조기 종료와 지워진 목격담" 참고.')} 여기에 지상직을 자처한 이용자가 웨노가 파이널콜이 불릴 때까지 탑승하지 않아 직원들이 라운지까지 찾으러 다니는데, 정작 라운지가 아니라 같은 항공사의 다른 출발 편 게이트 앞에 서 있더라는 댓글을 달면서 분위기가 기울었다. 같은 날 출국한 다른 아이돌 그룹의 팬들까지 봤을 정도였다는 증언도 더해졌다.</p>
+<p>한편 최근 발표곡 가사가 누군가를 향한 것 같다는 의견도 나왔으나, 당시에는 "작사가가 썼을 것"이라는 반박이 우세했다.</p>
+<p class="note">이때 언급된 곡은 「Carry On」이다. 작사는 본인이다. 문단 "가사 해석 논란" 참고.</p>`},
+{t:'하네다 공항 목격담',w:'2026.08.20',x:1,b:`<p>도쿄 공연 리허설이 있던 날 낮, 하네다 공항 국제선 출국장 쪽에서 모자를 눌러쓴 웨노를 봤다는 목격담이 일본 SNS에 올라왔다. 출국 일정이 없던 날이라 "잘못 본 것"으로 정리되었으나, 같은 날 리허설이 늦게 시작됐다는 현장 팬들의 후기와 맞물려 지금까지도 회자된다.</p>
+<p>당시에는 출국 일정도 없는데 공항에 갈 이유가 없다며 잘못 본 것으로 여기는 반응이 대부분이었다. 런던 이후 이 목격담은 재조명되었다.</p>`},
+{t:'후드집업 공항 패션',w:'2026.08.21',x:1,b:`<p>유럽 투어 출국길 공항 패션으로 입은 회색 후드집업이 <b>본인 몸에 비해 확연히 작아</b> 화제가 되었다. 소매가 손목 위로 올라가 있었는데, 본인은 개의치 않고 지퍼를 끝까지 올린 채 출국했다.</p>
+<p>공항 패션 기사에서는 단순한 사이즈 실수라는 반응이 많았지만, 해당 브랜드 남성 라인에는 없는 사이즈라는 지적도 나왔다. 이 지적은 런던 이후 "남의 옷 아니냐"는 해석으로 이어졌다.</p>`},
+]},
+
+{t:'2026년 (유럽 투어)',subs:[
+{t:'리스본 직캠 목 화장 논란',w:'2026.08.22',x:1,b:`<p>투어 첫 공연인 리스본 직캠에서 목 한쪽만 화장이 뭉쳐 보인다는 지적이 나왔다. 대부분 조명 탓이라는 의견이었고, 별다른 해명 없이 지나갔다.</p>`},
+{t:'"여자 친구" 찌라시 확산',w:'2026.08 말 ~ 09 초',x:1,b:`<p>HOT 게시물이 퍼진 뒤, 여러 커뮤니티에 "공항 직원들이랑 팬들은 다 아는 얘기"라는 식의 재가공 글이 이어졌다. 상대를 해외 연예인이나 업계 관계자인 <b>여자 친구</b>로 특정하는 찌라시가 돌았고, 과거 열애설 상대들의 이름이 다시 거론되었다.</p>
+`},
+{t:'"암흑기"',w:'2026.08.31 ~ 09.06',b:`<p>평소 웨노는 <b>컨디션 관리를 잘하는 아티스트</b>로 통했다. 해외 일정이 아무리 몰려도 무대 위에서 티를 내지 않는다는 평이었고, 데뷔 이후 컨디션 난조로 기사가 난 적이 거의 없다. 그래서 투어 중반인 8월 말부터 베를린 공연까지의 일주일은 유독 눈에 띄었고, 팬덤에서는 지금도 이 시기를 <b>"암흑기"</b>라고 부른다.</p>
+<ul>
+<li><b>8월 31일 파리.</b> 첫 공연 앵콜 인사 중 혼자 객석이 아닌 곳을 보며 멍하니 서 있는 장면이 팬캠에 잡혔다. 밴드와 댄서들이 다 인사하고 들어간 뒤에야 혼자 한 박자 늦게 고개를 숙였다.</li>
+<li><b>9월 1일 라이브 방송.</b> 파리 둘째 날 공연을 마치고 켠 라이브에서 댓글을 거의 읽지 않고 화면 밖의 다른 휴대폰을 계속 내려다봤다. 질문에 한참 늦게 대답하다가 15분 만에 "오늘 좀 피곤하네요"라며 종료했다. 평소 한 시간 넘게 하던 라이브였다.</li>
+<li><b>9월 2일 인터뷰.</b> 현지 매체 인터뷰 도중 휴대폰을 계속 확인해 기자가 같은 질문을 두 번 했다. 해당 대목이 기사에 그대로 실렸다.</li>
+<li><b>9월 3~4일 암스테르담.</b> 리허설 내내 휴대폰을 손에서 놓지 않았고, 대기실에서 진동만 울려도 놀라서 휴대폰부터 확인했다는 스태프발 이야기가 퍼졌다. 팬들 사이에서 "컨디션 문제 아니냐"는 걱정 글이 이어졌다.</li>
+<li><b>9월 5일 베를린 이동.</b> 암스테르담 호텔 로비에서 기다리던 팬들 앞에 예정보다 한참 늦게 나타났다. 모자를 깊게 눌러쓴 채 인사도 거의 하지 않고 차에 올라, "웨노가 팬을 그냥 지나친 건 처음"이라는 목격담이 돌았다.</li>
+<li><b>9월 6일 베를린.</b> 커뮤니티에 "요즘 웨노 여친이랑 싸운 얼굴"이라는 글이 퍼졌다. 문단 "여친이랑 싸운 얼굴" 참고.</li>
+</ul>
+<p>당시에는 투어 피로, 건강 이상, 소속사와의 갈등설까지 온갖 추측이 나왔다. 그러나 이틀 뒤 런던에 나타난 웨노는 전혀 다른 사람처럼 웃고 있었고, 마지막 공연 객석 사건까지 이어지면서 원인은 하나로 정리되었다. 팬덤에서는 암흑기 전후 사진을 나란히 붙인 짤을 "연애가 컨디션 관리였던 사람"이라는 제목으로 돌려 본다.${f('컨디션 관리 비결을 묻는 이후 인터뷰에서 본인은 "잘 자고, 연락 잘 되는 거요"라고 답했다.')}</p>`},
+{t:'커플 니트 추적',w:'2026.09.04',x:1,b:`<p>암스테르담 공연 날 출근길 착장의 <span class="egg">니트</span>를 두고, 같은 니트를 입은 일반인 SNS 사진이 있다는 글이 올라왔다. 사진 속 인물의 얼굴은 나오지 않았고, 니트가 꽤 흔한 제품이라 "억지"로 결론 났다.${f('결론은 억지가 아니었다.')}</p><p class="egg-out" hidden><b>[숨겨진 문단]</b> 문제의 니트는 폴로 램프 로렌의 성조기 니트다. 같은 니트를 입은 일반인의 SNS 사진은 런던 공연 직후 비공개로 전환되었다. 여기까지 눌러 본 당신도 이미 답을 알고 있을 것이다.</p>`},
+{t:'"여친이랑 싸운 얼굴"',w:'2026.09.06',b:`<p>베를린 공연 당일, 찌라시에 더해 "요즘 웨노 여친이랑 싸운 얼굴"이라는 글이 퍼졌다. 8월 라운지 사진의 웃는 얼굴과 9월 투어 사진의 굳은 얼굴을 나란히 붙인 비교 짤이 함께 돌았다.</p>`},
+{t:'베를린–런던 사이 행방불명',w:'2026.09.07 ~ 09.09',x:1,b:`<p>베를린 공연 다음 날부터 런던 공연까지 약 65시간 동안 공식 일정이 비어 있었는데, 이 기간 <b>인천공항 입국장</b>에서 웨노를 봤다는 목격담이 올라왔다. 투어 중인 사람이 서울에 올 리 없다며 대부분 무시했으나, 9일 인천발 런던행 비행기에서 웨노를 봤다는 탑승객 후기가 올라오면서 "베를린에서 서울 찍고 런던 간 사람"이라는 가설이 생겼다. 같은 기간 예정돼 있던 라디오 사전녹음이 취소된 사실이 뒤늦게 알려지며 가설에 힘이 실렸다.</p>
+<p>베를린에서 서울까지는 직항도 없고, 시차를 따지면 서울에 하루도 머무를 수 없다는 이유로 처음에는 터무니없는 가설로 취급받았다. 지금은 사실상 정설이다.</p>`},
+{t:'런던행 비행기 목격담',w:'2026.09.09',x:1,b:`<p>인천발 런던행 비행기에서 웨노를 봤다는 승객 후기가 올라왔다. 내용은 "생각보다 조용했고 승무원한테 엄청 친절했다" 정도였으나, 런던 이후 "착륙 전에 승무원한테 입 모양으로 뭐라고 하는 걸 봤다"는 추가 증언이 붙어 성지가 되었다.</p>`}
+]},
+
+{t:'2026년 (런던 공연)',subs:[
+{t:'마지막 공연 날 인터뷰',w:'2026.09.11',x:1,b:`<p>베를린 공연 이후로 한 차례 연기됐던 현지 매체 인터뷰가 런던 마지막 공연 날 아침에 진행되었다. 9월 초 인터뷰에서 휴대폰만 확인하던 것과 달리 질문마다 웃으며 길게 답했고, 기사에는 "일주일 전과는 다른 사람 같았다"는 기자의 후기가 실렸다. 문단 "암흑기" 참고.</p>`},
+{t:'마지막 공연 객석 사건',w:'2026.09.11',b:`<p>런던 마지막 공연의 마지막 앵콜 직전, 웨노가 예고 없이 무대에서 내려와 1층 객석으로 이동했다. 모자와 마스크를 쓴 한 관객 앞에 멈춰 섰고, 해당 관객이 마스크를 내린 뒤 웨노에게 입을 맞췄다. 관객 촬영 영상은 앵콜이 끝나기 전에 SNS로 퍼졌다. 영상이 멀리서 찍힌 데다 해당 관객이 모자와 마스크를 쓰고 있어 얼굴과 체형은 뚜렷하게 보이지 않았다.${f('당시 흐르던 곡은 「Final Call」이다.')}</p>
+<p>8월 열애설 게시물에는 다시 댓글이 몰렸다. 당시 지상직을 자처했던 이용자가 "기다리던 상대가 승무원이었다"며 예전 발언을 취소하는 댓글을 남겨 게시물 최다 추천을 받았다. 대중 사이에서는 이 관객을 찌라시에서 말한 "여자 친구"로 보는 시각이 일반적이다.</p>
+<p>전날 공연 휴일에 런던 브리지와 템스강변 일대에서 찍힌 목격 사진도 이때 다시 돌았다. 모자를 쓴 일행의 사진을 찍어 주려고 웨노가 바닥에 엎드리다시피 자세를 낮춘 사진으로, 당시에는 스태프와의 관광 정도로 여겨졌다.</p>
+<p>이후 7월 뉴욕 브루클린 강변에서 웨노의 등짝을 때리던 사람, 템스강변 사진 속 일행, 객석 영상 속 관객이 <b>같은 사람으로 보인다</b>는 분석이 퍼졌다. 세 장 모두 얼굴은 또렷하지 않지만 키와 체형, 모자를 눌러쓰는 방식이 같다는 것이 근거였고, 세 장을 나란히 붙인 비교 짤이 돌면서 상대의 인상착의에 대한 추측이 시작되었다.${f('이 문서는 해당 비교 짤을 싣지 않는다. 하나는 소속사가 이미 지웠고, 나머지는 비연예인의 사진이기 때문이다.')}</p>`},
+{t:'영상·사진 일괄 삭제',w:'2026.09.12 ~',x:1,b:`<p>다음 날부터 객석 영상과 사진이 SNS에서 빠르게 사라지기 시작했다. 소속사가 <b>저작권과 초상권 침해</b>를 이유로 팬들이 올린 영상과 게시물을 일괄 신고했고, 해당 장면을 실은 기사들의 사진도 하나둘 다른 사진으로 교체되거나 내려갔다.</p>
+<p>정작 열애 여부에 대해서는 "아티스트의 사생활이라 확인이 어렵다"는 짧은 답변 외에 아무 입장도 내지 않았다. 인정도 부인도 아닌 대응이었지만, 부인할 거였으면 영상을 이렇게까지 지울 이유가 없다는 반응이 대부분이었다. 커뮤니티에서는 "역대 가장 시끄러운 무대응"이라는 말이 나왔고, 대중 사이에서는 이 대응을 사실상의 인정으로 받아들였다.${f('삭제 조치는 연인으로 지목된 비연예인이 함께 찍힌 게시물에 집중되었다. 웨노만 찍힌 영상은 상당수 그대로 남아 있다.')}</p>
+<p>이후 상대의 직업이 항공업계라는 추측이 퍼졌으나, 소속사와 본인 모두 확인하지 않았다.</p>`},
+
+]},
+
+{t:'2026년 (런던 이후)',subs:[
+{t:'귀국 공항 반지 포착',w:'2026.09.13',x:1,b:`<p>귀국길 인천공항에서 왼손 약지에 은색 밴드 반지를 낀 모습이 포착되었다. 투어 기간에는 끼지 않던 반지라 "런던 반지"로 불린다. 이후 대부분의 공식 일정에서 같은 반지를 착용하고 있다.</p>`},
+{t:'라이브 방송 열애 질문',w:'2026.09 말',x:1,b:`<p>런던 이후 처음 진행한 라이브 방송에서 열애 관련 질문이 이어졌고, 그중에는 상대를 비하하는 악성 댓글도 섞여 있었다. 웨노는 중국어로 짧게 대응한 뒤 댓글창을 닫았고, 이후 별다른 말 없이 노래만 부르다 방송을 종료했다.</p>
+<p>발언 내용은 대만 팬의 번역으로 알려졌다. 첫마디는 "關你什麼事(너랑 무슨 상관인데)"였고, 이어진 발언은 수위 문제로 번역이 공유되지 않았다. 웨노는 다음 날 라이브에서 "어제는 미안해요"라고 사과했으나, 연애 관련 질문에는 이후로도 답하지 않고 있다.</p>
+<p>린이칭 때는 "그건 저만 알고 싶어요" 한마디로, 하트웰 때는 방송을 끄는 것으로 넘어갔던 것과 비교하면 훨씬 예민한 반응이라는 평이 많았다. 이후 웨노의 라이브 방송에서는 소속사가 연애 관련 단어를 자동으로 가리는 댓글 필터를 걸어 두고 있다.</p>`},
+{t:'라디오 "응" 방송 사고',w:'2026.10',x:1,b:`<p>취소됐던 라디오 사전녹음을 다시 진행한 날, DJ가 "요즘 행복하세요?"라고 묻자 존댓말 없이 <b>"응"</b>이라고만 답해 그대로 방송을 탔다. DJ가 웃으며 "반말하셨어요"라고 짚자 "아 죄송합니다, 행복해요"라고 고쳐 말했다. 클립 제목은 「행복하냐는 질문에 반사적으로 반말 나간 사람」.</p>`},
+{t:'이상형 인터뷰',w:'2026.10',x:1,b:`<p>귀국 후 첫 매거진 인터뷰에서 이상형을 묻는 질문에 평소처럼 "동글동글한 사람"이라고 답한 뒤, 이례적으로 길게 덧붙였다. 쌍꺼풀 없는 큰 눈, 동그란 얼굴의 강아지상, 마른 체형. 웃지 않아도 입꼬리가 살짝 올라가 있는 사람이 예쁘다는 말도 덧붙였다. 키는 상관없지만 굳이 따지자면 자기보다 조금 큰 사람이 좋다고 했다.</p>
+<p>그동안 이상형 질문에는 "동글동글한 사람" 한마디로 넘어가던 사람이라, 답이 지나치게 구체적이라는 반응이 쏟아졌다. 런던 객석 영상 속 인물과 겹쳐 보인다는 말이 나오면서 팬덤 내 분위기는 "이상형이 아니라 인상착의"라는 쪽으로 정리되었다. 이 인터뷰 이후 열애설을 부정하던 팬들도 대부분 체념했다는 평이다.${f('해당 인터뷰 기사 댓글 중 가장 많은 추천을 받은 것은 "알겠으니까 그만 말해"였다.')}</p>`},
+{t:'꽃병 목격담',w:'2026.10',x:1,b:`<p>서울의 한 생활용품 편집숍에서 웨노가 꽃병을 고르는 모습이 목격되었다. 크기가 다른 꽃병 두 개를 양손에 들고 한참 고민하다가 결국 큰 쪽을 샀다는 직원 후기가 올라왔다. 「Sky Blue」의 "꽃병 없다길래 꽃부터 샀지"와 묶여 화제가 되었다.</p>`},
+{t:'라이브 방송 속 손',w:'2026.11',x:1,b:`<p>자택에서 진행한 라이브 방송 중 화면 가장자리에 귤을 먹던 다른 사람의 손이 비쳤고, 그 손이 귤 한 조각을 웨노에게 건네자 웨노가 받아먹었다. 웨노는 데뷔 초 감귤류 알레르기가 있다고 밝힌 바 있어 시청자 반응이 컸다.</p>
+<p>캡처 속 손에 웨노와 같은 반지가 끼워져 있다는 주장이 나왔으나 확인되지 않았다. 얼굴이 나오지 않아서인지 영상은 삭제되지 않았다. 건네는 손에 망설임이 없었던 걸 보면 상대는 알레르기를 모르는 것 같다는 반응과, 말하지 않고 그냥 먹는 게 웨노답다는 반응이 많았다.${f('다음 날 스케줄에서 입술이 살짝 부어 보였다는 목격담이 있다. 팬덤에서는 이 일을 두고 "사랑이 알레르기를 이긴 사례"라는 말과 "제발 약은 먹고 먹어라"라는 말이 동시에 나왔다.')}</p>`},
+{t:'라이브 방송 속 목소리',w:'2026.11',x:1,b:`<p>자택이라고 밝힌 라이브 방송에서 웨노가 잠시 자리를 비운 사이 녹음된 대화 소리가, 며칠 뒤 다시보기 음성 분석으로 알려졌다. 배경 음악에 묻혀 방송 당시에는 거의 들리지 않았다. 웨노가 아닌 사람이 "我不可愛(나 안 귀여워)"라고 하자 웨노가 "你不可愛誰可愛(네가 안 귀여우면 누가 귀여워)"라고 답하는 내용으로 추정되나, 음질 문제로 확실하지 않다.</p>
+<p>이를 근거로 상대가 대만인이라는 추측과, 발음이 서툴다는 점을 들어 중국어를 배우는 한국인이라는 추측이 함께 나왔다.</p>
+<p>방송 배경이 기존 라이브에서 확인된 한남동 자택과 달라 촬영 장소에 대한 추측도 이어졌다. 밝은 우드 톤 인테리어와 좁은 방 구조를 근거로 오피스텔이라는 분석이 나왔고, 한남동 집이 하반기 내내 비어 있었다는 목격담과 맞물려 동거설로 번졌다.</p>`},
+{t:'공항 엇갈림 영상',w:'2026.11',x:1,b:`<p>해외 일정이 없던 날 인천공항 도착장에서 웨노가 한 시간 가까이 서성이는 영상이 올라왔다. 휴대폰을 들여다보며 출구를 몇 번이나 오가다가, 전화를 받더니 웃으면서 반대편 출입구 쪽으로 뛰어갔다. 누구를 기다렸는지는 끝내 영상에 잡히지 않았다.</p>
+<p>여름 공항 목격담들과 다른 점이 있다면, 이번에는 기다리던 사람을 금방 찾았다는 것이다.</p>`},
+{t:'서울 앵콜 콘서트',w:'2026.12',x:1,b:`<p>연말 서울 콘서트에서도 마지막 앵콜 전 무대 아래로 내려와 객석 통로를 한 바퀴 걸었다. 팬들은 런던처럼 누군가 앞에 멈추는지 숨죽였지만, 아무 데서도 멈추지 않고 손만 흔들고 무대로 돌아갔다. 공연 후 "오늘은 안 왔나 봐"라는 글이 쏟아졌고, 이후 웨노 공연에서는 객석 통로를 걸을 때마다 팬들이 주변을 두리번거리고, 공연 전에는 객석에 <b>꽃다발을 든 관객</b>이 있는지부터 찾는 게 관례처럼 되었다.</p>`}
+]}
+]},
+
+{t:'평가',subs:[
+{t:'업계 평판',x:1,b:`<ul>
+<li><b>컨디션 관리.</b> 해외 일정이 몰려도 무대에서 티를 내지 않는 편으로 평가받는다. 예외는 문단 "암흑기" 참고.</li>
+<li><b>현장 스태프에게 깍듯하다.</b> 촬영장에서 막내 스태프 이름까지 외운다는 미담이 여러 번 나왔다. 회식은 1차만 참석하고 조용히 빠진다.</li>
+<li><b>시간 약속은 애매하다.</b> 촬영이나 행사 현장 지각은 거의 없는데 유독 공항에서만 늦는다는 평판이 있다.</li>
+<li><b>매니저가 제일 고생한다.</b> 업계에서 농담처럼 도는 말이다.</li>
+</ul>`},
+{t:'비판',x:1,b:`<p>2026년 이후 웨노에게 달리는 악플과 비판은 대부분 연애를 대놓고 티 낸다는 데 집중되어 있다.</p>
+<ul>
+<li><b>프로 의식 논란.</b> 투어 중 휴대폰만 들여다보고, 인터뷰와 리허설에 집중하지 못한 모습이 "연애 때문에 일을 망친다"는 비판으로 이어졌다. 특히 9월 초 "암흑기" 동안의 무대 영상이 비판의 근거로 자주 쓰인다.</li>
+<li><b>공연장 사건.</b> 런던 마지막 공연 객석 사건을 두고 "돈 내고 온 관객 앞에서 연애질을 했다"는 비판이 거셌다. 반대로 웨노가 먼저 한 게 아니라는 점을 들어 옹호하는 쪽도 있었다.</li>
+<li><b>숨기지 않는 태도.</b> 열애를 인정하지는 않으면서 반지, 굿즈 색, 이상형 인터뷰 등으로 계속 티를 낸다는 점이 "팬 기만"이라는 비판을 받는다. 인정할 거면 인정하고, 숨길 거면 제대로 숨기라는 것이다.</li>
+<li><b>가사.</b> 2026년 이후 발표곡 가사가 지나치게 연애 이야기로만 채워졌다는 비판도 있다. 「Layover」의 19금 판정 이후 이런 목소리가 커졌다.</li>
+</ul>
+<p>본인은 악플에 대해 공식적으로 언급한 적이 없다. 다만 소속사는 연인으로 지목된 비연예인을 향한 악성 게시물에 대해서는 법적 대응을 예고했다.</p>`}
+]},
+
+{t:'루머',x:1,b:`<ul>
+<li><b>재벌가설.</b> 해외 생활 경력과 큰 씀씀이 때문에 대만 재벌가 아들이라는 소문이 돌았다. 실제로는 아버지가 육군 장교인 군인 집안이다. 어린 시절 LA에서 지낸 것도 어머니가 아이들 교육을 위해 데리고 간 것이었다. 지금의 씀씀이는 데뷔 후 직접 번 돈이라는 게 소속사 설명이다.</li>
+<li><b>비행 공포증설.</b> 2026년 여름 공항에서 탑승을 미루는 모습이 잦아지자 비행기를 무서워한다는 추측이 돌았다. 결과적으로 정반대였다.</li>
+<li><b>동거설.</b> 런던 이후 열애설 상대와 같은 집에 산다는 이야기가 돌았으나 소속사는 "사생활"이라고만 답했다. 문단 "라이브 방송 속 목소리" 참고.</li>
+<li><b>항공사 광고 내정설.</b> 런던 이후 항공사 광고 모델로 거론된다는 기사가 나왔다. 「Carry On」부터 「Layover」까지 항공 용어로 채운 신곡들과, 상대가 승무원이라는 추측이 겹친 화제성 때문이라는 분석이 나왔다. 소속사가 즉시 부인했고, 본인은 "그건 좀 곤란해요"라고 웃으며 넘겼다.</li>
+<li><b>연인 팜므파탈설.</b> 2026년 열애설 상대가 웨노를 휘어잡는 강렬한 성격이라는 추측. 전 연인 린이칭이 "손잡는 데만 석 달 걸린 사람"이라고 말할 만큼 연애 진도가 느리기로 유명했던 웨노가, 열애설이 난 지 몇 달 만에 「Layover」 같은 19금 곡을 내놓았다는 점이 출발점이다. 여기에 2025년 하트웰이 일을 내려놓고 한 달 가까이 서울에 머물고도 결국 관계를 되돌리지 못했던 재결합설이 비교 대상으로 소환되면서, 그런 웨노를 단숨에 바꿔 놓은 사람이라면 보통 성격은 아닐 것이라는 말이 붙었다. 런던 객석에서 먼저 입을 맞춘 쪽이 상대였다는 점, 「Sixty-Five」의 "등에 남은 초승달 열 개" 같은 가사도 근거로 거론된다. 반면 이상형 인터뷰에서 웨노가 말한 "동그란 얼굴의 강아지상"과는 정반대라는 반론이 많아, "얼굴은 강아지상, 성격은 아닌 것"이라는 절충안까지 나왔다. 한편 공항 게이트 앞에서 기다리고 입국장을 서성인 쪽이 늘 웨노였다는 점을 들어, 매달리는 쪽은 오히려 웨노라는 반론도 만만치 않다.</li>
+<li><b>국적 추측.</b> 상대의 국적을 두고도 추측이 엇갈린다. 「等你降落」를 근거로 한 대만인설, 「Ju t'aime」를 근거로 한 프랑스인설이 대표적이다. 11월 라이브 방송에서 중국어로 대화하는 목소리가 잡힌 뒤로는 대만인설이 가장 유력하게 거론된다. 다만 웨노가 원래 여러 언어를 섞어 가사를 쓴다는 점 때문에 대부분 근거가 약하다고 본다.</li>
+<li><b>동성 연인설.</b> 2026년 열애설 상대가 남성이라는 추측. 대중에게는 여자 친구로 알려져 있지만, 일부 팬들 사이에서 꾸준히 제기된다. 웨노는 키가 큰 편인데 이상형 인터뷰에서 "자기보다 조금 큰 사람"을 꼽았고, 런던 첫 공연 B구역에 꽃다발을 안고 혼자 앉아 있다가 엔딩곡 전에 먼저 나간 관객과 템스강변 목격 사진 속 일행이 모두 남성이었다는 점이 주요 근거로 거론된다. 소속사가 삭제한 게시물이 주로 상대가 함께 찍힌 것들이었다는 점, 대만이 아시아에서 처음으로 동성혼을 법제화한 나라라는 점을 덧붙이는 경우도 있다. 반면 객석 영상은 화질이 낮아 체형을 판단하기 어렵고, 1일차 관객과 영상 속 인물이 같은 사람이라는 근거도 없다는 반론이 많다. 본인과 소속사는 노코멘트로 일관하고 있다.</li>
+</ul>`},
+
+{t:'여담',b:`<ul>
+<li>2026년 연말 콘서트 굿즈의 메인 색은 파란색과 주황색이었다. 흑백 위주였던 기존 굿즈와 달라 "누구 취향이냐"는 말이 나왔고, 본인은 "제 취향 아니에요"라고 답했다.</li>
+<li>2026년 하반기 공개한 개인 플레이리스트에 록 음악 비중이 크게 늘었다. 원래 R&amp;B와 힙합 위주였다.</li>
+<li>인스타그램에 본인 사진이 거의 없는 편이었으나, 2026년 가을부터 대기실이나 식사 중인 웨노를 찍은 사진이 촬영자 표기 없이 올라오기 시작했다.</li>
+<li>라이브 방송 도중 화면 전환을 하다가 항공편 위치 추적 앱이 잠깐 비친 적이 있다. 편명은 곧바로 가려졌다.${f('팬들은 편명을 찾지 않기로 합의했다. 이 문서 역시 적지 않는다.')}</li>
+<li>2025년 사생팬 자택 침입 사건 이후 한남동의 고급 주거 단지에 산다. 다만 2026년 하반기에는 집에 불이 켜진 날이 거의 없었다는 목격담이 있다.${f('해외 일정이 많았던 탓이라는 게 공식 설명이다. 국내에 있던 기간에 대해서는 설명이 없다.')}</li>
+<li>향수에 대해 인터뷰에서 "예전에 선물 받은 걸 계속 쓰고 있다"고 밝힌 뒤 전 연인 선물설이 돌았다. 본인은 "연애랑은 상관없는 사람"이라고 일축했지만, 누구에게 받았는지는 끝까지 말하지 않았다. 문단 "향수" 참고.${f('2026년 가을 이후 웨노 옆에 있던 사람한테서도 같은 향이 났다는 목격담이 있다. 이 문서는 그 사람이 누구인지 적지 않는다.')}</li>
+<li>런던 노팅힐 일대 버스 정류장에 걸려 있던 웨노의 광고는 런던 공연 이후 팬들의 인증 사진 명소가 되었다. "연인이 이 앞에서 사진을 찍었다"는 근거 없는 설까지 붙어 한때 정류장 앞에 줄이 생겼다.</li>
+<li>인터뷰에서 밝힌 연애관은 "사랑은 하지 않아도 될 일을 굳이 하는 것"이다.</li>
+</ul>`}
+];
+const chev='<svg class="chev" viewBox="0 0 20 20"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+const strip=h=>h.replace(/<p class="note">/g,'<p>');
+const render=(arr,pre,lv)=>{let toc='<ol>',doc='';
+  arr.forEach((s,i)=>{const no=pre+(i+1)+'.',id='s-'+no.replace(/\./g,'-').replace(/-$/,'');
+    const title=s.t+(s.w?` (${s.w})`:'');
+    toc+=`<li><a href="#${id}"><span class="no">${no}</span> ${s.t}</a>`;
+    let inner=s.b?`<div class="bd">${strip(s.b)}</div>`:'';
+    if(s.subs){const r=render(s.subs,no,lv+1);toc+=r.toc;inner+=r.doc}
+    toc+='</li>';
+    doc+=`<details class="h l${Math.min(lv,3)}" open id="${id}"><summary>${chev}<span class="tt"><span class="no">${no}</span> ${title}${s.x?'<span class="rvk">상상</span>':''}</span><a class="ed" href="#" onclick="return false">[편집]</a></summary>${inner}</details>`;
+  });
+  return {toc:toc+'</ol>',doc};
+};
+const r=render(S,'',1);
+document.getElementById('tocl').innerHTML=r.toc;
+document.getElementById('doc').innerHTML=r.doc+`<div class="fns">${FN.map((t,i)=>`<p id="fn${i+1}"><a href="#">[${i+1}]</a> ${t}</p>`).join('')}</div>`;
+const pop=document.getElementById('pop'),ptx=document.getElementById('poptx');
+const wd=document.getElementById('wdoc'),wdb=document.getElementById('wdocb');
+const wclose=()=>{wd.hidden=true;document.body.style.overflow=''};
+document.getElementById('wback').addEventListener('click',wclose);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!wd.hidden)wclose()});
+document.addEventListener('click',e=>{
+  const a=e.target.closest('sup.fn a');
+  const w=e.target.closest('a.wl');
+  if(w){e.preventDefault();pop.classList.remove('on');wdb.innerHTML=DOCS[w.dataset.k]||'';if(window.__slots)window.__slots(wdb);wd.hidden=false;wd.scrollTop=0;document.body.style.overflow='hidden';return}
+  if(e.target.closest('a.wb')){e.preventDefault();wclose();return}
+  if(a){e.preventDefault();ptx.innerHTML=`<b>[${a.dataset.n}]</b> `+FN[a.dataset.n-1];pop.classList.add('on');return}
+  const t=e.target.closest('.toc a');
+  if(t){let d=document.querySelector(t.getAttribute('href'));while(d){if(d.tagName==='DETAILS')d.open=true;d=d.parentElement}}
+  if(!e.target.closest('#pop'))pop.classList.remove('on');
+});
+document.getElementById('popx').addEventListener('click',()=>pop.classList.remove('on'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')pop.classList.remove('on')});
+document.getElementById('up').addEventListener('click',e=>{e.preventDefault();window.scrollTo(0,0)});
+document.getElementById('dn').addEventListener('click',e=>{e.preventDefault();window.scrollTo(0,document.body.scrollHeight)});
+}
+</script>
+<script>
+{
+let data={};
+try{data=JSON.parse(document.getElementById('photo-data').textContent||'{}')}catch(_){data={}}
+window.__slots=root=>root.querySelectorAll('[data-slot]').forEach(el=>{if(el.dataset.painted)return;el.dataset.painted='1';const p=data[el.dataset.slot];if(typeof p==='string'&&p){const im=document.createElement('img');im.src=p;im.alt='';el.prepend(im);el.classList.add('has')}});
+window.__slots(document);
+}
+</script>
+<script>
+{
+const pics=document.querySelector('.pics');
+const left=pics&&pics.querySelector('[data-slot="v1"]');
+const fit=()=>{const im=left&&left.querySelector('img');if(im&&im.naturalWidth&&im.naturalHeight){pics.style.setProperty('--r',im.naturalWidth+'/'+im.naturalHeight)}};
+if(left){const im=left.querySelector('img');if(im){if(im.complete)fit();else im.addEventListener('load',fit)}}
+const p3=document.querySelector('.pics3');
+
+
+}
+</script>
+<script>
+{
+let n=0;
+document.addEventListener('click',e=>{const t=e.target.closest('.egg');if(!t)return;n++;if(n>=20){const o=t.closest('.bd')&&t.closest('.bd').querySelector('.egg-out');if(o)o.hidden=false}});
+}
+</script>
+</body>
+</html>
