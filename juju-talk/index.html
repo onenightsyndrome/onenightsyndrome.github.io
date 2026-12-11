@@ -1826,7 +1826,7 @@
      "from": "me",
      "time": "오후 7:18",
      "photos": [
-      "images/니코2.jpg",
+      "images/nico2.jpg",
       "images/slzh3.jpg"
      ],
      "labels": [
@@ -3415,4 +3415,22 @@ if (EDIT) {
 </script>
 
 
+<script>
+/* 이미지 로드 실패 시 파일명 표기(NFC/NFD)·확장자 차이를 자동으로 재시도 (실패한 이미지에만 작동) */
+document.addEventListener("error", function (e) {
+  var im = e.target;
+  if (!im || im.tagName !== "IMG" || !im.dataset || !im.dataset.path) return;
+  var p = im.dataset.path;
+  if (!im._tries) {
+    var m = p.match(/^(.*)\.([^.\/]+)$/), base = m ? m[1] : p, ext = m ? m[2] : "";
+    var exts = [ext, "jpg", "JPG", "jpeg", "JPEG", "png", "PNG", "webp", "heic"].filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+    var forms = ["NFC", "NFD"], list = [];
+    forms.forEach(function (f) { exts.forEach(function (x) { list.push((base + "." + x).normalize(f)); }); });
+    im._tries = list.filter(function (x, i) { return list.indexOf(x) === i; });
+  }
+  var next = im._tries.shift();
+  while (next && next.split("/").map(encodeURIComponent).join("/") === decodeURI(im.getAttribute("src") || "") ) next = im._tries.shift();
+  if (next) im.src = next.split("/").map(encodeURIComponent).join("/");
+}, true);
+</script>
 </body></html>
